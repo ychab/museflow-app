@@ -1,0 +1,27 @@
+---
+epic: 02-account
+title: The account
+status: planned
+wave: null
+---
+
+## Goal
+The user manages their account from the app: their language, their password (change it, or reset a forgotten one by
+an email link), their email (change it by a link sent to the new address), their Spotify connection, and the deletion
+of the account.
+
+## Scope
+- In: `PUT /users/me/password`, `POST /users/password/reset` and its `/password/reset/confirm` page,
+  `POST /users/me/email` and its `/email/confirm` page, the account's locale (ychab/museflow#504), the connected
+  providers (ychab/museflow#502), `DELETE /users/me`.
+- Out: the list of sessions and logging the other devices out, disconnecting a provider (not in the API yet).
+
+## Open UX questions, for the owner with the wireframes
+- The account's language (emails, LLM prose: ADR 0003) and the app's language: how do they stay in step when the user
+  changes one of them?
+
+## Wireframes
+To come (ADR 0011).
+
+## Done when
+- To be written with the wireframes.

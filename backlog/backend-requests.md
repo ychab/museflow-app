@@ -1,0 +1,239 @@
+# Requests to the backend
+
+Changes to the MuseFlow API that would make the app simpler or safer. Not tickets: the owner reads this list and turns
+what he accepts into backend issues. Until then, the app works with the API as it is.
+
+An agent that meets friction with the API (a missing field, an error it cannot tell apart, a workaround it had to
+write) adds an entry here, with the ticket that met it, then carries on with the smallest workaround and a comment
+pointing to the entry.
+
+**Review of 2026-12-11**, against `main` at ychab/museflow@d08826cb (OpenAPI 4.0.0), with the app's ADRs in mind:
+static app on `app.<domain>` / `http://localhost:3000`, API cross-origin with CORS and Bearer tokens (ADR 0006, 0007),
+FR + EN UI (ADR 0003), a client generated from `openapi.json` (ADR 0004), e2e tests on the real stack with WireMock
+and Mailpit, no external call (ADR 0005). Priorities: **P1** blocks the foundations or wave 1, **P2** saves real
+client work or a later rework, **P3** polish or later.
+
+## What already works well for a client
+Stable `JobErrorCode` with `retry_at` on failed jobs; a discriminated job union (`kind` as `const`); errors declared
+per route; `Retry-After` on job polling; link secrets in the URL fragment; cursor pagination for the tracks; another
+user's object as a `404`; a committed `openapi.json` with a staleness test. Entries 1 and 7 below ask to extend
+patterns the API already has.
+
+## Requests
+
+The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11).
+
+| # | P | Request | Status |
+|---|---|---------|--------|
+| 1 | P1 | A stable error code per problem | ychab/museflow#498 |
+| 2 | P1 | `422` declared as `ProblemDetails`, as it is answered | ychab/museflow#499 |
+| 3 | P1 | Dev settings for a browser client on `localhost:3000` | done: ychab/museflow#500 |
+| 4 | P1 | An offline stack for a client's e2e tests, Spotify OAuth included | ychab/museflow#501 |
+| 5 | P1 | Which providers the user has connected | ychab/museflow#502 |
+| 6 | P1 | Provider links on the tracks of a playlist | ychab/museflow#502 |
+| 7 | P2 | A user locale, for the emails and the LLM prose | ychab/museflow#504 |
+| 8 | P2 | Provider URLs in the links, not only provider IDs | ychab/museflow#502 |
+| 9 | P2 | Named job schemas, and the precise job of each `202` | ychab/museflow#499 |
+| 10 | P2 | `Retry-After` documented where it is sent | ychab/museflow#499 |
+| 11 | P2 | Readable `operationId`s | ychab/museflow#499 |
+| 12 | P2 | A request ID on every response | done: ychab/museflow#503 |
+| 13 | P2 | The taste profile of a playlist by name | ychab/museflow#502 |
+| 14 | P3 | The journey state of a user in one read | declined: entry 5 plus the extra reads suffice |
+| 15 | P3 | The archive size limit visible to the client | ychab/museflow#499 (in the field description) |
+| 16 | P3 | Spotify development mode: tell an account not allowed apart | waiting for triage |
+| 17 | P3 | Security headers on the API's responses | waiting for triage |
+| 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
+
+### 1. A stable error code per problem — P1
+Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
+which may change. The app translates every error (ADR 0003), and several problems share a status:
+- `401`: invalid credentials, token expired, session ended, could not validate credentials;
+- `403`: inactive account, current password wrong;
+- `409`: email already registered, provider not connected, job already active, profile build in progress, profile
+  already exists, profile not ready, rated-only mismatch, no seed, empty library;
+- `429`: too many attempts, LLM budget used up;
+- `503`: email not sent, rate limiter down, provider rate limited.
+
+**Proposal:** a `code` field in `ProblemDetails`, an enum declared in the schema like `JobErrorCode` (one value per
+`Problem`, plus `validation_error`, `unexpected`), or a `type` URI per problem. The `code` mirrors what jobs already do,
+so the client handles a failed request and a failed job the same way.
+
+**Backend answer (2026-12-11):** a `code`, not a `type` URI per problem.
+
+### 2. `422` declared as `ProblemDetails`, as it is answered — P1
+`handle_validation_error` answers a `ProblemDetails` with `errors`, but most routes still declare FastAPI's default
+`422: HTTPValidationError` (e.g. `POST /users/register`, `/users/login`, `/playlists/discovery`); a few declare
+`ProblemDetails` (`POST /users/me/email`, `GET /tracks`). The generated client then types the body wrongly.
+
+**Proposal:** declare `422: ProblemDetails` on every route (override the default validation response once, app-wide),
+and drop `HTTPValidationError` and `ValidationError` from the schema.
+
+### 3. Dev settings for a browser client on `localhost:3000` — P1
+`.envrc` sets `MUSEFLOW_WEB_BASE_URL=http://localhost:3000` but no CORS origin nor Spotify redirect: a browser on that
+origin is refused, and cannot connect Spotify.
+
+**Proposal:** `.envrc`: `BACKEND_CORS_ALLOW_ORIGINS=["http://localhost:3000"]`,
+`SPOTIFY_REDIRECT_URIS=["http://localhost:3000/spotify/callback"]`; `.env.example` shows the deployed form
+(`https://app.<domain>`). Cleanup on the way: `Set-Cookie` and `Access-Control-Allow-Headers` in
+`BACKEND_CORS_ALLOW_HEADERS` are response headers, meaningless in a request's allow-list.
+
+### 4. An offline stack for a client's e2e tests, Spotify OAuth included — P1
+ADR 0005: the app's e2e tests run the real stack (API, workers, relay, database, Redis, RabbitMQ) with no external
+call. The `test` profile starts WireMock and Mailpit, but the API and the workers keep the real Spotify and OpenRouter
+URLs, and the stubs lack the OAuth flow a browser goes through: the app opens `authorization_url`, the provider sends
+the browser back to `redirect_uri?code=…&state=…`, the app posts both to `connect/complete`, the API exchanges the code.
+
+**Proposal:**
+- one command (a compose profile or override, e.g. `make up-e2e`) starting the whole stack with
+  `SPOTIFY_BASE_URL`, `SPOTIFY_AUTH_ENDPOINT`, `SPOTIFY_TOKEN_ENDPOINT` and the OpenRouter base URL pointed at
+  WireMock, no secret needed, and the settings of entry 3;
+- stubs: `GET /authorize` answering a `302` to the `redirect_uri` with a fixed `code` and the `state` echoed (WireMock
+  response templating), `POST /api/token`, and whatever the API reads of the user's Spotify profile;
+- the stubs of the wave 1 journey: catalogue search, playlist creation and its items; the OpenRouter calls of an
+  enrichment, a profile build and a discovery playlist, deterministic so that a test can assert the playlist;
+- a way to make the enrichment of the shared catalog run in the test (it is now scheduled, paid by the service:
+  ychab/museflow@0359875d), or a profile build that does not wait for it.
+
+**Backend answer (2026-12-11):**
+- **Enrichment:** no new trigger. `museflow enrich import` loads the tags from a YAML file: deterministic, no LLM, free.
+  The e2e tests seed the catalog's tags this way rather than through OpenRouter stubs of the enricher.
+- **OAuth, a network trap:** `SPOTIFY_AUTH_ENDPOINT` is opened by the browser, which must reach `localhost:<port>`;
+  `SPOTIFY_TOKEN_ENDPOINT` is called by the API, inside the compose network. Two host names for one WireMock: settled
+  in issue D.
+- **Stubs:** the e2e stubs live in the backend, as they follow its adapters, apart from the integration tests' ones.
+
+### 5. Which providers the user has connected — P1
+Nothing tells the app whether Spotify is connected: it learns it from a `409` "connect first" when a paid job is
+posted. The home screen needs it to show "Connect Spotify" or not, and a settings screen to show the connection.
+
+**Proposal:** `GET /users/me` holds `providers: [{"provider": "spotify", "connected_at": "…"}]` (or a
+`GET /providers` listing them). A disconnect route can wait (entry 18).
+
+**Backend answer (2026-12-11):** "connected" does not mean "valid". A user who revokes the app on Spotify's side still
+shows as connected; the app learns it from the error code of a job (or a request) and must offer to connect again.
+
+### 6. Provider links on the tracks of a playlist — P1
+`TrackResponse` carries `provider_links`, `PlaylistTrackResponse` does not. Rating a discovery playlist is the core of
+the journey, and the user listens to a track before rating it: the app has nothing to open.
+
+**Proposal:** `provider_links` on `PlaylistTrackResponse`, as on `TrackResponse`.
+
+### 7. A user locale, for the emails and the LLM prose — P2, owner decision
+The UI speaks French and English (ADR 0003), but the account has no language: the emails are English, and the prose
+the LLM writes (the profile's `musical_identity_summary`, era labels, life phase insights, a playlist's `reasoning`)
+is in English (`profilers/openrouter/client.py`: "2-3 sentences in English"). The first users are French speakers.
+
+**Proposal:** a `locale` on the user (`fr` or `en`), set at registration from the client's language (in
+`UserRegisterRequest`, since the confirmation email itself must be in it), changeable through `/users/me`; the emails
+use it, and the paid jobs write their prose in it. Cheap now while the single migration is still regenerated; a
+rework once users exist. Whether the prose follows the user's language is a business call for the owner.
+
+**Owner decision (2026-12-11):** yes. **Backend (ychab/museflow#504):** `en` by default; a profile built before a
+change of locale stays in its language until rebuilt.
+
+**Owner decision (2026-12-11):** yes. A `locale` (`fr` or `en`) on the account, set at registration from the app's
+language and changeable afterwards; the emails and the LLM prose follow it.
+
+### 8. Provider URLs in the links, not only provider IDs — P2
+`TrackProviderLinkResponse` gives `provider_id`, and `PlaylistResponse` a `provider_id`: the client must build
+`https://open.spotify.com/track/<id>` itself, a provider's URL scheme hard-coded in the client, against the vendor
+independence the backend keeps (product principle 5).
+
+**Proposal:** a `url` beside each `provider_id` (track links, playlists), built by the provider adapter.
+
+### 9. Named job schemas, and the precise job of each `202` — P2
+`GET /jobs` answers a schema named
+`PageResponse_Annotated_Union_TrackHistoryImportJobResponse__…_FieldInfo_annotation_NoneType__required_True__discriminator__kind____`,
+which becomes a type name in the generated client. Each queuing route (`POST /tracks/streaming-history`,
+`/taste-profiles`, `/playlists/*`) declares the whole union, though it always answers one kind.
+
+**Proposal:** a named `JobResponse` union (e.g. an annotated alias with a `title`, or a `RootModel`), used as
+`PageResponse[JobResponse]` and by `GET /jobs/{job_id}`; each queuing route declares its own job response
+(`TrackHistoryImportJobResponse` for the import).
+
+### 10. `Retry-After` documented where it is sent — P2
+The queuing routes and `GET /jobs/{job_id}` send `Retry-After` (seconds) while a job runs, but the schema does not
+declare it, so the client cannot know it from the contract. The `429`s send it as an HTTP date: both forms are valid
+and the client parses both; worth a line in the docs.
+
+**Proposal:** declare the header on those responses.
+
+### 11. Readable `operationId`s — P2
+`user_register_api_v1_users_register_post` becomes the name of the generated function, of the test mocks and of the
+docs.
+
+**Proposal:** FastAPI's `generate_unique_id_function` returning the route `name` (`user_register`, `job_get`), which
+the routes already set and keep unique. `DELETE /users/me` is named `user`: `user_delete` would read better.
+
+### 12. A request ID on every response — P2
+When a request fails, the app shows a generic error; with an ID the user can report it, and the owner finds the logs
+and the trace. Timely with the observability epic (ychab/museflow#470).
+
+**Proposal:** an `X-Request-ID` response header (the trace ID, or a generated one), in the logs and the trace,
+listed in `BACKEND_CORS_EXPOSE_HEADERS`; accept the client's own if sent.
+
+### 13. The taste profile of a playlist by name — P2
+`PlaylistResponse.profile_id` is a UUID, but the profile routes take the profile's `name`
+(`GET /taste-profiles/{name}`) and the discovery input `profile_name`. To link a playlist to its profile, the app must
+list every profile.
+
+**Proposal:** `profile_name` in `PlaylistResponse` (kept as it is), or every profile reference by name.
+
+### 14. The journey state of a user in one read — P3
+The home screen depends on where the user is: Spotify connected, history imported, a profile built, playlists made,
+a job running. Today: `/users/me`, then `/jobs`, `/taste-profiles`, `/playlists`, `/tracks` with `limit=1`.
+
+**Proposal:** with entry 5, the app can live with the extra reads; a `GET /users/me/summary` (counts of tracks,
+unrated tracks, profiles, playlists; the active jobs) would make it one. Only if cheap.
+
+### 15. The archive size limit visible to the client — P3
+`MUSEFLOW_HISTORY_UPLOAD_ARCHIVE_MAX_SIZE_MB` (100 by default) is known only by a `413` after the upload, which on a
+phone may be long.
+
+**Proposal:** the limit in the `archive` field's description of the schema, or in a small public `GET /config` with
+the other limits a client checks before sending.
+
+### 16. Spotify development mode: tell an account not allowed apart — P3, to verify
+In development mode, Spotify serves only the accounts added to the app's dashboard. A family member not added yet goes
+through the OAuth, then is refused by the Web API (a `403`, to be checked). The app should say "ask the owner to add
+your Spotify account", not "the provider failed".
+
+**Proposal:** check the behaviour, and give it its own problem and job error code if it is distinct.
+
+### 17. Security headers on the API's responses — P3
+The nginx proxy adds none. With JSON only, the useful ones are `X-Content-Type-Options: nosniff` and
+`Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, then `Strict-Transport-Security` with HTTPS
+(ychab/museflow#309).
+
+### 18. Later, not now — P3
+Noted to avoid surprises, none needed for wave 1:
+- a route to disconnect a provider, without deleting the account;
+- the list of the user's sessions (devices), and logging out the others;
+- the user's data export through the API (the CLI has it);
+- job progress pushed through SSE (ychab/museflow#401): polling at `Retry-After` is enough for wave 1;
+- playing a track from the client (ychab/museflow#343).
+
+### Follow-ups on the milestone's plans (2026-12-12)
+Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on
+2026-12-13; #503 closed with the allow-list). Only the first one matters for wave 1; the others are precisions.
+1. **#498, the errors the app needs most are outside `PROBLEMS`.** `dependencies.py` raises plain `HTTPException`s
+   for *Token has expired*, *Could not validate credentials*, *Session has ended*, the `403` *inactive* and the `400`
+   *Redirect URI not allowed*. ADR 0007 rests on telling `token_expired` (refresh silently) from `session_ended` (log
+   out). They need a `code` too, and so do Starlette's `404` and `405`.
+2. **#504, changing the locale needs a route.** The plan says "editable through `/users/me`", but there is no
+   `PATCH /users/me` any more, only `GET` and `DELETE`. Unlike the email or the password, it should not ask for the
+   current password.
+3. **#504, the locale given at sign-up must survive until the confirmation.** The account is created at the
+   confirmation, so the locale is stored with the pending link. And the warning sent to the owner of an address
+   already taken goes out in *his* locale, not the one of the person signing up.
+4. **#501, a fictional history archive, consistent with the rest.** The e2e journey imports a history, so it needs a
+   fictional GDPR zip whose track IDs match the `enrich import` YAML and the search and playlist stubs. Best kept in
+   the backend next to the stubs, fetched by the app at the same pinned SHA.
+5. **#503, allow the header on the way in too.** If the app sends its own `X-Request-ID`, it must be in
+   `BACKEND_CORS_ALLOW_HEADERS`, not only in the exposed headers, or the CORS preflight refuses the request.
+
+### No backend change, for the record
+- The labels of the 166 genres and the moods are the app's job (i18n): the app keeps a FR and EN label per enum
+  value of the schema, and a test fails when a value has none.
+- API docs disabled in production (`MUSEFLOW_API_DOCS_ENABLED`): no impact, the app reads `openapi.json` from git.
+- The login takes a form (`username`, `password`), the OAuth2 password flow: fine for the client.

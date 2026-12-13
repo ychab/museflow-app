@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+An ADR records one decision: its context, the choice, the alternatives turned down and what follows from it. An
+accepted ADR is never edited, apart from its status: changing a decision means a new ADR that supersedes it, so the
+history of the reasoning stays readable.
+
+- **Owner decisions** (business, architecture, navigation and UX rules) are accepted by the owner.
+- **Agent decisions** (stack, code layering, dependencies) are taken by the agent and written down for the owner to
+  read; the owner can still overrule them.
+
+| ADR | Title | Decided by | Status |
+|-----|-------|------------|--------|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | owner | Accepted |
+| [0002](0002-web-first-mobile-later-one-repo.md) | Web first, mobile later, in one repository | owner | Accepted |
+| [0003](0003-french-and-english-from-day-one.md) | French and English from day one | owner | Accepted |
+| [0004](0004-api-contract-pinned-openapi.md) | The API contract is the backend's versioned OpenAPI, at a pinned commit | owner | Accepted |
+| [0005](0005-test-strategy.md) | Test strategy: e2e on the real stack, unit tests on a mocked API, 100% coverage | owner | Accepted |
+| [0006](0006-hosting-and-domains.md) | Static hosting, `app.` and `api.` subdomains, a strict CSP | owner | Accepted |
+| [0007](0007-authentication-tokens.md) | One authentication for every client; the web stays logged in | owner | Accepted |
+| [0008](0008-decision-rights.md) | Decision rights between the owner and the agents | owner | Accepted |
+| [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted |
+| [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted |
+| [0011](0011-design-validation.md) | Design: a direction first, wireframes per epic, a UX review per ticket | owner | Accepted |
+| [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
+
+New ADRs start from [TEMPLATE.md](TEMPLATE.md).
