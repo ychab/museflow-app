@@ -26,5 +26,5 @@ with hard-coded text means touching every screen.
 
 ## Consequences
 Every ticket that adds text adds it in both languages. Dates, numbers and durations are formatted per language.
-Error messages from the API (problem details, in English) are mapped to translated messages by their status and
-type, never shown raw.
+Error messages from the API (problem details, in English) are mapped to translated messages by their `code` (the
+`ProblemCode` enum of the schema, ychab/museflow#498), never shown raw.

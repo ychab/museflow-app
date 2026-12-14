@@ -12,8 +12,9 @@ and the mobile apps will call the same API later (ADR 0002).
 ## Decision
 - The app is deployed on a **static host**, apart from the API. Each deploys on its own.
 - Both live under **one domain**: `app.<domain>` and `api.<domain>`. The domain is bought at the first deployment.
-  Locally: `http://localhost:3000` (app, the backend's default `MUSEFLOW_WEB_BASE_URL`) and `http://localhost:8000`
-  (API).
+  Locally: `http://127.0.0.1:3000` (app, the backend's default `MUSEFLOW_WEB_BASE_URL`) and `http://127.0.0.1:8000`
+  (API). A loopback IP, not `localhost`: Spotify refuses `localhost` in an `http` redirect URI, and the backend
+  allows that origin only (ychab/museflow@6e1fc49e). The e2e stack serves the API on `127.0.0.1:8010`.
 - The API answers the app's origin through **CORS**, without credentials (the tokens travel in the `Authorization`
   header, ADR 0007).
 - The static host sends a **strict Content-Security-Policy** with the page: scripts and styles from the app's own

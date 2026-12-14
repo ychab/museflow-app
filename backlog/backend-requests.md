@@ -21,25 +21,26 @@ patterns the API already has.
 
 ## Requests
 
-The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11).
+The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11), all closed on
+2026-12-13 (ychab/museflow@bd431dbe).
 
 | # | P | Request | Status |
 |---|---|---------|--------|
-| 1 | P1 | A stable error code per problem | ychab/museflow#498 |
-| 2 | P1 | `422` declared as `ProblemDetails`, as it is answered | ychab/museflow#499 |
+| 1 | P1 | A stable error code per problem | done: ychab/museflow#498 |
+| 2 | P1 | `422` declared as `ProblemDetails`, as it is answered | done: ychab/museflow#499 |
 | 3 | P1 | Dev settings for a browser client on `localhost:3000` | done: ychab/museflow#500 |
-| 4 | P1 | An offline stack for a client's e2e tests, Spotify OAuth included | ychab/museflow#501 |
-| 5 | P1 | Which providers the user has connected | ychab/museflow#502 |
-| 6 | P1 | Provider links on the tracks of a playlist | ychab/museflow#502 |
-| 7 | P2 | A user locale, for the emails and the LLM prose | ychab/museflow#504 |
-| 8 | P2 | Provider URLs in the links, not only provider IDs | ychab/museflow#502 |
-| 9 | P2 | Named job schemas, and the precise job of each `202` | ychab/museflow#499 |
-| 10 | P2 | `Retry-After` documented where it is sent | ychab/museflow#499 |
-| 11 | P2 | Readable `operationId`s | ychab/museflow#499 |
+| 4 | P1 | An offline stack for a client's e2e tests, Spotify OAuth included | done: ychab/museflow#501 |
+| 5 | P1 | Which providers the user has connected | done: ychab/museflow#502 |
+| 6 | P1 | Provider links on the tracks of a playlist | done: ychab/museflow#502 |
+| 7 | P2 | A user locale, for the emails and the LLM prose | done: ychab/museflow#504 |
+| 8 | P2 | Provider URLs in the links, not only provider IDs | done: ychab/museflow#502 |
+| 9 | P2 | Named job schemas, and the precise job of each `202` | done: ychab/museflow#499 |
+| 10 | P2 | `Retry-After` documented where it is sent | done: ychab/museflow#499 |
+| 11 | P2 | Readable `operationId`s | done: ychab/museflow#499 |
 | 12 | P2 | A request ID on every response | done: ychab/museflow#503 |
-| 13 | P2 | The taste profile of a playlist by name | ychab/museflow#502 |
+| 13 | P2 | The taste profile of a playlist by name | done: ychab/museflow#502 |
 | 14 | P3 | The journey state of a user in one read | declined: entry 5 plus the extra reads suffice |
-| 15 | P3 | The archive size limit visible to the client | ychab/museflow#499 (in the field description) |
+| 15 | P3 | The archive size limit visible to the client | done: ychab/museflow#499 (in the field description) |
 | 16 | P3 | Spotify development mode: tell an account not allowed apart | waiting for triage |
 | 17 | P3 | Security headers on the API's responses | waiting for triage |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |

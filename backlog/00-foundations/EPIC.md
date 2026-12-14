@@ -19,3 +19,5 @@ code and the written standards come first, the agent second.
 - The canonical login works end to end against the real stack, with 100% coverage and green gates.
 - The loop ran a trivial ticket by itself, from `todo` to merged, inside its container, through its reviewers.
 - `AGENTS.md` v1 holds the stack's rules, each pointing to its ADR.
+- The end of a wave is defined: the loop writes its report, the owner's feedback becomes tickets (0016), and `main`
+  accepts nothing but the owner's merge (0017).
