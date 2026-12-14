@@ -57,3 +57,11 @@ it cost), few and confident suggestions.
    weak signals are sent) and may move once the app is used.
 8. **Wave 1 builds the Precise mode only**; the Swipe mode gets a wave of its own (gestures, animation, keyboard and
    screen reader equivalents). The mockup shows both. The journey first, the details after.
+9. **The LLM budget is always in sight:** discovering music is the app's purpose, and it runs on a paid LLM, so the
+   budget is not hidden. On every screen, a single dot green / yellow / orange / red; its detail in the Account tab.
+   With the budget used up, the app stays useful (rating, listening to the tracks liked), and says when it renews.
+   Every paid action says so discreetly on its button, with its share of the budget.
+10. **The budget's unit:** a percentage first ("62% used, renews on January 1"), then in brackets a very rough
+    estimate of what it is worth ("about 4 playlists or 1 profile"). Euros are not hidden on principle (the owner
+    likes to be upfront), but LLM prices move too much to show them for now; to revisit later with the data the
+    backend already reports.
