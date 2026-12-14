@@ -4,7 +4,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** not built yet
-- **Running:** —
+- **Running:** 0003, design direction (interactive with the owner)
 - **Waiting for the owner:** —
 - **Done:** 0001, 0002: the backend's `frontend-web` milestone is closed (ychab/museflow@bd431dbe)
-- **Next:** the design direction 0003; then the stack (0004), whose API client (0007) pins `bd431dbe` or later
+- **Next:** ticket 0003, the visual directions then the mockup: the owner's answers are in the ticket

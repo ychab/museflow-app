@@ -2,7 +2,7 @@
 id: "0003"
 title: "Design direction: a clickable mockup"
 epic: 00-foundations
-status: todo
+status: in_progress
 owner_only: true
 depends_on: []
 decisions: []
@@ -65,3 +65,10 @@ it cost), few and confident suggestions.
     estimate of what it is worth ("about 4 playlists or 1 profile"). Euros are not hidden on principle (the owner
     likes to be upfront), but LLM prices move too much to show them for now; to revisit later with the data the
     backend already reports.
+11. **Theme:** the default follows the phone's setting; a setting in the Account tab forces light or dark. The mockup
+    is drawn dark first, where the music's colours are judged; the light theme follows from it, and the owner checks
+    on the mockup that a light music app does not surprise too much.
+
+**Next, in a fresh session:** 2 or 3 visual directions (palette, typography, density, the shell on phone and
+desktop) as private artifact pages; the owner picks or mixes; then the clickable mockup of the wave 1 journey, with
+both rating modes and the phone sacrifices of the heavy screens offered explicitly.
