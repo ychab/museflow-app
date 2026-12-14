@@ -22,3 +22,27 @@ it cost), few and confident suggestions.
 
 ## Done when
 - The owner accepted the mockup; its link and the navigation and UX rules ADR are in the docs.
+
+## The owner's taste (grill of 2026-12-14)
+1. **References:** Spotify is too busy, things are hard to find; Last.fm looks ten years old. Wanted: simple, clean,
+   modern, an interface that breathes, even as features pile up.
+2. **Mobile first** (about 80% of the use, maybe all of it): design the phone screen, then add to it for the desktop.
+   Both can do everything. Rating tracks: 95% phone. History import: often on the phone too (family members). Stats:
+   far easier on a large screen, to cut down hard on the phone. Taste profile: read mostly on the phone, so the
+   densest screen to fit: sacrifices to choose. The heavy screens to lighten on the phone: history import, stats,
+   taste profile.
+3. **Mood:** calm and minimal (a neutral base, one accent colour, room to breathe, the covers bring the colour), with
+   colour drawn from the music on the music screens (playlists, taste profile: the cover or the dominant genre).
+   Administrative screens (email, language, password) stay neutral. The owner chooses every sacrifice on the phone;
+   the agent proposes them explicitly.
+4. **Navigation:** a bottom tab bar on the phone (4 entries, always visible, the mobile standard), a left column on the
+   desktop. A hamburger menu is ruled out (tiring in use); a hub home screen was tempting for its simplicity but not
+   chosen. The tabs themselves are settled on the mockup (proposal: Discover, Rate, Profile, Account).
+5. **Onboarding:** the tabs from the start, with a "next step" card on Discover (the home), which also guides a user
+   with no history or no taste profile; the other tabs show an empty state that says what is missing. Connecting
+   Spotify is forced right after the registration: nothing works without it. The long jobs (history import, taste
+   profile build: Celery tasks that can drag) are not filled with distractions: the app says "go on with your day,
+   we will tell you when it is ready". Presenting the features while waiting is possible but will not fill minutes.
+6. **Telling the user a job is over:** an in-app badge and home card, plus a Web Push notification (ADR 0014); the
+   app is installable, and the onboarding shows iPhone users how to add it to the home screen. No email. The mockup
+   draws the permission prompt at the start of a long job, and the home screen step.

@@ -44,6 +44,7 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 16 | P3 | Spotify development mode: tell an account not allowed apart | waiting for triage |
 | 17 | P3 | Security headers on the API's responses | waiting for triage |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
+| 19 | P1 | Web Push when a job ends | proposed 2026-12-14, owner decision |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -205,6 +206,30 @@ your Spotify account", not "the provider failed".
 The nginx proxy adds none. With JSON only, the useful ones are `X-Content-Type-Options: nosniff` and
 `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, then `Strict-Transport-Security` with HTTPS
 (ychab/museflow#309).
+
+### 19. Web Push when a job ends — P1 for the journey, not for wave 1
+**Owner decision (2026-12-14):** the app tells the user that a long job (history import, taste profile build,
+playlist) is over by a push notification, as other apps do; an email would go unread. Nothing tells the user today:
+the API's emails cover the account only. The app is installable (a PWA, ADR 0014): Web Push works in the browser on
+Android and desktops, and on an iPhone once the app is added to the home screen (iOS 16.4 and later).
+
+**Proposal:**
+- VAPID keys in the settings (the public key readable by the client, e.g. in a public `GET /config` or a field of
+  an existing read); no Google or Apple account: Web Push goes through the browsers' push services.
+- A registry of push subscriptions per user and device (`endpoint`, `p256dh`, `auth`, the user agent's label, created
+  and last used), shaped so that FCM and APNs tokens fit as other channels when a native app exists (ychab/museflow#401
+  already foresees them).
+- `POST /users/me/push-subscriptions` (upsert by endpoint) and `DELETE /users/me/push-subscriptions` (by endpoint),
+  with their problems and codes.
+- The worker sends one notification when a job reaches a final status (done or failed), at the same point where
+  ychab/museflow#401 publishes the status: the job's `kind`, `id` and status only, no user data; the client writes the
+  text, in its language. A `404` or `410` from the push service deletes the subscription.
+- A send that fails never fails the job; one dependency (`pywebpush` or equivalent).
+- E2E: the push service URL of a subscription is whatever the browser gives, so a test registers a WireMock URL as
+  its endpoint and asserts the request the worker sent.
+
+ychab/museflow#401 (SSE) stays useful and is complementary: it shows the progress while the app is open; the push
+tells the user when it is closed.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:

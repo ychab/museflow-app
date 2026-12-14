@@ -22,6 +22,8 @@ and their polling at the pace of the API's `Retry-After`, the paid jobs capped b
   stats, the blacklist, the exploration and history playlists, the other rating sources,
   error states beyond a generic one. Each gap seen is written as a ticket of a later epic, not built.
 
+- In, once the backend has it: push notifications when a job ends (ADR 0014, ticket 0018).
+
 ## Wireframes
 To come (ADR 0011), drawn from the accepted design direction (ticket 0003).
 
