@@ -14,7 +14,7 @@ The gates are what lets the owner trust code he does not read (ADR 0005, ADR 000
 ## Plan
 1. Type check (strict), lint and format, run by `make lint` and a pre-commit hook.
 2. Unit test runner with branch coverage at 100%, failing below.
-3. The i18n test: a key missing in one language fails (ADR 0003).
+3. The i18n test: a key missing in one language fails, and so does a `Locale` value the app lacks (ADR 0013).
 4. A Claude Code hook that lints each edited file and feeds the errors back, as the backend's Ruff hook.
 
 ## Done when

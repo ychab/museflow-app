@@ -25,7 +25,7 @@ already made in an ADR is not reopened by a ticket: propose a new ADR that super
 
 ## Language
 Everything written for the repo is in English, whatever the conversation language: code, comments, tests, commit
-messages, tickets, decisions, ADRs and docs. The UI itself speaks French and English through i18n (ADR 0003): no
+messages, tickets, decisions, ADRs and docs. The UI itself speaks French, English and Spanish through i18n (ADR 0013): no
 user-facing text is ever written in a component.
 
 ## Workflow (ADR 0009)

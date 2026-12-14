@@ -17,7 +17,7 @@ of the account.
 - Out: the list of sessions and logging the other devices out, disconnecting a provider (not in the API yet).
 
 ## Open UX questions, for the owner with the wireframes
-- The account's language (emails, LLM prose: ADR 0003) and the app's language: how do they stay in step when the user
+- The account's language (emails, LLM prose: ADR 0013) and the app's language: how do they stay in step when the user
   changes one of them?
 
 ## Wireframes

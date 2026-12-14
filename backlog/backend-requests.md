@@ -234,7 +234,7 @@ Read against the plans of the `frontend-web` issues. Status: all five are in the
    `BACKEND_CORS_ALLOW_HEADERS`, not only in the exposed headers, or the CORS preflight refuses the request.
 
 ### No backend change, for the record
-- The labels of the 166 genres and the moods are the app's job (i18n): the app keeps a FR and EN label per enum
+- The labels of the 166 genres and the moods are the app's job (i18n): the app keeps a label per language and enum
   value of the schema, and a test fails when a value has none.
 - API docs disabled in production (`MUSEFLOW_API_DOCS_ENABLED`): no impact, the app reads `openapi.json` from git.
 - The login takes a form (`username`, `password`), the OAuth2 password flow: fine for the client.

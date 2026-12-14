@@ -17,7 +17,7 @@ session), `/users/login`, `/users/token/refresh`, `/users/logout`, `GET /users/m
 
 ## Plan
 1. Register (the email, then "check your mailbox"), the `/register/confirm` page (the password), and login, per the
-   accepted mockup, in both languages, with the API's errors translated (400 invalid link, 401, 403, 409, 422, 429
+   accepted mockup, in the three languages, with the API's errors translated (400 invalid link, 401, 403, 409, 422, 429
    with its `Retry-After`, 503 email not sent).
 2. The token handling: storage, refresh before expiry, the cross-tab lock, logout.
 3. E2E: register through the Mailpit link, log out, log in, reload and stay logged in, two tabs refreshing at once

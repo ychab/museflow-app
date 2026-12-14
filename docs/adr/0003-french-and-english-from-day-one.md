@@ -1,6 +1,6 @@
 # 0003. French and English from day one
 
-- **Status:** Accepted
+- **Status:** Superseded by [0013](0013-three-languages-from-day-one.md)
 - **Date:** 2026-12-03
 - **Decided by:** owner
 

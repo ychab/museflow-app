@@ -10,7 +10,7 @@ decisions: []
 
 ## Context
 ADR 0008: the stack is the agent's decision, written as an ADR a backend developer can follow. Constraints: wrappable
-as a mobile app (ADR 0002), i18n (ADR 0003), a client generated from OpenAPI (ADR 0004), static hosting with a strict
+as a mobile app (ADR 0002), i18n (ADR 0013), a client generated from OpenAPI (ADR 0004), static hosting with a strict
 CSP (ADR 0006), strong typing as the agents' guard rail.
 
 ## Plan

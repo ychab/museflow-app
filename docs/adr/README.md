@@ -12,7 +12,7 @@ history of the reasoning stays readable.
 |-----|-------|------------|--------|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | owner | Accepted |
 | [0002](0002-web-first-mobile-later-one-repo.md) | Web first, mobile later, in one repository | owner | Accepted |
-| [0003](0003-french-and-english-from-day-one.md) | French and English from day one | owner | Accepted |
+| [0003](0003-french-and-english-from-day-one.md) | French and English from day one | owner | Superseded by 0013 |
 | [0004](0004-api-contract-pinned-openapi.md) | The API contract is the backend's versioned OpenAPI, at a pinned commit | owner | Accepted |
 | [0005](0005-test-strategy.md) | Test strategy: e2e on the real stack, unit tests on a mocked API, 100% coverage | owner | Accepted |
 | [0006](0006-hosting-and-domains.md) | Static hosting, `app.` and `api.` subdomains, a strict CSP | owner | Accepted |
@@ -22,5 +22,6 @@ history of the reasoning stays readable.
 | [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted |
 | [0011](0011-design-validation.md) | Design: a direction first, wireframes per epic, a UX review per ticket | owner | Accepted |
 | [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
+| [0013](0013-three-languages-from-day-one.md) | French, English and Spanish from day one | owner | Accepted |
 
 New ADRs start from [TEMPLATE.md](TEMPLATE.md).
