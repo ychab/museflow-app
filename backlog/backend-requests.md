@@ -44,7 +44,7 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 16 | P3 | Spotify development mode: tell an account not allowed apart | waiting for triage |
 | 17 | P3 | Security headers on the API's responses | waiting for triage |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
-| 19 | P1 | Web Push when a job ends | proposed 2026-12-14, owner decision |
+| 19 | P1 | Web Push when a job ends | ychab/museflow#535 |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,

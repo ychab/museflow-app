@@ -10,7 +10,7 @@ decisions: []
 
 ## Context
 ADR 0014: the app is a PWA and tells the user by Web Push when a long job ends. Blocked until the backend ships
-`backlog/backend-requests.md` entry 19 (its issue number goes here) and `api/BACKEND_SHA` holds it. Wave 1 does not
+ychab/museflow#535 (`backlog/backend-requests.md` entry 19) and `api/BACKEND_SHA` holds it. Wave 1 does not
 wait for it: without it, a job's end shows in the app only (badge and home card), which this ticket keeps.
 
 ## Plan
