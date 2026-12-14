@@ -46,3 +46,14 @@ it cost), few and confident suggestions.
 6. **Telling the user a job is over:** an in-app badge and home card, plus a Web Push notification (ADR 0014); the
    app is installable, and the onboarding shows iPhone users how to add it to the home screen. No email. The mockup
    draws the permission prompt at the start of a long job, and the home screen step.
+7. **Rating, two modes, both keeping the API's full 0–10 scale:**
+   - **Precise** (the desktop's default): the eleven scores shown at once, one tap rates and moves to the next track;
+     a swipe left or right (arrow keys on the desktop) goes back to correct.
+   - **Swipe** (the phone's default, the fun one): up skips; left means "not for me", then one tap among 0–3; a tap in
+     the middle, then 4–6; right means "I like it", then 7–10. Two gestures, no precision lost; whether it tires in
+     use is judged on the mockup.
+   The mode is a user setting. Stars and three coarse buttons are turned down: the precision is the point of the tool.
+   The weight of a rating in the taste profile is not settled on the backend yet (the history weighs most; strong and
+   weak signals are sent) and may move once the app is used.
+8. **Wave 1 builds the Precise mode only**; the Swipe mode gets a wave of its own (gestures, animation, keyboard and
+   screen reader equivalents). The mockup shows both. The journey first, the details after.
