@@ -25,6 +25,8 @@ What the backend's `.claude/` (ychab/museflow@bd431dbe) proved, to reuse:
   tools (`disallowedTools: Edit, Write`).
 - **A terse report:** first line the verdict and totals, then one line per finding (`[SEVERITY] file:line — problem —
   rule — fix`); "no finding" is valid, never invented. A "known exceptions" list cuts the repeat false positives.
+- **A stronger model reviews:** each reviewer names its model in its frontmatter (`model: opus`), while the loop runs
+  the author on a cheaper one; the usage log (0014) says whether it pays, as the backend is measuring.
 - **The author triages:** fix every BLOCKER and WARNING, an INFO when cheap, and a finding judged wrong is answered
   with the rule that contradicts it.
 
