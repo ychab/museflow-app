@@ -69,6 +69,58 @@ it cost), few and confident suggestions.
     is drawn dark first, where the music's colours are judged; the light theme follows from it, and the owner checks
     on the mockup that a light music app does not surprise too much.
 
-**Next, in a fresh session:** 2 or 3 visual directions (palette, typography, density, the shell on phone and
-desktop) as private artifact pages; the owner picks or mixes; then the clickable mockup of the wave 1 journey, with
-both rating modes and the phone sacrifices of the heavy screens offered explicitly.
+## The owner's answers on the directions (2026-12-17)
+Canvas (private): https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU, page "B, deuxième passe" for the second pass.
+1. **Direction B, "Pochette", is chosen:** the music colours the screen, round shapes, large covers. A and C are out.
+2. **Budget:** the dot and its share everywhere, the approximate cost on every paid button, plus a progress bar.
+   The backend counts it per day or per week ($2 a week by default), never per month: "renews on Monday", not
+   "on January 1" (corrects answer 10 above).
+3. **Playing a track from the app** is wanted on the playlist screen: a tap on a track plays it through Spotify in the
+   background, the app keeps the focus, and the scores unfold under the track.
+4. **Covers are still images:** the owner prefers them to looping animations, which distract from the music.
+5. **The "next step" card** with the running job is accepted as drawn.
+
+6. **Precise rating on the phone: the fan**, the scores in two arcs under the large cover. The dial is out.
+7. **Dark or light ground:** it follows the phone's setting, on the playlist as everywhere (answer 11 above).
+8. **Colour when nothing plays** (home, header of a playlist): from the dominant genre, with the app's own palette;
+   the cover's own colour is kept for the playing views.
+9. **Link to the provider:** a text link ("Open in Spotify") on every playlist and track, even with playback in the app.
+   A logo in its place is for later.
+10. **The verdict** as drawn: two thumbs, the reasons unfold under the thumb down. The left column of the desktop too.
+11. **Playing needs Spotify Premium and an active device:** accepted, it is a condition to use the app.
+
+**Constraints found on the way:**
+- Spotify's design rules: the cover uncropped (so never round), corners of 4 px on small and medium devices and 8 px
+  on large ones, nothing on top of it (no play button), no animation nor blur; Spotify's logo and a link back.
+  Extracting the cover's colours is only described for playing views.
+- These rules are Spotify's: each provider has its own (Deezer requires its logo; Apple ties the covers to playback or
+  playlists). The app keeps them in one place per provider, never spread over the screens.
+- The verdict on a playlist (`PUT /playlists/{id}/verdict`) is `up` or `down`, with an optional reason when down
+  (`already_known`, `off_topic`, `too_repetitive`, `not_my_taste`); not on a history playlist.
+
+## Handover (2026-12-17): what is left
+The direction is accepted; the mockup of the journey is not started. On the canvas, page "B, deuxième passe" holds the
+reference screens: home, rating (fan), playlist in dark and light, home on the desktop. The dial and the page "Trois
+directions" are kept for the record only. The canvas is the only copy of the sources (`project/*.dc.html`): read them
+back from it before any change, the owner may have edited them.
+
+**The style, from those screens:** Figtree (800 for titles); grounds `#141210` dark and `#f7f4ef` light; pill buttons,
+44 px targets at least; covers square, 4 px corners (8 px on the desktop); a coloured band at the top of the music
+screens; the budget pill with its bar at the top right, in the left column on the desktop; "New playlist" pinned above
+the tab bar, the list scrolling under it. The UI text of the mockup is in French, its tracks are fictional.
+
+**To do, in order:**
+1. The clickable mockup of the wave 1 journey: login, connect Spotify (forced after the registration), history import,
+   profile build with the push permission and the iPhone home screen step, first discovery playlist, rating in both
+   modes (Precise as accepted, Swipe as in answer 7 of the grill). Empty states of the other tabs included.
+2. The phone sacrifices of the heavy screens (import, stats, taste profile), offered explicitly: the owner chooses.
+3. Once accepted: the ADR of the navigation map and the UX rules (errors, running jobs, empty states, confirmations),
+   with the mockup's link in the docs. That closes this ticket.
+
+**Still open for the owner, to ask on the way:** the names of the four tabs (Discover, Rate, Profile, Account are a
+proposal); the thresholds of the budget's colours (62% is drawn yellow); the screen shown when no Spotify device is
+active.
+
+**Waiting on the backend:** playback ychab/museflow#343, covers ychab/museflow#546, dominant genre ychab/museflow#553,
+estimated cost ychab/museflow#554, push ychab/museflow#535. None blocks the mockup. The "~3%" on the buttons is computed
+from the backend's documented costs, no route gives it.

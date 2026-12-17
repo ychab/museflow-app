@@ -45,6 +45,10 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 17 | P3 | Security headers on the API's responses | waiting for triage |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
 | 19 | P1 | Web Push when a job ends | ychab/museflow#535 |
+| 20 | P2 | Play a track on the user's device | needs added to ychab/museflow#343 (2026-12-17) |
+| 21 | P2 | The share of the budget a paid job is likely to use | ychab/museflow#554 |
+| 22 | P2 | The dominant genre of a playlist | ychab/museflow#553 |
+| 23 | P2 | Album covers, in two sizes | needs added to ychab/museflow#546 (2026-12-17) |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -230,6 +234,31 @@ Android and desktops, and on an iPhone once the app is added to the home screen 
 
 ychab/museflow#401 (SSE) stays useful and is complementary: it shows the progress while the app is open; the push
 tells the user when it is closed.
+
+### 20. Play a track on the user's device — P2
+**Owner's wish (2026-12-17, ticket 0003):** a tap on a track plays it without leaving the app, then the user rates it.
+`RateTrackUseCase.play` does it for the CLI already, and the scope (`user-modify-playback-state`) is already asked.
+
+**Proposal:** way B of ychab/museflow#343, `POST /tracks/{track_id}/play`, with a problem code of its own for "no active
+device" and for "Premium required": the app answers the first by opening Spotify once, the second by the plain link.
+A pause route goes with it, as the mockup has a pause button.
+
+### 21. The share of the budget a paid job is likely to use — P2
+The owner wants every paid button to say what it costs ("~3% of the budget"). `GET /llm-budgets` gives the share used
+only, and the backend chose on purpose to give no estimate, as a job's cost varies with the library.
+
+**Proposal:** a rough estimated share per kind of paid job, from the user's past runs or a default, clearly named as an
+estimate. Without it, the button can only say that the action is paid.
+
+### 22. The dominant genre of a playlist — P2
+**Owner decision (2026-12-17, ticket 0003):** outside playback, a screen takes its colour from the dominant genre. The
+genres are on `TrackResponse`, not on `PlaylistTrackResponse` nor on the playlist itself.
+
+**Proposal:** `dominant_genre` on `PlaylistSummaryResponse`, none while its tracks are not tagged yet: the app then falls
+back to a neutral colour.
+
+### 23. Album covers, in two sizes — P2
+Sizes, places and display rules are in the comment on ychab/museflow#546.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:
