@@ -74,8 +74,9 @@ def bar(label): return f'<div role="progressbar" aria-label="{label}" style="ali
 def hc(t, d='', s=32, d2=''):
     return f'<div style="display: flex; flex-direction: column; gap: 10px; text-align: center">{h1(t, s)}{p(d) if d else ""}{p(d2, 15) if d2 else ""}</div>'
 
+def level(v): return '#6fcf8a' if v < 40 else '#f2cf4a' if v < 60 else '#f29a4a' if v < 80 else '#e5534b'
 def pill(v, over=False):
-    c = '#6fcf8a' if v < 50 else '#f2cf4a'
+    c = level(v)
     return f'''<a href="V1-Budget.dc.html" aria-label="Budget IA de la semaine : {v} % utilisé. Détails" style="box-sizing: border-box; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: {'rgba(0,0,0,0.32)' if over else '#2a2622'}; color: #ffffff; font-size: 14px">
 <span style="display: flex; align-items: center; gap: 8px"><span style="width: 9px; height: 9px; border-radius: 5px; background: {c}"></span>IA {v} %</span>
 <span style="display: block; width: 72px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><span style="display: block; width: {v}%; height: 4px; border-radius: 2px; background: {c}"></span></span>
@@ -407,7 +408,9 @@ wr('NoterPrecis', 'Noter, mode Précis', wrap_fin(pbody), pjs)
 sbody = rep(ebody, old, mode('Précis', 'NoterPrecis'))
 sbody = rep(sbody, 'padding: 18px 22px 16px', 'padding: 4px 22px 16px')
 a = sbody.index('<div style="width: 290px'); b = sbody.index('</div>', a) + 6
-sbody = sbody[:a] + '''<button onClick="{{milieu}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}" aria-label="Entre les deux, note de 4 à 6" style="width: 290px; height: 290px; padding: 0; border: 0; align-self: center; border-radius: 4px; touch-action: none; transform: translate({{dx}}px, {{dy}}px); background: {{cover}}; box-shadow: 0 20px 40px rgba(0,0,0,0.4)"></button>''' + sbody[b:]
+sbody = sbody[:a] + '''<button onClick="{{milieu}}" aria-label="Entre les deux, note de 4 à 6" style="width: 290px; height: 290px; padding: 0; border: 0; align-self: center; border-radius: 4px; background: {{cover}}; box-shadow: 0 20px 40px rgba(0,0,0,0.4)"></button>
+<div style="display: flex; flex-direction: column; gap: 14px; transform: translateX({{dx}}px)">''' + sbody[b:]
+sbody = rep(sbody, '<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 22px 16px">', '<div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{cancel}}" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 22px 16px; touch-action: none">')
 a = sbody.index('<div style="position: relative; width: 346px; height: 134px">'); b = sbody.index('</sc-for>\n</div>', a) + len('</sc-for>\n</div>')
 sbody = sbody[:a] + '''<div style="height: 134px; display: flex; flex-direction: column; justify-content: center; gap: 12px">
 <div aria-live="polite" style="text-align: center; font-size: 15px; color: rgba(255,255,255,0.9)">{{consigne}}</div>
@@ -415,6 +418,7 @@ sbody = sbody[:a] + '''<div style="height: 134px; display: flex; flex-direction:
 <sc-for list="{{zones}}" as="z" hint-placeholder-count="3"><button onClick="{{z.pick}}" style="height: 64px; padding: 0 4px; border-radius: 32px; border: 0; background: {{z.bg}}; color: {{z.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{z.l}}</span><span style="font-size: 13px">{{z.r}}</span></button></sc-for></div></sc-if>
 <sc-if value="{{notesOn}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: center; gap: 14px">
 <sc-for list="{{notes}}" as="s" hint-placeholder-count="4"><button onClick="{{s.pick}}" aria-label="Note {{s.v}} sur 10" style="width: 68px; height: 68px; padding: 0; border-radius: 34px; border: 0; font-size: 24px; font-weight: 800; background: {{s.bg}}; color: {{s.fg}}">{{s.v}}</button></sc-for></div></sc-if>
+</div>
 </div>''' + sbody[b:]
 sjs = CORE + '''  aim(dx, dy) { if (dy < -70 && Math.abs(dy) > Math.abs(dx)) return 'up'; if (dx < -60) return 0; if (dx > 60) return 2; return null; }
   renderVals() {
@@ -430,7 +434,7 @@ sjs = CORE + '''  aim(dx, dy) { if (dy < -70 && Math.abs(dy) > Math.abs(dx)) ret
       notes: st.zone === null ? [] : defs[st.zone][2].map((v) => Object.assign({ v, pick: () => this.rate(v) }, lit(st.given[st.i] === v))),
       milieu: () => { if (this.moved) { this.moved = false; return; } zone(1); },
       down: (e) => { this.drag = { x: e.clientX, y: e.clientY }; this.moved = false; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
-      move: (e) => { if (!this.drag) return; const r = e.currentTarget.getBoundingClientRect(); const k = r.width / 290 || 1;
+      move: (e) => { if (!this.drag) return; const r = e.currentTarget.getBoundingClientRect(); const k = r.width / 390 || 1;
         const dx = Math.round((e.clientX - this.drag.x) / k), dy = Math.round(Math.min(0, e.clientY - this.drag.y) / k);
         if (Math.abs(dx) + Math.abs(dy) > 8) this.moved = true; this.setState({ dx, dy }); },
       up: () => { if (!this.drag) return; this.drag = null; const a = this.aim(st.dx, st.dy); if (a === 'up') this.go(1); else if (a !== null) zone(a); else this.setState({ dx: 0, dy: 0 }); },

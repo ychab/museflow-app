@@ -149,7 +149,6 @@ move to step 2. The generator of the screens is in `0003-mockup/` (read its READ
 - Ideas for later, written in `backlog/backend-requests.md`: client settings kept on the server (entry 25), a playlist's
   score as the mean of its ratings (entry 26), the copy of the playlist at Spotify made optional once playback works
   (entry 27).
-- The four questions below (tabs, budget thresholds, no active device, the cover that moves) were not answered yet.
 
 **Polish done (2026-12-18)**, on the canvas (`V1-*`, version 1797577903-b0ed), rendered with the interactive states:
 - Titles and their text centred on every content screen and empty or done state; the round icons centred, with more
@@ -169,9 +168,15 @@ move to step 2. The generator of the screens is in `0003-mockup/` (read its READ
 - "All rated" and the end of a rating session: the check in the budget's green, centred, higher on the screen.
 - Profile name: the hint "Gardez-le, ou donnez-lui un nom à vous." under the prefilled "Mon profil".
 
-**Still open for the owner, to ask on the way:** the names of the four tabs (Discover, Rate, Profile, Account are a
-proposal); the thresholds of the budget's colours (62% is drawn yellow); the screen shown when no Spotify device is
-active (drawn as a proposal: `V1-SansAppareil`); the swipe moving the cover against Spotify's "no animation" rule.
+**The owner's answers to the four open questions (2026-12-18):**
+1. **Tabs:** Discover, Rate, Profile, Account (Découvrir, Noter, Profil, Compte), as drawn.
+2. **Budget colours:** green under 40%, yellow 40–60%, orange 60–80%, red from 80% to 100%, so that red is seen coming
+   and not only once the budget is spent.
+3. **No active Spotify device:** the banner in place, as `V1-SansAppareil`; rating stays possible without listening
+   (a track known by heart).
+4. **Swipe:** the cover stays still. The gesture covers the whole screen but the tab bar, not the cover alone, or
+   nobody would understand it; the rating panel under the cover follows the finger sideways (not up: nothing may cover
+   the cover), and "up: skip" is told by the hint. Drawn so on the canvas (version 1797578748-9c3d).
 
 **Waiting on the backend:** playback ychab/museflow#343, covers ychab/museflow#546, dominant genre ychab/museflow#553,
 estimated cost ychab/museflow#554, push ychab/museflow#535. None blocks the mockup. The "~3%" on the buttons is computed
