@@ -117,9 +117,43 @@ the tab bar, the list scrolling under it. The UI text of the mockup is in French
 3. Once accepted: the ADR of the navigation map and the UX rules (errors, running jobs, empty states, confirmations),
    with the mockup's link in the docs. That closes this ticket.
 
+**Progress (2026-12-17):** step 1 is drawn, on the canvas page "Parcours vague 1" (29 phone screens, `V1-*.dc.html`),
+and waits for the owner's review; step 2 only starts after it. Found against the API while drawing:
+- The Rate tab reads `/tracks/unrated?source=discovery`, which mixes the playlists and names none: its title is "Your
+  discoveries", not a playlist's name.
+- A job has no progress figure: a running job is drawn without a percentage. Only the upload has one.
+- A skipped discovery track comes back later: `PUT /tracks/{id}/rating/skip` is for good, and only hides history tracks.
+- The default playlist name is technical (`backlog/backend-requests.md`, entry 24).
+- Swiping moves the cover under the finger, with no tilt and nothing over it: to check against Spotify's "no animation".
+
+**The owner's review of step 1 (2026-12-18):** delighted overall; polish all of this, show a new render, and only then
+move to step 2. The generator of the screens is in `0003-mockup/` (read its README).
+1. **Titles centred** on the whole journey: the screen title and its line of text (login first), the round icons of the
+   empty states and of the "done" states too, with more room between the icon and the title.
+2. **Email sent:** remove the envelope icon, it breaks the layout.
+3. **Spotify refused:** the error box moves for a few seconds when it appears (none under Reduce Motion), has more room
+   around it, and try a translucent orange ground, checking the text contrast.
+4. **Budget:** an explanation is missing: the budget is weekly, what it allows, how it renews. Place it where the user
+   meets it (the pill, the profile build, the Account tab).
+5. **Profile name:** prefilled for the uninspired (it already is, "Mon profil"; the owner suggested "default").
+6. **Profile ready:** keep the home with the steps, add a link to the profile's detail ("Lire mon profil"), whose screen
+   comes with step 2.
+7. **Tabs that lead nowhere in the mockup** (Profile when ready): in the app every tab works (an empty state at worst);
+   wherever one is inactive, say it visually and to a screen reader.
+8. **Playlist being made:** when ready, a green check (the budget's green) centred under the title; while waiting, a
+   bar, indeterminate since the job gives no progress.
+9. **Swipe:** the hint lacks "up: skip"; the three directions and the tap must all be told.
+10. **"All rated":** the check in the budget's green, centred, placed higher or lower.
+11. **The fan** stays (flat, one tap), though the owner is not fully convinced; Precise and Swipe are two different
+    modes, not complementary ones: kept as drawn. "It looks very Spotify": accepted, music apps all look alike.
+- Ideas for later, written in `backlog/backend-requests.md`: client settings kept on the server (entry 25), a playlist's
+  score as the mean of its ratings (entry 26), the copy of the playlist at Spotify made optional once playback works
+  (entry 27).
+- The four questions below (tabs, budget thresholds, no active device, the cover that moves) were not answered yet.
+
 **Still open for the owner, to ask on the way:** the names of the four tabs (Discover, Rate, Profile, Account are a
 proposal); the thresholds of the budget's colours (62% is drawn yellow); the screen shown when no Spotify device is
-active.
+active (drawn as a proposal: `V1-SansAppareil`); the swipe moving the cover against Spotify's "no animation" rule.
 
 **Waiting on the backend:** playback ychab/museflow#343, covers ychab/museflow#546, dominant genre ychab/museflow#553,
 estimated cost ychab/museflow#554, push ychab/museflow#535. None blocks the mockup. The "~3%" on the buttons is computed

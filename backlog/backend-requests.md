@@ -49,6 +49,10 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 21 | P2 | The share of the budget a paid job is likely to use | ychab/museflow#554 |
 | 22 | P2 | The dominant genre of a playlist | ychab/museflow#553 |
 | 23 | P2 | Album covers, in two sizes | needs added to ychab/museflow#546 (2026-12-17) |
+| 24 | P2 | A playlist name fit to be shown | to turn into an issue |
+| 25 | P2 | The client's settings kept on the account | to turn into an issue |
+| 26 | P3 | A playlist's score from its ratings | an idea, to judge in use |
+| 27 | P3 | The copy of a playlist at the provider made optional | an idea, once playback works |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -259,6 +263,34 @@ back to a neutral colour.
 
 ### 23. Album covers, in two sizes — P2
 Sizes, places and display rules are in the comment on ychab/museflow#546.
+
+### 24. A playlist name fit to be shown — P2
+Met while drawing the journey (ticket 0003). Without a `title`, a discovery playlist is named
+`[MF] - <suggested name> - 2026-12-17T10:00:00+00:00` (`playlist_discovery_create.py`), and `name` is all the API gives:
+the app would show the prefix and the timestamp, or cut them off by guessing the format.
+
+**Proposal:** the advisor's suggestion in a field of its own (e.g. `title`) on `PlaylistSummaryResponse`, whatever the
+name at the provider.
+
+### 25. The client's settings kept on the account — P2
+**Owner's wish (2026-12-18, ticket 0003):** a user who changes phone, or opens the app on a desktop, finds their
+settings back. The app has settings of its own: the rating mode (Swipe or Precise), the theme (follow the device,
+light, dark), later others. Only the locale lives on the account today.
+
+**Proposal:** a small free-form object of client settings on the account, read with `GET /users/me` and written with
+`PATCH /users/me` (which takes the locale already), validated in size only, the client owning its keys; or typed
+fields per setting if the backend prefers a strict schema. Device-bound choices (the push permission) stay on the
+device.
+
+### 26. A playlist's score from its ratings — P3
+**Owner's idea (2026-12-18):** once every track of a playlist is rated, their mean is a score of the playlist, beside
+the verdict. To judge in use: it may only duplicate the verdict. The app can compute it from `PlaylistResponse`; a
+backend figure matters only if the advisor or the stats use it.
+
+### 27. The copy of a playlist at the provider made optional — P3
+**Owner's idea (2026-12-18):** once the app plays and pauses the tracks itself (entry 20), a discovery no longer needs
+its playlist in the user's Spotify library. Creating it there could become a choice of the user, per playlist or as a
+setting.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:
