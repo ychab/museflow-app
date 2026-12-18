@@ -6,6 +6,7 @@ const T=[['V1-Importer',async d=>{B(d,'Choisir').click();await W(3500)}],
 ['V1-NoterSwipe',async d=>{await drag(d,130,0,false)}],
 ['V1-NoterSwipe',async d=>{await drag(d,130,0,true)}],
 ['V1-NoterSwipe',async d=>{await drag(d,0,-120,false)}],
+['V1-NoterSwipe',async d=>{await drag(d,0,0,true)}],
 ['V1-NoterSwipe',async d=>{for(let k=0;k<10;k++){await drag(d,k==4?0:-130,k==4?-120:0,true);await W(60);if(k!=4){[...d.querySelectorAll('[aria-label$="sur 10"]')][1].click();await W(650)}}}],
 ['V1-NouvellePlaylist',async d=>{const t=d.querySelector('textarea');Object.getOwnPropertyDescriptor(d.defaultView.HTMLTextAreaElement.prototype,'value').set.call(t,'Du jazz lent');t.dispatchEvent(new d.defaultView.Event('input',{bubbles:true}))}]];
 const B=(d,t)=>[...d.querySelectorAll('button')].find(b=>b.textContent.includes(t));

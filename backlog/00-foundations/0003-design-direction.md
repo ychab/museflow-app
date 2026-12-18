@@ -178,6 +178,17 @@ move to step 2. The generator of the screens is in `0003-mockup/` (read its READ
    nobody would understand it; the rating panel under the cover follows the finger sideways (not up: nothing may cover
    the cover), and "up: skip" is told by the hint. Drawn so on the canvas (version 1797578748-9c3d).
 
+**The owner's second review (2026-12-18), applied (canvas version 1797579868-1eac):**
+- Centred text under a title reads oddly once it is long: kept for now, to look at again.
+- **Layout rule:** the content breathes and is centred in the room the screen leaves, with more space between the
+  text and what follows; it scrolls when longer. The validating actions (go on, confirm, cancel) are always pinned at
+  the bottom, above the tab bar when there is one, so that they do not jump from one screen to the next. Other
+  interactions (the archive to choose) stay in the content, centred. Applied to the step screens and the homes; the
+  empty states of the tabs and "all rated", which the owner liked as they are, keep their action in the centred block.
+- **Swipe:** the tap in the middle had stopped working (the gesture captured the pointer at once): fixed, the pointer is
+  captured only once it drags. Once a side is chosen, the scores open on a focused layer over the screen (an opaque
+  ground, no blur: Spotify forbids blurring a cover), stacked from top to bottom, 72 px high, with "Annuler".
+
 **Waiting on the backend:** playback ychab/museflow#343, covers ychab/museflow#546, dominant genre ychab/museflow#553,
 estimated cost ychab/museflow#554, push ychab/museflow#535. None blocks the mockup. The "~3%" on the buttons is computed
 from the backend's documented costs, no route gives it.

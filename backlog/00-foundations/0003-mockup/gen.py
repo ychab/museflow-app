@@ -72,7 +72,7 @@ def done(): return spot('check', True)
 # a running job gives no progress figure: a bar that moves towards no value (static under Reduce Motion)
 def bar(label): return f'<div role="progressbar" aria-label="{label}" style="align-self: center; width: 200px; height: 6px; border-radius: 3px; overflow: hidden; background: #4a443d"><div data-anim="1" style="width: 40%; height: 6px; border-radius: 3px; background: {INK}; animation: mfind 1.6s ease-in-out infinite"></div></div>'
 def hc(t, d='', s=32, d2=''):
-    return f'<div style="display: flex; flex-direction: column; gap: 10px; text-align: center">{h1(t, s)}{p(d) if d else ""}{p(d2, 15) if d2 else ""}</div>'
+    return f'<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: center">{h1(t, s)}{p(d) if d else ""}{p(d2, 15) if d2 else ""}</div>'
 
 def level(v): return '#6fcf8a' if v < 40 else '#f2cf4a' if v < 60 else '#f29a4a' if v < 80 else '#e5534b'
 def pill(v, over=False):
@@ -112,9 +112,10 @@ def field(label, typ, id, val='', ph='', hint='', auto=''):
     h = f'<div style="font-size: 14px; color: {SOFT}">{hint}</div>' if hint else ''
     return f'<div style="display: flex; flex-direction: column; gap: 8px"><label for="{id}" style="font-size: 15px; font-weight: 600">{label}</label><input id="{id}" type="{typ}"{v} placeholder="{ph}" autocomplete="{auto}" style="box-sizing: border-box; width: 100%; height: 52px; border-radius: 26px; border: 1px solid #6a625a; background: {CARD}; color: {INK}; font: inherit; font-size: 16px; padding: 0 20px">{h}</div>'
 def mock(label, href): return f'<a href="{href}" style="box-sizing: border-box; min-height: 48px; border-radius: 12px; border: 1px dashed #7d756b; color: {SOFT}; text-decoration: none; font-size: 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 14px">Maquette seulement : {label}</a>'
-def page(body, foot='', bar='', navs=''):
+def page(body, foot='', bar='', navs='', top=False):
     f = f'<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 22px 24px">{foot}</div>' if foot else ''
-    return root(f'{bar}<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 24px 22px 12px">{body}</div>{f}{navs}')
+    m = '0' if top else 'auto 0'
+    return root(f'{bar}<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 24px 22px 12px"><div style="margin: {m}; display: flex; flex-direction: column; gap: 22px">{body}</div></div>{f}{navs}')
 def wr(name, title, html, js=NOJS): (OUT / f'V1-{name}.dc.html').write_text(HEAD % title + html + TAIL % js)
 L = lambda n: f'V1-{n}.dc.html'
 
@@ -136,7 +137,7 @@ def home(v, intro, step_html, foot, links, badge=None):
     body = f'''<div style="display: flex; align-items: center; justify-content: space-between">{h1("Découvrir")}{pill(v)}</div>
 {intro}
 <div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">{step_html}</div>'''
-    return root(f'<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 24px 22px">{body}{foot}</div>{nav(0, links, badge=badge)}')
+    return root(f'<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 24px 22px">{body}</div><div style="flex: none; padding: 12px 22px 16px">{foot}</div>{nav(0, links, badge=badge)}')
 def stack(*x): return '<div style="display: flex; flex-direction: column; gap: 10px">' + ''.join(x) + '</div>'
 def lead(t, d): return f'<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; text-wrap: balance">{t}</h2>{p(d)}</div>'
 
@@ -155,16 +156,15 @@ wr('Connexion', 'Connexion', page(f'''{mosaic}
 {field("Email", "email", "email", ph="vous@exemple.fr", auto="email")}
 {field("Mot de passe", "password", "mdp", auto="current-password")}
 {stack(btn("Se connecter", L("AccueilPlaylist")), btn("Mot de passe oublié ?", "#", "text"))}''',
- btn("Créer un compte", L("Inscription"), "ghost")))
+ btn("Créer un compte", L("Inscription"), "ghost"), top=True))
 
 wr('Inscription', 'Créer un compte', page(f'''{hc("Créer un compte", "Donnez votre email : on vous envoie un lien pour choisir votre mot de passe.")}
 {field("Email", "email", "email2", ph="vous@exemple.fr", auto="email")}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid {LINE}; padding-top: 14px"><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 15px; font-weight: 600">Langue : français</div><div style="font-size: 14px; color: {SOFT}">Celle de l'app, des emails et de votre profil</div></div><button style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #5a534b; background: transparent; color: {INK}; font-size: 15px">Changer</button></div>''',
  btn("Recevoir le lien", L("EmailEnvoye")), backbar("Connexion", L("Connexion"))))
 
-wr('EmailEnvoye', 'Regardez vos emails', page(f'''{hc("Regardez vos emails", "Un message vient de partir vers <strong style='color: #f4f1ec'>lea@exemple.fr</strong>. Ouvrez son lien pour choisir votre mot de passe : il marche pendant 24 heures.".replace("'", '"'), d2="Rien reçu ? Regardez dans les indésirables, ou renvoyez-le.")}
-{stack(btn("Renvoyer l'email", "#", "ghost"), btn("Changer d'adresse", L("Inscription"), "text"))}''',
- mock("ouvrir le lien de l'email", L("MotDePasse")), backbar("Retour", L("Inscription"))))
+wr('EmailEnvoye', 'Regardez vos emails', page(f'''{hc("Regardez vos emails", "Un message vient de partir vers <strong style='color: #f4f1ec'>lea@exemple.fr</strong>. Ouvrez son lien pour choisir votre mot de passe : il marche pendant 24 heures.".replace("'", '"'), d2="Rien reçu ? Regardez dans les indésirables, ou renvoyez-le.")}''',
+ btn("Renvoyer l'email", "#", "ghost") + btn("Changer d'adresse", L("Inscription"), "text") + mock("ouvrir le lien de l'email", L("MotDePasse")), backbar("Retour", L("Inscription"))))
 
 wr('MotDePasse', 'Choisir un mot de passe', page(f'''<div style="padding-top: 20px">{hc("Choisissez un mot de passe", "C'est la dernière étape. Votre session restera ouverte sur ce téléphone.")}</div>
 {field("Mot de passe", "password", "mdp2", hint="8 caractères au moins", auto="new-password")}''',
@@ -191,7 +191,7 @@ wr('DemanderHistorique', "Demander l'historique", page(f'''{hc("Demander votre h
  btn("Ouvrir la page de Spotify", "https://www.spotify.com/account/privacy/") + btn("J'ai reçu le fichier", L("Importer"), "ghost"), backbar("Découvrir", L("AccueilDepart"), 0)))
 
 imp = root(f'''{backbar("Découvrir", L("AccueilDepart"), 0)}
-<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 22px; padding: 24px 22px 12px">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 22px 12px">
 {hc("Importer votre historique", s=30)}
 <sc-if value="{{{{vide}}}}" hint-placeholder-val="{{{{ true }}}}">
 <button onClick="{{{{choisir}}}}" style="min-height: 190px; border-radius: 22px; border: 2px dashed #6a625a; background: {CARD}; color: {INK}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px">{ic("file",40)}<span style="font-size: 18px; font-weight: 600">Choisir le fichier ZIP</span><span style="font-size: 14px; color: {SOFT}">Celui de Spotify, sans le décompresser.<br>100 Mo au plus.</span></button>
@@ -416,8 +416,6 @@ sbody = sbody[:a] + '''<div style="height: 134px; display: flex; flex-direction:
 <div aria-live="polite" style="text-align: center; font-size: 15px; color: rgba(255,255,255,0.9)">{{consigne}}</div>
 <sc-if value="{{zonesOn}}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
 <sc-for list="{{zones}}" as="z" hint-placeholder-count="3"><button onClick="{{z.pick}}" style="height: 64px; padding: 0 4px; border-radius: 32px; border: 0; background: {{z.bg}}; color: {{z.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{z.l}}</span><span style="font-size: 13px">{{z.r}}</span></button></sc-for></div></sc-if>
-<sc-if value="{{notesOn}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: center; gap: 14px">
-<sc-for list="{{notes}}" as="s" hint-placeholder-count="4"><button onClick="{{s.pick}}" aria-label="Note {{s.v}} sur 10" style="width: 68px; height: 68px; padding: 0; border-radius: 34px; border: 0; font-size: 24px; font-weight: 800; background: {{s.bg}}; color: {{s.fg}}">{{s.v}}</button></sc-for></div></sc-if>
 </div>
 </div>''' + sbody[b:]
 sjs = CORE + '''  aim(dx, dy) { if (dy < -70 && Math.abs(dy) > Math.abs(dx)) return 'up'; if (dx < -60) return 0; if (dx > 60) return 2; return null; }
@@ -428,18 +426,26 @@ sjs = CORE + '''  aim(dx, dy) { if (dy < -70 && Math.abs(dy) > Math.abs(dx)) ret
     const defs = [['Pas pour moi', '← · 0 à 3', [0,1,2,3]], ['Entre les deux', 'touchez · 4 à 6', [4,5,6]], ["J'aime", '7 à 10 · →', [7,8,9,10]]];
     const lit = (on) => ({ bg: on ? '#ffffff' : 'rgba(255,255,255,0.16)', fg: on ? cur.ink : '#ffffff' });
     return Object.assign(this.common(st, cur), { dx: st.dx, dy: st.dy,
-      zonesOn: st.zone === null, notesOn: st.zone !== null,
-      consigne: st.zone !== null ? defs[st.zone][0] + ' : quelle note ?' : aim === 'up' ? 'Lâchez pour passer' : '↑ Vers le haut pour passer',
+      zonesOn: true, notesOn: st.zone !== null && st.i <= 9, question: st.zone !== null ? defs[st.zone][0] + ' : quelle note ?' : '', annuler: () => zone(null),
+      consigne: aim === 'up' ? 'Lâchez pour passer' : '↑ Vers le haut pour passer',
       zones: defs.map(([l, r], z) => Object.assign({ l, r, pick: () => zone(z) }, lit(aim === z))),
-      notes: st.zone === null ? [] : defs[st.zone][2].map((v) => Object.assign({ v, pick: () => this.rate(v) }, lit(st.given[st.i] === v))),
+      notes: st.zone === null ? [] : defs[st.zone][2].map((v) => Object.assign({ v, pick: () => this.rate(v) }, { bg: st.given[st.i] === v ? '#ffffff' : '#34302b', fg: st.given[st.i] === v ? cur.ink : '#ffffff' })),
       milieu: () => { if (this.moved) { this.moved = false; return; } zone(1); },
-      down: (e) => { this.drag = { x: e.clientX, y: e.clientY }; this.moved = false; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
+      down: (e) => { this.drag = { x: e.clientX, y: e.clientY }; this.moved = false; },
       move: (e) => { if (!this.drag) return; const r = e.currentTarget.getBoundingClientRect(); const k = r.width / 390 || 1;
         const dx = Math.round((e.clientX - this.drag.x) / k), dy = Math.round(Math.min(0, e.clientY - this.drag.y) / k);
-        if (Math.abs(dx) + Math.abs(dy) > 8) this.moved = true; this.setState({ dx, dy }); },
+        if (!this.moved && Math.abs(dx) + Math.abs(dy) > 8) { this.moved = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} } if (this.moved) this.setState({ dx, dy }); },
       up: () => { if (!this.drag) return; this.drag = null; const a = this.aim(st.dx, st.dy); if (a === 'up') this.go(1); else if (a !== null) zone(a); else this.setState({ dx: 0, dy: 0 }); },
       cancel: () => { this.drag = null; this.setState({ dx: 0, dy: 0 }); } });
   }'''
+sbody = rep(sbody, '<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; display: flex;', '<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex;')
+i = sbody.index('<nav')
+sbody = sbody[:i] + '''<sc-if value="{{notesOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-modal="true" aria-labelledby="quelle" style="position: absolute; left: 0; right: 0; top: 0; bottom: 76px; z-index: 2; background: rgba(12, 9, 8, 0.95); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px 48px">
+<div id="quelle" style="text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 10px">{{question}}</div>
+<sc-for list="{{notes}}" as="s" hint-placeholder-count="4"><button onClick="{{s.pick}}" aria-label="Note {{s.v}} sur 10" style="height: 72px; padding: 0; border-radius: 36px; border: 0; font-size: 30px; font-weight: 800; background: {{s.bg}}; color: {{s.fg}}">{{s.v}}</button></sc-for>
+<button onClick="{{annuler}}" style="height: 48px; margin-top: 6px; padding: 0; border: 0; background: transparent; color: #ffffff; font-size: 16px; text-decoration: underline; text-underline-offset: 3px">Annuler</button>
+</div></sc-if>
+''' + sbody[i:]
 wr('NoterSwipe', 'Noter, mode Swipe', wrap_fin(sbody), sjs)
 
 dark = 'linear-gradient(180deg, #7a2e1c 0, #3a1410 55%, #1a0c0a 100%)'
