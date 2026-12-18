@@ -151,6 +151,24 @@ move to step 2. The generator of the screens is in `0003-mockup/` (read its READ
   (entry 27).
 - The four questions below (tabs, budget thresholds, no active device, the cover that moves) were not answered yet.
 
+**Polish done (2026-12-18)**, on the canvas (`V1-*`, version 1797577903-b0ed), rendered with the interactive states:
+- Titles and their text centred on every content screen and empty or done state; the round icons centred, with more
+  room under them. The tab headers ("Découvrir" beside the budget pill) stay left: centred, the title runs into the pill.
+- Email sent without the envelope. Spotify refused: the box shakes three times as it appears (none under Reduce Motion),
+  more room, a translucent orange ground (contrast 13:1 for the title, 11.5:1 for the text).
+- The budget explained on a screen of its own (`V1-Budget`), reached from the pill on every screen, the profile build
+  and the Account tab. Checked against the backend: ISO week from Monday 00:00 UTC ($2 by default, a daily cap possible
+  per user); paid: taste build, discovery and exploration playlists; free: import, rating, listening, history playlists;
+  used up: a playlist already queued runs to its end, a build pauses and resumes when queued again.
+- "Lire mon profil" on the ready home, and the Profile tab, drawn inactive ("étape 2", `aria-disabled`, "bientôt" to a
+  screen reader) until step 2 draws the screen.
+- Playlist being made: the title, then an indeterminate bar, then the green check in its place. The profile build uses
+  the same bar. The owner's remark "the app cannot follow a playlist" is half true: polling gives the status, not the
+  step; the step is asked in ychab/museflow#560 (`backlog/backend-requests.md`, entry 28).
+- Swipe: "↑ Vers le haut pour passer", the arrows on the side choices, "touchez" on the middle one.
+- "All rated" and the end of a rating session: the check in the budget's green, centred, higher on the screen.
+- Profile name: the hint "Gardez-le, ou donnez-lui un nom à vous." under the prefilled "Mon profil".
+
 **Still open for the owner, to ask on the way:** the names of the four tabs (Discover, Rate, Profile, Account are a
 proposal); the thresholds of the budget's colours (62% is drawn yellow); the screen shown when no Spotify device is
 active (drawn as a proposal: `V1-SansAppareil`); the swipe moving the cover against Spotify's "no animation" rule.

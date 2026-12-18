@@ -41,18 +41,19 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 13 | P2 | The taste profile of a playlist by name | done: ychab/museflow#502 |
 | 14 | P3 | The journey state of a user in one read | declined: entry 5 plus the extra reads suffice |
 | 15 | P3 | The archive size limit visible to the client | done: ychab/museflow#499 (in the field description) |
-| 16 | P3 | Spotify development mode: tell an account not allowed apart | waiting for triage |
-| 17 | P3 | Security headers on the API's responses | waiting for triage |
+| 16 | P3 | Spotify development mode: tell an account not allowed apart | done: ychab/museflow#505 |
+| 17 | P3 | Security headers on the API's responses | done: ychab/museflow#506 |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
 | 19 | P1 | Web Push when a job ends | ychab/museflow#535 |
-| 20 | P2 | Play a track on the user's device | needs added to ychab/museflow#343 (2026-12-17) |
+| 20 | P2 | Play a track on the user's device | ychab/museflow#343 (the needs in its comment of 2026-12-17) |
 | 21 | P2 | The share of the budget a paid job is likely to use | ychab/museflow#554 |
 | 22 | P2 | The dominant genre of a playlist | ychab/museflow#553 |
-| 23 | P2 | Album covers, in two sizes | needs added to ychab/museflow#546 (2026-12-17) |
-| 24 | P2 | A playlist name fit to be shown | to turn into an issue |
-| 25 | P2 | The client's settings kept on the account | to turn into an issue |
-| 26 | P3 | A playlist's score from its ratings | an idea, to judge in use |
-| 27 | P3 | The copy of a playlist at the provider made optional | an idea, once playback works |
+| 23 | P2 | Album covers, in two sizes | ychab/museflow#546 (sizes in its comment of 2026-12-17) |
+| 24 | P2 | A playlist name fit to be shown | ychab/museflow#558 |
+| 25 | P2 | The client's settings kept on the account | ychab/museflow#559 |
+| 26 | P3 | A playlist's score from its ratings | ychab/museflow#561 (an idea, to judge in use) |
+| 27 | P3 | The copy of a playlist at the provider made optional | ychab/museflow#562 (once playback works) |
+| 28 | P2 | The current step of a running job | ychab/museflow#560 |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -291,6 +292,15 @@ backend figure matters only if the advisor or the stats use it.
 **Owner's idea (2026-12-18):** once the app plays and pauses the tracks itself (entry 20), a discovery no longer needs
 its playlist in the user's Spotify library. Creating it there could become a choice of the user, per playlist or as a
 setting.
+
+### 28. The current step of a running job — P2
+**Owner's remark (2026-12-18, ticket 0003):** the app cannot follow the making of a playlist. Partly true: polling
+`GET /jobs/{job_id}` gives the status (`pending`, `running`, `done`, `failed`) and `started_at`, nothing in between, so
+the mockup draws an indeterminate bar. The worker publishes the steps to `ProgressPort` (strategy, search, picks,
+playlist created; the periods of a build; the batches of an import), read by the log adapter only.
+
+**Proposal:** the last progress event on the job's read (`progress: {step, attempt, done, total}`), enum values the
+client words itself, a count where the step has one. Lighter than the stream of ychab/museflow#401, with the same events.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:
