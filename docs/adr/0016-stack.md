@@ -1,6 +1,6 @@
 # 0016. The stack: React and TypeScript, built to static files by Vite
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 - **Decided by:** agent
 
