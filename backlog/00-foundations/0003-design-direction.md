@@ -241,8 +241,21 @@ review.** Phone: `V1-Profil`, `V1-Profils`, `V1-Stats`. Desktop: `V1-ProfilBurea
 - The overall score of the stats has no readable unit: it gives the rank, its figure is not shown.
 - The top tracks are the rated tracks only, all the API ranks; the screen says so.
 
-**Open, not drawn:** which profile guides a new playlist (the API takes `profile_name`, the latest by default); a profile
-from the rated tracks only (`rated_only`); deleting a profile, which building it again under the same name requires.
+**The owner's review of step 2 (2026-12-26):** the desktop screens and the phone statistics are accepted as drawn; the
+desktop keeps its Statistics entry in the left column. Applied on the canvas:
+- **Profile on the phone:** "Ce que racontent vos écoutes" (`life_phase_insights`) comes back, right above "En ce moment".
+  It is another field than the text under the title (`musical_identity_summary`): neither is shortened. The life phases
+  therefore leave the "Desktop only" column of the table above.
+- **Several profiles:** the new playlist asks which one to start from (`V1-NouvellePlaylistProfils`); with a single profile
+  the line is absent and the default applies.
+- **Deleting a profile:** a link at the bottom of the profile, then a confirmation (`V1-ProfilSupprimer`) that says what is
+  kept (playlists, ratings, history) and what rebuilding costs.
+- **A profile from the rated tracks only:** not now, it takes many ratings first. The example in "Mes profils" that looked
+  like a bonus link is now a plain second profile.
 
-**Next:** the owner's review of step 2; then the ADR of the navigation map and the UX rules (step 3), which closes this
-ticket.
+- **Statistics on the phone: a fifth tab** (Découvrir, Noter, Profil, Stats, Compte), which replaces the link in Profile and
+  the four tabs of the earlier answers. The phone and the desktop now have the same entries in the same order. Turned
+  down: the account at the top right beside the budget, too loaded. The bar is full at five: a sixth section would move the
+  account to the top right. Drawn on every screen, with the empty state `V1-StatsVide`.
+
+**Next:** the ADR of the navigation map and the UX rules (step 3), which closes this ticket.

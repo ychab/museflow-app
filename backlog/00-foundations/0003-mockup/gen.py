@@ -87,13 +87,13 @@ def pill(v, over=False):
 <span style="display: block; width: 72px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><span style="display: block; width: {v}%; height: 4px; border-radius: 2px; background: {c}"></span></span>
 </a>'''
 
-TABS = [('disc','Découvrir'),('rate','Noter'),('prof','Profil'),('acc','Compte')]
+TABS = [('disc','Découvrir'),('rate','Noter'),('prof','Profil'),('stats','Stats'),('acc','Compte')]
 def nav(active, links, over=False, badge=None):
     bg, ln, off = ('rgba(0,0,0,0.35)','rgba(255,255,255,0.12)','rgba(255,255,255,0.75)') if over else (BG, LINE, MUTE)
-    s = f'<nav aria-label="Navigation" style="height: 76px; flex: none; background: {bg}; border-top: 1px solid {ln}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 12px">\n'
+    s = f'<nav aria-label="Navigation" style="height: 76px; flex: none; background: {bg}; border-top: 1px solid {ln}; display: grid; grid-template-columns: repeat({len(TABS)}, minmax(0, 1fr)); font-size: 12px">\n'
     for i,(k,l) in enumerate(TABS):
         on = i == active
-        b = '<span style="position: absolute; top: 12px; left: 56px; width: 10px; height: 10px; border-radius: 5px; background: #f2a65a"></span>' if badge == i else ''
+        b = '<span style="position: absolute; top: 12px; left: 47px; width: 10px; height: 10px; border-radius: 5px; background: #f2a65a"></span>' if badge == i else ''
         if links[i] == '#':
             s += f'<span aria-disabled="true" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {off}; opacity: 0.4">{ic(k)}{l}<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">, bientôt</span></span>\n'
             continue
@@ -151,10 +151,10 @@ def stack(*x): return '<div style="display: flex; flex-direction: column; gap: 1
 def lead(t, d): return f'<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; text-wrap: balance">{t}</h2>{p(d)}</div>'
 
 # ---- tabs per stage
-A = [L('AccueilDepart'), L('NoterVide'), L('ProfilVide'), L('Compte')]
-B = [L('AccueilProfil'), L('NoterVideBientot'), L('ProfilEnCours'), L('Compte')]
-C = [L('AccueilProfilPret'), L('NoterVideBientot'), L('Profil'), L('Compte')]
-D = [L('AccueilPlaylist'), L('NoterPrecis'), L('Profil'), L('Compte')]
+A = [L('AccueilDepart'), L('NoterVide'), L('ProfilVide'), L('StatsVide'), L('Compte')]
+B = [L('AccueilProfil'), L('NoterVideBientot'), L('ProfilEnCours'), L('Stats'), L('Compte')]
+C = [L('AccueilProfilPret'), L('NoterVideBientot'), L('Profil'), L('Stats'), L('Compte')]
+D = [L('AccueilPlaylist'), L('NoterPrecis'), L('Profil'), L('Stats'), L('Compte')]
 at = lambda t, i, n: [L(n) if j == i else x for j, x in enumerate(t)]
 
 # ---- 1. entrer
@@ -510,6 +510,7 @@ wr('NoterFini', 'Noter, tout est noté', center(done(), "Tout est noté", "10 ti
 wr('NoterVide', "Noter, avant l'import", center(spot('rate'), "Rien à noter pour l'instant", "Vous noterez ici les titres de vos playlists, de 0 à 10. Il vous manque d'abord votre historique Spotify.", [btn("Importer mon historique", L("Importer"))], nav(1, A), 0, 'Noter'))
 wr('NoterVideBientot', 'Noter, avant la première playlist', center(spot('rate'), "Bientôt vos premiers titres", "Vous noterez ici les titres de vos playlists, de 0 à 10. La première se crée dès que votre profil est prêt.", [btn("Voir où ça en est", L("AccueilProfil"), "ghost")], nav(1, at(B,1,'NoterVideBientot')), 17, 'Noter'))
 wr('ProfilVide', "Profil, avant l'import", center(spot('prof'), "Votre portrait musical", "Vos époques, vos genres, la façon dont votre goût a bougé. Il se dessine à partir de votre historique Spotify, qui manque encore.", [btn("Importer mon historique", L("Importer"))], nav(2, A), 0, 'Profil'))
+wr('StatsVide', "Statistiques, avant l'import", center(spot('stats'), "Vos écoutes en chiffres", "Vos artistes, vos titres et vos genres les plus présents. Tout part de votre historique Spotify, qui manque encore.", [btn("Importer mon historique", L("Importer"))], nav(3, A), 0, 'Statistiques'))
 wr('ProfilEnCours', 'Profil en construction', center(spot('prof'), "Votre profil se construit", "L'IA relit vos écoutes, époque par époque. Continuez votre journée, on vous prévient quand c'est prêt.", [meter("Profil en construction", 38), '<div style="text-align: center; font-size: 15px; font-weight: 600">Époque 3 sur 8</div>'], nav(2, B), 17, 'Profil'))
 
 def sect(t, items):
@@ -542,7 +543,7 @@ wr('Compte', 'Compte', root(f'''<div style="flex: 1; min-height: 0; overflow-y: 
 <div style="font-size: 14px; line-height: 1.4; color: {SOFT}">Ces deux choix vous suivent sur tous vos appareils.</div>
 <div style="display: flex; flex-direction: column">{row("Langue","Français")}{row("Notifications","Activées sur ce téléphone")}{row("Spotify","Connecté le 17 décembre")}{row("Email","lea@exemple.fr")}</div>
 {btn("Se déconnecter", L("Connexion"), "ghost")}
-</div>{nav(3, D)}'''), '''  renderVals() {
+</div>{nav(4, D)}'''), '''  renderVals() {
     const st = Object.assign({ mode: 0, theme: 0 }, this.state || {});
     const mk = (k, ls) => ls.map((l, i) => ({ l, on: st[k] === i, pick: () => this.setState({ [k]: i }), bg: st[k] === i ? '#f4f1ec' : 'transparent', fg: st[k] === i ? '#141210' : '#f4f1ec' }));
     return { mode: mk('mode', ['Swipe', 'Précis']), theme: mk('theme', ['Téléphone', 'Clair', 'Sombre']) };
@@ -578,9 +579,10 @@ wr('Profil', 'Profil', root(f'''<div style="flex: 1; min-height: 0; overflow-y: 
 <h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; text-wrap: balance">L'oreille des nuits lentes</h2>
 {p(SUM, 16, "#f6e6dc")}
 <div style="font-size: 15px; color: #f6e6dc">Votre façon de découvrir : <strong style="font-weight: 600; color: #ffffff">l'explorateur patient</strong></div></div>
-<div style="display: flex; gap: 10px">{jump("list", "Mes profils", L("Profils"))}{jump("stats", "Statistiques", L("Stats"))}</div>
+<div style="display: flex; gap: 10px">{jump("list", "Mes profils", L("Profils"))}</div>
 </div>
 <div style="padding: 26px 22px 28px; display: flex; flex-direction: column; gap: 30px">
+<div style="display: flex; flex-direction: column; gap: 12px">{h2("Ce que racontent vos écoutes")}{"".join(p(x, 16, INK) for x in LIFE)}</div>
 <div style="display: flex; flex-direction: column; gap: 12px">{h2("En ce moment")}{chips([g for g,_ in NOW_G[:5]])}</div>
 <div style="display: flex; flex-direction: column; gap: 12px">{h2("Depuis toujours")}{chips([g for g,_ in CORE_G[:6]])}</div>
 <div style="display: flex; flex-direction: column; gap: 6px">{h2("Vos époques")}
@@ -591,19 +593,30 @@ wr('Profil', 'Profil', root(f'''<div style="flex: 1; min-height: 0; overflow-y: 
 <sc-if value="{{{{reste}}}}" hint-placeholder-val="{{{{ true }}}}"><button onClick="{{{{tout}}}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; color: {INK}; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Voir les 2 époques d'avant</button></sc-if></div>
 {btn(cost("Nouvelle playlist"), L("NouvellePlaylist"))}
 {p("Sur un ordinateur, cette page montre aussi le poids de chaque genre et le détail des époques.", 14)}
+<a href="{L("ProfilSupprimer")}" style="align-self: center; min-height: 44px; display: flex; align-items: center; font-size: 15px; text-underline-offset: 3px">Supprimer ce profil</a>
 </div></div>{nav(2, D)}'''), '  eras() { return ' + json.dumps([{'t':t,'d':d,'m':m} for t,d,m,_ in ERAS], ensure_ascii=False) + '''; }
   renderVals() {
     const st = Object.assign({ open: null, tout: false }, this.state || {});
     return { reste: !st.tout, tout: () => this.setState({ tout: true }),
       eras: this.eras().slice(0, st.tout ? 15 : 4).map((e, i) => Object.assign({ on: st.open === i, rot: st.open === i ? 90 : 0, toggle: () => this.setState({ open: st.open === i ? null : i }) }, e)) };
   }''')
+wr('ProfilSupprimer', 'Supprimer un profil', page(f'''{hc("Supprimer « Mon profil » ?", "Il disparaît pour de bon. Vos playlists, vos notes et votre historique restent.", 30)}
+<div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">{p("« Avant l'été » guidera vos prochaines playlists.", 15, INK)}{p("Pour retrouver celui-ci, il faudra le reconstruire en entier, sur votre budget IA.", 15)}</div>''',
+ btn("Supprimer le profil", L("Profils"), "main", "; background: #f0776f") + btn("Le garder", L("Profil"), "ghost"), backbar("Profil", L("Profil"))))
+# several profiles: one more line on the new playlist, absent with a single profile
+CHOIX = f'''<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><label for="profil" style="font-size: 15px; font-weight: 600">Profil de départ</label>
+<select id="profil" style="height: 44px; border-radius: 22px; border: 1px solid #5a534b; background: {CARD}; color: {INK}; font: inherit; font-size: 15px; padding: 0 14px"><option>Mon profil</option><option>Avant l'été</option></select></div>
+'''
+npl_src = (OUT/L('NouvellePlaylist')).read_text(); mark = '<div style="display: flex; align-items: center; justify-content: space-between"><div style="font-size: 15px; font-weight: 600">Nombre de titres</div>'
+assert npl_src.count(mark) == 1
+(OUT/L('NouvellePlaylistProfils')).write_text(npl_src.replace(mark, CHOIX + mark))
 
 def card(t, meta, tag=''):
     b = f'<span style="align-self: flex-start; border-radius: 14px; background: {INK}; color: {BG}; padding: 4px 12px; font-size: 13px; font-weight: 600">{tag}</span>' if tag else ''
     return f'<a href="{L("Profil")}" style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; text-decoration: none; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 800">{t}</span><span style="font-size: 14px; color: {SOFT}">{meta}</span>{b}</span>{ic("next", 20)}</a>'
 wr('Profils', 'Mes profils', page(f'''{h1("Mes profils", 30)}
 {p("Le plus récent guide vos playlists.")}
-<div style="display: flex; flex-direction: column; gap: 12px">{card("Mon profil", "3 214 titres · 24 décembre 2026", "Guide vos playlists")}{card("Rien que mes notes", "186 titres notés · 19 décembre 2026")}</div>''',
+<div style="display: flex; flex-direction: column; gap: 12px">{card("Mon profil", "3 214 titres · 24 décembre 2026", "Guide vos playlists")}{card("Avant l'été", "2 871 titres · 18 juin 2026")}</div>''',
  btn(cost("Construire un autre profil", True), L("ConstruireProfil"), "ghost"), backbar("Profil", L("Profil"), 27), nav(2, D), top=True))
 
 # statistics: rank as the backend does (application/utils/stats.py), so that every order shown is one the API can answer
@@ -623,14 +636,13 @@ CANDS = [('Marius Vela',9.0,2,2),('Olga Ferrant',8.7,3,4),('Port Franc',8.5,2,3)
 fr = lambda n: f'{n:,}'.replace(',', ' ')
 def srow(x): return {'t':x['n'],'d':f"{fr(x['track_count'])} titres · {fr(x['plays_count'])} écoutes",'v':str(x['rate_avg']).replace('.',',') if x['rate_avg'] is not None else '–','c':'','cov':False}
 PH3 = {'Artistes':[srow(x) for x in ARTS[:10]],'Titres':[{'t':t,'d':a,'v':str(s),'c':COV[c],'cov':True} for t,a,s,_,c in TRKS[:10]],'Genres':[srow(x) for x in GENS[:10]]}
-wr('Stats', 'Statistiques', root(f'''{backbar("Profil", L("Profil"), 27)}
-<div style="flex: none; padding: 12px 22px 14px; display: flex; flex-direction: column; gap: 16px">{h1("Statistiques", 30)}
+wr('Stats', 'Statistiques', root(f'''<div style="flex: none; padding: 24px 22px 14px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; align-items: center; justify-content: space-between">{h1("Statistiques", 30)}{pill(27)}</div>
 <div role="group" aria-label="Liste affichée" style="display: flex; border: 1px solid #5a534b; border-radius: 24px; padding: 2px"><sc-for list="{{{{onglets}}}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="flex: 1; height: 44px; padding: 0; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; background: {{{{o.bg}}}}; color: {{{{o.fg}}}}">{{{{o.l}}}}</button></sc-for></div>
 <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: {SOFT}"><span>{{{{tri}}}}</span><span style="flex: none">{{{{col}}}}</span></div></div>
 <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 20px">
 <ol style="margin: 0; padding: 0; list-style: none"><sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="10"><li style="min-height: 60px; border-top: 1px solid {LINE}; display: flex; align-items: center; gap: 12px"><span style="width: 24px; flex: none; font-size: 15px; color: {SOFT}">{{{{r.k}}}}</span><sc-if value="{{{{r.cov}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="width: 44px; height: 44px; border-radius: 4px; flex: none; background: {{{{r.c}}}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{r.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{r.d}}}}</span></span><span style="flex: none; font-size: 18px; font-weight: 800">{{{{r.v}}}}</span></li></sc-for></ol>
 <div style="border-top: 1px solid {LINE}; padding-top: 14px">{p("{{pied}}", 14)}</div>
-</div>{nav(2, D)}'''), '  data() { return ' + json.dumps(PH3, ensure_ascii=False) + '''; }
+</div>{nav(3, D)}'''), '  data() { return ' + json.dumps(PH3, ensure_ascii=False) + '''; }
   renderVals() {
     const cur = (this.state && this.state.tab) || 'Artistes', d = this.data();
     const tri = { Artistes: 'Les plus présents et les mieux notés', Titres: 'Vos titres notés, les meilleurs', Genres: 'Les plus présents et les mieux notés' };
@@ -656,7 +668,7 @@ EG = 'display: grid; grid-template-columns: 210px 250px repeat(5, minmax(0, 1fr)
 erat = ''.join(f'<div role="row" style="{EG}; min-height: 60px; border-top: 1px solid {LINE}"><span role="rowheader" style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{t}</span><span style="font-size: 13px; color: {SOFT}">{d}</span></span><span role="cell" style="font-size: 14px; line-height: 1.4; color: {SOFT}">{", ".join(m)}</span>' + ''.join(f'<span role="cell">{gauge(v)}</span>' for v in f) + '</div>' for t,d,m,f in ERAS)
 def tabp(l, on=False): return f'<a href="#"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""} style="height: 44px; padding: 0 18px; border-radius: 22px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 600; background: {"#ffffff" if on else "rgba(0,0,0,0.28)"}; color: {"#3a1812" if on else "#ffffff"}">{l}</a>'
 wr('ProfilBureau', 'Profil, bureau', desk('Profil', f'''<div style="background: linear-gradient(90deg, #8a3a22, #3a1812); padding: 24px 32px 30px; display: flex; flex-direction: column; gap: 24px">
-<div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 10px; flex: 1">{tabp("Mon profil", True)}{tabp("Rien que mes notes")}</span><a href="#" style="height: 44px; display: flex; align-items: center; font-size: 15px; color: #ffffff; text-underline-offset: 3px">Construire un autre profil (utilise votre budget IA)</a></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 10px; flex: 1">{tabp("Mon profil", True)}{tabp("Avant l'été")}</span><a href="#" style="height: 44px; display: flex; align-items: center; font-size: 15px; color: #ffffff; text-underline-offset: 3px">Construire un autre profil (utilise votre budget IA)</a></div>
 <div style="display: flex; align-items: flex-end; gap: 32px"><div style="flex: 1; display: flex; flex-direction: column; gap: 10px"><div style="font-size: 14px; color: #f1d7c8">3 214 titres · 24 décembre 2026 · guide vos playlists</div><h1 style="margin: 0; font-size: 46px; font-weight: 800; line-height: 1.05">L'oreille des nuits lentes</h1><div style="max-width: 660px">{p(SUM, 17, "#f6e6dc")}</div><div style="font-size: 16px; color: #f6e6dc">Votre façon de découvrir : <strong style="font-weight: 600; color: #ffffff">l'explorateur patient</strong></div></div>
 <div style="flex: none; width: 240px">{btn(cost("Nouvelle playlist"), "#")}</div></div></div>
 <div style="padding: 32px; display: flex; flex-direction: column; gap: 40px">
@@ -715,6 +727,7 @@ rows = [
  ("6. Les autres onglets", [('NoterVide',"Noter, avant l'import"),('NoterVideBientot','Noter, avant la playlist'),('ProfilVide',"Profil, avant l'import"),('ProfilEnCours','Profil en construction'),('Compte','Compte'),('Budget','Le budget, depuis sa pastille')]),
 ]
 idx = json.loads((OUT/'canvas.json').read_text())
+for f in [x for x in idx['order'] if x.startswith('V1-') and not (OUT/x).exists()]: idx['order'].remove(f); idx['boards'].pop(f)
 if not any(x['id']=='parcours' for x in idx['pages']): idx['pages'].append({'id':'parcours','name':'Parcours vague 1'})
 for r,(t,bs) in enumerate(rows):
     y = r*1244
@@ -728,8 +741,9 @@ if not any(x['id']=='etape2' for x in idx['pages']): idx['pages'].append({'id':'
 def place(n, ti, x, y, w=390, h=844):
     idx['boards'][L(n)] = {'x':x,'y':y,'w':w,'h':h,'title':ti,'page':'etape2','is_interactive':True}
     if L(n) not in idx['order']: idx['order'].append(L(n))
-idx['notes']['titles1'] = {'x':0,'y':-300,'text':'Téléphone','kind':'title1','maxW':1330,'page':'etape2'}
-for c,(n,ti) in enumerate([('Profil',"L'onglet Profil : faites défiler"),('Profils','Mes profils'),('Stats','Statistiques : trois listes')]): place(n, ti, c*470, 0)
+idx['notes']['titles1'] = {'x':0,'y':-300,'text':'Téléphone','kind':'title1','maxW':2740,'page':'etape2'}
+for c,(n,ti) in enumerate([('Profil',"L'onglet Profil : faites défiler"),('Profils','Mes profils'),('Stats','Statistiques : trois listes'),('StatsVide',"Statistiques, avant l'import")]): place(n, ti, c*470, 0)
+for c,(n,ti) in enumerate([('ProfilSupprimer','Supprimer un profil'),('NouvellePlaylistProfils','Nouvelle playlist, avec plusieurs profils')]): place(n, ti, (c+4)*470, 0)
 idx['notes']['titles2'] = {'x':0,'y':1244,'text':'Bureau','kind':'title1','maxW':2768,'page':'etape2'}
 place('ProfilBureau', 'Profil, bureau', 0, 1544, 1344, PH)
 place('StatsBureau', 'Statistiques, bureau : cliquez les onglets et les colonnes', 1424, 1544, 1344, SH)
