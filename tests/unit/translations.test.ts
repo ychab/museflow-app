@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 
+import { Locale } from "../../src/api/generated/museflow.schemas.ts";
 import { resources } from "../../src/i18n/i18n.ts";
 
 type Tree = { [key: string]: string | Tree };
@@ -25,6 +26,10 @@ const languages = Object.entries(resources).map(([language, { translation }]) =>
 }));
 
 const english = flatten(resources.en.translation);
+
+test("the app speaks exactly the languages of the API's accounts", () => {
+  expect(Object.keys(resources).toSorted()).toEqual(Object.values(Locale).toSorted());
+});
 
 test.each(languages)("$language has every text, with every plural form of its grammar", ({ language, texts }) => {
   // Spanish and French have a plural form for the millions that English lacks: the keys differ, the rule does not.

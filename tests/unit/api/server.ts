@@ -1,0 +1,22 @@
+import { http } from "msw";
+import { setupServer } from "msw/node";
+
+import type { AnyFixture } from "./generated/index.fixtures.ts";
+
+/** The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts). */
+export const server = setupServer();
+
+/** Answers the fixtures of this test. Build one with `defineFixture`: a body the schema refuses does not compile. */
+export function serve(...fixtures: AnyFixture[]) {
+  server.use(
+    ...fixtures.map((fixture) =>
+      http.all(`${import.meta.env.VITE_API_URL}${fixture.path}`, ({ request }) => {
+        if (request.method !== fixture.method) return undefined;
+        const reply: { status: number; headers?: Record<string, string>; body?: unknown } = fixture.reply({
+          url: request.url,
+        });
+        return reply.body === undefined ? new Response(null, reply) : Response.json(reply.body, reply);
+      }),
+    ),
+  );
+}

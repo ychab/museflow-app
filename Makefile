@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
 
+# The API the app calls, compiled into it. Another one: make run VITE_API_URL=http://127.0.0.1:8010
+export VITE_API_URL ?= http://127.0.0.1:8000
+
 
 ################
 # Help
@@ -40,17 +43,28 @@ preview: build  ## Build, then serve the production files: http://127.0.0.1:3000
 	pnpm exec vite preview
 
 
+#####
+# API
+#####
+
+.PHONY: api-sync
+
+api-sync:  ## Fetch the API's schema at api/BACKEND_SHA and generate the client and the mocks
+	./scripts/api-sync.sh
+
+
 #########
 # Quality
 #########
 
 .PHONY: lint format test
 
-lint:  ## Check the types, the lint rules, the layers and the format
+lint:  ## Check the types, the lint rules, the layers, the format and the generated API client
 	pnpm exec tsc -b
 	pnpm exec oxlint
 	pnpm exec depcruise src --output-type err-long
 	pnpm exec oxfmt --check
+	./scripts/api-check.sh
 
 format:  ## Fix what the linter can fix, and format
 	pnpm exec oxlint --fix

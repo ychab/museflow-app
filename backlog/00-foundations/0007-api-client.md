@@ -2,7 +2,7 @@
 id: "0007"
 title: "Generated API client at a pinned backend SHA"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0001", "0004"]
 decisions: []

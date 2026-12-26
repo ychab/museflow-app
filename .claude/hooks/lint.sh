@@ -6,7 +6,7 @@ file_path=$(jq -r '.tool_input.file_path // empty')
 cd "$CLAUDE_PROJECT_DIR"
 
 case "$file_path" in
-    *.gen.ts) echo "$file_path is generated: change its source and run the command that writes it." >&2; exit 2 ;;
+    *.gen.ts | */generated/*) echo "$file_path is generated: change its source and run the command that writes it." >&2; exit 2 ;;
     "$CLAUDE_PROJECT_DIR"/src/* | "$CLAUDE_PROJECT_DIR"/tests/* | "$CLAUDE_PROJECT_DIR"/*.config.ts) ;;
     *) exit 0 ;;
 esac

@@ -12,6 +12,10 @@ const routes = process.env.VITEST
   ? tanstackRouterGenerator({ target: "react" })
   : tanstackRouter({ target: "react", autoCodeSplitting: true });
 
+if (!process.env.VITEST && !process.env.VITE_API_URL) {
+  throw new Error("VITE_API_URL is not set: the app must know its API. The Makefile sets it for local use.");
+}
+
 export default defineConfig({
   plugins: [routes, react(), tailwindcss()],
   server: origin,
@@ -25,11 +29,12 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/unit/setup.ts"],
     restoreMocks: true,
+    env: { VITE_API_URL: "http://api.test" },
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       // main.tsx only runs in a real browser: the end-to-end tests cover it (ticket 0008).
-      exclude: ["src/**/*.gen.ts", "src/**/*.d.ts", "src/main.tsx"],
+      exclude: ["src/**/*.gen.ts", "src/**/generated/**", "src/**/*.d.ts", "src/main.tsx"],
       reporter: ["text", "html"],
       thresholds: { 100: true },
     },

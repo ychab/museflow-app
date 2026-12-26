@@ -42,5 +42,5 @@
   "overrides": [
     { "files": ["src/api/**"], "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" } }
   ],
-  "ignorePatterns": ["src/routeTree.gen.ts"]
+  "ignorePatterns": ["src/routeTree.gen.ts", "**/generated/**"]
 }

@@ -14,6 +14,7 @@
     "react-i18next": "^18.0.5"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.3",
     "@testing-library/dom": "^10.4.2",
@@ -26,6 +27,8 @@
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.1",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.13",
+    "orval": "^8.55.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",

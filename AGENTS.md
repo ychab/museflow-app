@@ -30,12 +30,18 @@ user-facing text is ever written in a component.
 
 ## Commands (ADR 0016)
 `make install`, `make run`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
-never the raw tools. Never edit a `*.gen.ts` file: it is generated. A dependency's build script stays blocked unless
+never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
 ## Layers (ADR 0017)
 `routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
 API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
+
+## API (ADR 0004)
+`api/BACKEND_SHA` names the backend commit; `make api-sync` writes `api/openapi.json`, the client
+(`src/api/generated/`) and the mocks (`tests/unit/api/generated/`). An answer that is not a success throws `ApiError`:
+translate its `code`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
+nobody answers fails the test.
 
 ## Gates
 `make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails

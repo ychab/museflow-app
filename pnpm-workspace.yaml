@@ -4,3 +4,7 @@
 # Some packages ship instructions for coding agents. None is linked: AGENTS.md is the only source of instructions.
 skills:
   dirs: []
+
+allowBuilds:
+  # Its script only swaps a launcher for the native binary, to start faster. orval works without it.
+  esbuild: false
