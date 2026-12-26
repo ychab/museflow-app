@@ -45,9 +45,10 @@ preview: build  ## Build, then serve the production files: http://127.0.0.1:3000
 
 .PHONY: lint format test
 
-lint:  ## Check the types, the lint rules and the format
+lint:  ## Check the types, the lint rules, the layers and the format
 	pnpm exec tsc -b
 	pnpm exec oxlint
+	pnpm exec depcruise src --output-type err-long
 	pnpm exec oxfmt --check
 
 format:  ## Fix what the linter can fix, and format

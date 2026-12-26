@@ -26,5 +26,6 @@ history of the reasoning stays readable.
 | [0014](0014-installable-app-and-push.md) | An installable app, with push notifications when a job ends | owner | Accepted |
 | [0015](0015-navigation-and-ux-rules.md) | Five entries everywhere, and one way to show each state | owner | Accepted |
 | [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted |
+| [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
 
 New ADRs start from [TEMPLATE.md](TEMPLATE.md).

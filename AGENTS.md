@@ -33,6 +33,10 @@ user-facing text is ever written in a component.
 never the raw tools. Never edit a `*.gen.ts` file: it is generated. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
+## Layers (ADR 0017)
+`routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
+API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
+
 ## Workflow (ADR 0009)
 
 ```

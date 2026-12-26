@@ -7,7 +7,17 @@
     // The JSX transform imports React by itself.
     "react/react-in-jsx-scope": "off",
     // A stylesheet or a setup module is imported for its effect.
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    // The import rules cannot see a global: only api/ talks to the network (ADR 0017).
+    "no-restricted-globals": ["error", "fetch", "XMLHttpRequest", "WebSocket", "EventSource"],
+    "no-restricted-properties": [
+      "error",
+      { "object": "window", "property": "fetch" },
+      { "object": "globalThis", "property": "fetch" }
+    ]
   },
+  "overrides": [
+    { "files": ["src/api/**"], "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" } }
+  ],
   "ignorePatterns": ["src/routeTree.gen.ts"]
 }
