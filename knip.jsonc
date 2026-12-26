@@ -1,0 +1,17 @@
+{
+  // What nothing uses: a dependency, a file, an export. Whole-project view, tests included; dependency-cruiser's
+  // `dead-code` rule is stricter on src/, where a file only its tests use is dead too.
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  "ignoreDependencies": [
+    // Run by the Makefile, which knip does not read
+    "nyc",
+    "oxfmt",
+    "oxlint",
+    // The type-aware half of oxlint, which starts it by itself
+    "oxlint-tsgolint",
+  ],
+  "ignoreIssues": {
+    // Generated for the whole API, whatever the app calls so far
+    "**/generated/**": ["exports", "types"],
+  },
+}

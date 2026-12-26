@@ -4,9 +4,9 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** not built yet
-- **Running:** nothing
+- **Running:** 0019, the continuous integration, in review
 - **Waiting for the owner:** ychab/museflow#637, a backend bug: the API refuses the app's origin. A workaround is in place on the e2e stack.
-  The review and the merge of `wave/0` into `main`, which also publishes the docs for the first time
+  For 0019: the secret `CODECOV_TOKEN`, Renovate's access to the repository, the protection of `main` (0017)
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;

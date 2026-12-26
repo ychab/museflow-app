@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["npm", "pep621", "github-actions"],
+  "timezone": "Europe/Paris",
+  "schedule": ["after 6pm on friday"],
+  "dependencyDashboard": { "enabled": true },
+  "labels": ["dependencies", "chore"],
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "rangeStrategy": "bump",
+  "minimumReleaseAge": "7 days",
+  "rebaseWhen": "behind-base-branch",
+  "automerge": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 4am on the first day of the month"],
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "JavaScript packages, minor and patch: one PR",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "javascript dependencies"
+    },
+    {
+      "description": "It writes the API client: `make lint` fails until `make api-sync` has run with the new version",
+      "matchDepNames": ["orval"],
+      "groupName": "orval",
+      "prBodyNotes": ["If the lint fails: run `make api-sync` on this branch and commit the result."]
+    },
+    {
+      "description": "Actions, minor and patch: one PR",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "The Python versions the docs tool accepts are our choice",
+      "matchDepTypes": ["requires-python"],
+      "enabled": false
+    }
+  ]
+}

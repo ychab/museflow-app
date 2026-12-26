@@ -61,10 +61,11 @@ api-sync:  ## Fetch the API's schema at api/BACKEND_SHA and generate the client 
 
 .PHONY: lint format
 
-lint:  ## Check the types, the lint rules, the layers, the format, the generated API client and the docs
+lint:  ## Check the types, the lint rules, the layers, what nothing uses, the format, the generated API client and the docs
 	pnpm exec tsc -b
 	pnpm exec oxlint
 	pnpm exec depcruise src --output-type err-long
+	pnpm exec knip
 	pnpm exec oxfmt --check
 	./scripts/api-check.sh
 	$(MAKE) --no-print-directory docs-build
@@ -94,7 +95,7 @@ e2e-down:  ## Stop the e2e stack and drop its data
 
 coverage:  ## Add up the coverage of the last runs, in coverage/index.html, and check it is 100%
 	@test -f coverage/raw/e2e-baseline.json || { echo "No e2e coverage: run make e2e first."; exit 1; }
-	pnpm exec nyc report --temp-dir coverage/raw --reporter text --reporter html --check-coverage \
+	pnpm exec nyc report --temp-dir coverage/raw --reporter text --reporter html --reporter lcovonly --check-coverage \
 		--statements 100 --branches 100 --functions 100 --lines 100
 
 

@@ -1,6 +1,3 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-
 import { expect } from "./test.ts";
 
 export const API_URL = "http://127.0.0.1:8010/api/v1";
@@ -29,9 +26,4 @@ async function findLink(address: string): Promise<string | undefined> {
   const read = await fetch(`${MAILPIT_URL}/message/${last.ID}`);
   const { Text: text } = (await read.json()) as { Text: string };
   return /https?:\/\/\S+/.exec(text)?.[0];
-}
-
-/** Tags the tracks of the fictional streaming history, once it is imported: from a file, without any LLM. */
-export async function tagImportedTracks(): Promise<void> {
-  await promisify(execFile)("./scripts/backend.sh", ["e2e-enrich"]);
 }
