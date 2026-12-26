@@ -22,7 +22,8 @@ patterns the API already has.
 ## Requests
 
 The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11), all closed on
-2026-12-13 (ychab/museflow@bd431dbe).
+2026-12-13 (ychab/museflow@bd431dbe). **Second review on 2026-12-26**, against `main` at ychab/museflow@53f3fa97: every
+request is shipped or answered, and the mockup needs nothing more from the API.
 
 | # | P | Request | Status |
 |---|---|---------|--------|
@@ -44,16 +45,16 @@ The backend turned the accepted entries into issues of the `frontend-web` milest
 | 16 | P3 | Spotify development mode: tell an account not allowed apart | done: ychab/museflow#505 |
 | 17 | P3 | Security headers on the API's responses | done: ychab/museflow#506 |
 | 18 | P3 | Later, not now | covered by ychab/museflow#401 and #343, or not planned |
-| 19 | P1 | Web Push when a job ends | ychab/museflow#535 |
-| 20 | P2 | Play a track on the user's device | ychab/museflow#343 (the needs in its comment of 2026-12-17) |
-| 21 | P2 | The share of the budget a paid job is likely to use | ychab/museflow#554 |
-| 22 | P2 | The dominant genre of a playlist | ychab/museflow#553 |
-| 23 | P2 | Album covers, in two sizes | ychab/museflow#546 (sizes in its comment of 2026-12-17) |
-| 24 | P2 | A playlist name fit to be shown | ychab/museflow#558 |
-| 25 | P2 | The client's settings kept on the account | ychab/museflow#559 |
-| 26 | P3 | A playlist's score from its ratings | ychab/museflow#561 (an idea, to judge in use) |
-| 27 | P3 | The copy of a playlist at the provider made optional | ychab/museflow#562 (once playback works) |
-| 28 | P2 | The current step of a running job | ychab/museflow#560 |
+| 19 | P1 | Web Push when a job ends | done: ychab/museflow#623 (the subscription), ychab/museflow#535 (the send) |
+| 20 | P2 | Play a track on the user's device | done: ychab/museflow#343, with the position and the duration |
+| 21 | P2 | The share of the budget a paid job is likely to use | declined (2026-12-25): the button says the action uses the budget, ychab/museflow#554 |
+| 22 | P2 | The dominant genre of a playlist | done: ychab/museflow#553 |
+| 23 | P2 | Album covers, in two sizes | done: ychab/museflow#546 |
+| 24 | P2 | A playlist name fit to be shown | done: ychab/museflow#558 |
+| 25 | P2 | The client's settings kept on the account | done: ychab/museflow#559 |
+| 26 | P3 | A playlist's score from its ratings | declined: the app computes it, ychab/museflow#561 |
+| 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
+| 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -222,20 +223,21 @@ playlist) is over by a push notification, as other apps do; an email would go un
 the API's emails cover the account only. The app is installable (a PWA, ADR 0014): Web Push works in the browser on
 Android and desktops, and on an iPhone once the app is added to the home screen (iOS 16.4 and later).
 
-**Proposal:**
-- VAPID keys in the settings (the public key readable by the client, e.g. in a public `GET /config` or a field of
-  an existing read); no Google or Apple account: Web Push goes through the browsers' push services.
-- A registry of push subscriptions per user and device (`endpoint`, `p256dh`, `auth`, the user agent's label, created
-  and last used), shaped so that FCM and APNs tokens fit as other channels when a native app exists (ychab/museflow#401
-  already foresees them).
-- `POST /users/me/push-subscriptions` (upsert by endpoint) and `DELETE /users/me/push-subscriptions` (by endpoint),
-  with their problems and codes.
-- The worker sends one notification when a job reaches a final status (done or failed), at the same point where
-  ychab/museflow#401 publishes the status: the job's `kind`, `id` and status only, no user data; the client writes the
-  text, in its language. A `404` or `410` from the push service deletes the subscription.
-- A send that fails never fails the job; one dependency (`pywebpush` or equivalent).
-- E2E: the push service URL of a subscription is whatever the browser gives, so a test registers a WireMock URL as
-  its endpoint and asserts the request the worker sent.
+**Contract agreed with the backend (2026-12-25)**, which replaces the first proposal (a registry per user and device):
+- **A subscription belongs to the session**, one at most, and goes with it (logout, password reset, ended session). An
+  endpoint is unique: a `PUT` takes it from any other session, another user's included (a shared browser, a logout
+  made offline).
+- Routes on the current session:
+  - `GET /users/me/push-subscription/public-key`: the VAPID public key;
+  - `PUT /users/me/push-subscription` `{endpoint, keys: {p256dh, auth}}`: `204`, creates or replaces, idempotent;
+  - `DELETE /users/me/push-subscription`: `204`, no body, also without a subscription.
+- Two problem codes: push not configured, and an endpoint refused (outside the allow-list of push services).
+- The message holds `{kind, job_id, status}` only, `status` being `done` or `failed`; the client writes the text, in its
+  language. It goes to every live session of the user, not only the one that started the job, and waits up to 24 hours
+  for a device switched off.
+- A `404` or `410` from the push service deletes the subscription. A failed send never changes the job.
+- A native app will add a `channel` (`web_push` by default) for its FCM or APNs token: a wrapped app has no Web Push in
+  its web view.
 
 ychab/museflow#401 (SSE) stays useful and is complementary: it shows the progress while the app is open; the push
 tells the user when it is closed.
@@ -248,12 +250,24 @@ tells the user when it is closed.
 device" and for "Premium required": the app answers the first by opening Spotify once, the second by the plain link.
 A pause route goes with it, as the mockup has a pause button.
 
+**Shipped (2026-12-24)** as `POST /playback/play` (`track_id`, `position_ms`), `POST /playback/pause` and
+`GET /playback/duration`. What it asks of the app:
+- The app moves the bar with its own clock and pauses just before the end: nothing tells what Spotify really plays.
+- To resume or to move in the track, it sends the play again with the position.
+- `provider_no_active_device`: opening Spotify is not enough, the user starts a track there, then the app tries again.
+- `provider_premium_required`, `provider_playback_refused`: the link to the track. Never tried on a free account yet
+  (ychab/museflow#613).
+
 ### 21. The share of the budget a paid job is likely to use — P2
 The owner wants every paid button to say what it costs ("~3% of the budget"). `GET /llm-budgets` gives the share used
 only, and the backend chose on purpose to give no estimate, as a job's cost varies with the library.
 
 **Proposal:** a rough estimated share per kind of paid job, from the user's past runs or a default, clearly named as an
 estimate. Without it, the button can only say that the action is paid.
+
+**Declined (2026-12-25), the owner agreeing with the backend:** "~3%" would hardly change what the user decides. The app
+says in fixed text that an action uses the budget, and reads `GET /llm-budgets` again when the job ends. To reopen if
+users are surprised by the limit, with the median of the past runs per kind of job.
 
 ### 22. The dominant genre of a playlist — P2
 **Owner decision (2026-12-17, ticket 0003):** outside playback, a screen takes its colour from the dominant genre. The
@@ -262,8 +276,13 @@ genres are on `TrackResponse`, not on `PlaylistTrackResponse` nor on the playlis
 **Proposal:** `dominant_genre` on `PlaylistSummaryResponse`, none while its tracks are not tagged yet: the app then falls
 back to a neutral colour.
 
+**Shipped (2026-12-18)**, set once when the playlist is created: none stays none, so the neutral colour does too.
+
 ### 23. Album covers, in two sizes — P2
 Sizes, places and display rules are in the comment on ychab/museflow#546.
+
+**Shipped (2026-12-22)** as `GET /tracks/covers`, apart from the lists: the app shows a placeholder first, and asks
+again for a track left out of the answer. A playlist gives its cover through `cover_provider_id`.
 
 ### 24. A playlist name fit to be shown — P2
 Met while drawing the journey (ticket 0003). Without a `title`, a discovery playlist is named
@@ -272,6 +291,8 @@ the app would show the prefix and the timestamp, or cut them off by guessing the
 
 **Proposal:** the advisor's suggestion in a field of its own (e.g. `title`) on `PlaylistSummaryResponse`, whatever the
 name at the provider.
+
+**Shipped (2026-12-19):** `title` replaces `name`.
 
 ### 25. The client's settings kept on the account — P2
 **Owner's wish (2026-12-18, ticket 0003):** a user who changes phone, or opens the app on a desktop, finds their
@@ -283,6 +304,9 @@ light, dark), later others. Only the locale lives on the account today.
 fields per setting if the backend prefers a strict schema. Device-bound choices (the push permission) stay on the
 device.
 
+**Shipped (2026-12-25)** as `client_settings`: 32 text values at most, merged at each `PATCH`, `null` removing a key.
+The meaning of a key never changes: another one is added.
+
 ### 26. A playlist's score from its ratings — P3
 **Owner's idea (2026-12-18):** once every track of a playlist is rated, their mean is a score of the playlist, beside
 the verdict. To judge in use: it may only duplicate the verdict. The app can compute it from `PlaylistResponse`; a
@@ -293,6 +317,9 @@ backend figure matters only if the advisor or the stats use it.
 its playlist in the user's Spotify library. Creating it there could become a choice of the user, per playlist or as a
 setting.
 
+**Dropped (owner, 2026-12-26):** the copy stays, always. MuseFlow recommends, it is not a player: listening is the
+provider's work. Playback in the app only serves the rating.
+
 ### 28. The current step of a running job — P2
 **Owner's remark (2026-12-18, ticket 0003):** the app cannot follow the making of a playlist. Partly true: polling
 `GET /jobs/{job_id}` gives the status (`pending`, `running`, `done`, `failed`) and `started_at`, nothing in between, so
@@ -302,13 +329,17 @@ playlist created; the periods of a build; the batches of an import), read by the
 **Proposal:** the last progress event on the job's read (`progress: {step, attempt, done, total}`), enum values the
 client words itself, a count where the step has one. Lighter than the stream of ychab/museflow#401, with the same events.
 
+**Shipped (2026-12-25).** A count for the periods of a build and the tracks of an import (a real bar), none for a
+playlist (its step in words, over an indeterminate bar). `progress` is often `null`: the app then shows the
+indeterminate bar alone. A discovery may go back to an earlier step (`attempt`): never draw its steps as a checklist.
+
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:
 - a route to disconnect a provider, without deleting the account;
-- the list of the user's sessions (devices), and logging out the others;
+- the list of the user's sessions (devices), and logging out the others (ychab/museflow#547, in its backlog);
 - the user's data export through the API (the CLI has it);
 - job progress pushed through SSE (ychab/museflow#401): polling at `Retry-After` is enough for wave 1;
-- playing a track from the client (ychab/museflow#343).
+- playing a track from the client (ychab/museflow#343, done since: entry 20).
 
 ### Follow-ups on the milestone's plans (2026-12-12)
 Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on
