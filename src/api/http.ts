@@ -37,7 +37,6 @@ export async function http<T>(path: string, init: RequestInit): Promise<T> {
 
 async function readProblem(response: Response): Promise<ProblemDetails | null> {
   if (!response.headers.get("Content-Type")?.includes("json")) return null;
-  if (response.status === 418) return null;
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- trusted, see above
   return (await response.json()) as ProblemDetails;
 }
