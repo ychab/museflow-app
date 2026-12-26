@@ -2,7 +2,7 @@
 id: "0005"
 title: "Code layering ADR and enforced boundaries"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0004"]
 decisions: []

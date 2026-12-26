@@ -2,7 +2,7 @@
 id: "0011"
 title: "Documentation site"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0004"]
 decisions: []
@@ -18,3 +18,7 @@ ADR 0012: Product, Technical (with the ADRs), Concepts, Method; strict build in 
 
 ## Done when
 - `make docs-build` passes; a broken link fails it.
+
+## Publishing
+GitHub Pages is on (source: GitHub Actions). `.github/workflows/docs.yml` builds the site on a pull request to `main`, and
+publishes it on a push to `main`.

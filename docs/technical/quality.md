@@ -1,0 +1,38 @@
+# Quality and tests
+
+The owner does not review the JavaScript line by line. These checks are what he trusts instead: each one was seen failing on
+a mistake made on purpose before it was declared good.
+
+## What stops a mistake
+
+| Mistake | Stopped by | Command |
+|---|---|---|
+| A wrong type, a link to a screen that does not exist, an unknown translation key | the TypeScript compiler | `make lint` |
+| A forgotten `await`, a text written outside the translations, HTML built from a string | Oxlint | `make lint` |
+| A button that calls the API, a feature that imports another, a file nothing uses | dependency-cruiser | `make lint` |
+| Generated code edited by hand, a new backend commit without its sync | a second generation, compared | `make lint` |
+| A broken link in these docs | Zensical, in strict mode | `make lint` |
+| A text missing in one language, a language the API has and the app lacks | unit tests | `make test-unit` |
+| A call to the API that the test did not plan | the mocked API | `make test-unit` |
+| A script or a server the security policy does not allow | the browser, on every page of every e2e test | `make e2e` |
+| Code that no test runs | the merged coverage, at 100% | `make test` |
+
+`make lint` runs before each commit, and on each file an agent edits.
+
+## Two suites, one coverage
+
+```mermaid
+flowchart LR
+  src["src/<br/>the code as written"] --> unit["Unit tests<br/>a simulated browser, a mocked API"]
+  src --> e2e["E2E tests<br/>a real browser, the real API"]
+  sha["api/BACKEND_SHA"] --> stack["The backend's stack<br/>PostgreSQL, workers, WireMock, Mailpit"] --> e2e
+  unit --> sum["Coverage added up<br/>100% or it fails"]
+  e2e --> sum
+```
+
+- **E2E tests** walk the journeys on the real backend, at the commit the app targets. WireMock plays Spotify and
+  OpenRouter: nothing is paid, nothing leaves the machine. They run at the size of a desktop and of a phone, both in
+  Chromium; Safari's engine is not tested.
+- **Unit tests** cover what is hard to provoke for real: errors, edge cases.
+- **The coverage counts the source as written**, with the same counters in both suites. Counted on compiled code, the two
+  reports named slightly different positions, and a branch covered half by each never reached 100%.

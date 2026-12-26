@@ -1,0 +1,8 @@
+# What the app changes in the backend's e2e stack, on top of its own compose files (scripts/backend.sh).
+
+services:
+  app:
+    environment:
+      # Workaround for backlog/backend-requests.md, entry 30 (ychab/museflow#637): the API refuses any origin listed by its URL. To remove, with
+      # this file, once the pinned commit has the fix.
+      MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS: '["*"]'

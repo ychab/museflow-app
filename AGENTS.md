@@ -28,6 +28,36 @@ Everything written for the repo is in English, whatever the conversation languag
 messages, tickets, decisions, ADRs and docs. The UI itself speaks French, English and Spanish through i18n (ADR 0013): no
 user-facing text is ever written in a component.
 
+## Commands (ADR 0016)
+`make install`, `make run`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
+never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
+`pnpm-workspace.yaml` allows it with its reason.
+
+## Layers (ADR 0017)
+`routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
+API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
+
+## API (ADR 0004)
+`api/BACKEND_SHA` names the backend commit; `make api-sync` writes `api/openapi.json`, the client
+(`src/api/generated/`) and the mocks (`tests/unit/api/generated/`). An answer that is not a success throws `ApiError`:
+translate its `code`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
+nobody answers fails the test.
+
+## E2E (ADR 0005)
+`make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.cache/`, and stops it. While you
+work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it. A test imports `test` from `tests/e2e/test.ts`,
+never from Playwright: its coverage would be lost, and so would the check that no page breaks
+the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
+
+## Docs
+`make docs-serve`; a new page goes in the `nav` of `zensical.toml`. `make lint` fails on a broken link.
+`.github/workflows/docs.yml` publishes the site on each push to `main`.
+
+## Gates
+`make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
+under 100% coverage, unit and e2e added up; `make test-unit` is the quick one while you work. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
+under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
+
 ## Workflow (ADR 0009)
 
 ```
@@ -45,7 +75,7 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Done** means every item of **Done when** is true, the gates are green and the reviewers passed it. A ticket that
   meets a gap outside its scope writes it as a new `todo` ticket in the same epic instead of widening itself.
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to
-  `backlog/backend-requests.md`, then carry on with the smallest workaround, commented with the entry's number. Never
+  `backlog/backend-requests.md` and open its issue on ychab/museflow, then carry on with the smallest workaround, commented with the entry's number. Never
   change the backend from this repository.
 - **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, the owner demos and QAs it, then merges it.
 

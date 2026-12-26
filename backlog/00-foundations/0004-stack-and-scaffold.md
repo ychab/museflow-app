@@ -2,7 +2,7 @@
 id: "0004"
 title: "Stack ADR and scaffold"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: []
 decisions: []
