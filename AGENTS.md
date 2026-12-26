@@ -74,7 +74,7 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Done** means every item of **Done when** is true, the gates are green and the reviewers passed it. A ticket that
   meets a gap outside its scope writes it as a new `todo` ticket in the same epic instead of widening itself.
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to
-  `backlog/backend-requests.md`, then carry on with the smallest workaround, commented with the entry's number. Never
+  `backlog/backend-requests.md` and open its issue on ychab/museflow, then carry on with the smallest workaround, commented with the entry's number. Never
   change the backend from this repository.
 - **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, the owner demos and QAs it, then merges it.
 

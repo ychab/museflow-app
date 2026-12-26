@@ -1,10 +1,12 @@
 # Requests to the backend
 
-Changes to the MuseFlow API that would make the app simpler or safer. Not tickets: the owner reads this list and turns
-what he accepts into backend issues. Until then, the app works with the API as it is.
+Changes to the MuseFlow API that would make the app simpler or safer. Each entry gets its issue on ychab/museflow, opened by
+the agent (the owner's rule, 2026-12-26); the owner decides there what is built. Until then, the app works with the API as
+it is.
 
 An agent that meets friction with the API (a missing field, an error it cannot tell apart, a workaround it had to
-write) adds an entry here, with the ticket that met it, then carries on with the smallest workaround and a comment
+write) adds an entry here, with the ticket that met it, opens the issue (no duplicate, the cause confirmed, the milestone
+`frontend-app`), then carries on with the smallest workaround and a comment
 pointing to the entry.
 
 **Review of 2026-12-11**, against `main` at ychab/museflow@d08826cb (OpenAPI 4.0.0), with the app's ADRs in mind:
@@ -55,8 +57,8 @@ request is shipped or answered. Entry 29 came with the Profile screen; it blocks
 | 26 | P3 | A playlist's score from its ratings | declined: the app computes it, ychab/museflow#561 |
 | 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
-| 29 | P3 | The dates of an era as fields | to propose |
-| 30 | P1 | An allowed origin that a browser really sends | **to propose**, a workaround is in place |
+| 29 | P3 | The dates of an era as fields | open: ychab/museflow#638 |
+| 30 | P1 | An allowed origin that a browser really sends | open: ychab/museflow#637, a workaround is in place |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
