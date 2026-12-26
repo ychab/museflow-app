@@ -71,6 +71,8 @@ def spot(n, ok=False): return f'<div style="width: 72px; height: 72px; border-ra
 def done(): return spot('check', True)
 # a running job gives no progress figure: a bar that moves towards no value (static under Reduce Motion)
 def bar(label): return f'<div role="progressbar" aria-label="{label}" style="align-self: center; width: 200px; height: 6px; border-radius: 3px; overflow: hidden; background: #4a443d"><div data-anim="1" style="width: 40%; height: 6px; border-radius: 3px; background: {INK}; animation: mfind 1.6s ease-in-out infinite"></div></div>'
+# a step with a count (the periods of a build, the tracks of an import) draws a real bar
+def meter(label, v): return f'<div role="progressbar" aria-label="{label}" aria-valuenow="{v}" aria-valuemin="0" aria-valuemax="100" style="align-self: stretch; height: 6px; border-radius: 3px; background: #4a443d"><div style="width: {v}%; height: 6px; border-radius: 3px; background: {INK}"></div></div>'
 def hc(t, d='', s=32, d2=''):
     return f'<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: center">{h1(t, s)}{p(d) if d else ""}{p(d2, 15) if d2 else ""}</div>'
 
@@ -100,7 +102,8 @@ def btn(label, href, kind='main', extra=''):
     w = 400 if kind == 'text' else 600
     d = '' if kind == 'text' else 'text-decoration: none; '
     return f'<a href="{href}" style="box-sizing: border-box; min-height: {44 if kind=="text" else 52}px; border-radius: 26px; {st}; {d}font-size: 16px; font-weight: {w}; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px{extra}">{label}</a>'
-def cost(l, n): return f'<span>{l} <span style="font-weight: 400">· ~{n} % du budget</span></span>'
+# a paid button says so in fixed text, with no figure (owner, 2026-12-25)
+def cost(l, more=False): return f'<span style="display: flex; flex-direction: column; gap: 1px; line-height: 1.25"><span>{l}</span><span style="font-size: 13px; font-weight: 400">utilise {"une plus grande part de " if more else ""}votre budget IA</span></span>'
 def root(inner, bg=BG): return f'<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: {bg}; color: {INK}">\n{inner}\n</div>'
 def backbar(label, href, v=None):
     p = pill(v) if v is not None else ''
@@ -119,7 +122,7 @@ def page(body, foot='', bar='', navs='', top=False):
 def wr(name, title, html, js=NOJS): (OUT / f'V1-{name}.dc.html').write_text(HEAD % title + html + TAIL % js)
 L = lambda n: f'V1-{n}.dc.html'
 
-def steps(cur, running=False, ends=None):
+def steps(cur, running=False, ends=None, pct=None):
     names = [('Votre historique', 'Le fichier de vos écoutes Spotify'), ('Votre profil', 'Ce que vos écoutes disent de vous'), ('Votre première playlist', 'Des artistes que vous ne connaissez pas')]
     ends = ends or {}
     s = f'<div style="display: flex; flex-direction: column; gap: 4px">'
@@ -131,6 +134,7 @@ def steps(cur, running=False, ends=None):
         else: m = f'<span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; flex: none; border: 1px solid #5a534b; color: {MUTE}; display: flex; align-items: center; justify-content: center; font-size: 15px">{i+1}</span>'
         c = INK if i <= cur else MUTE
         s += f'<div style="display: flex; gap: 14px; align-items: center; min-height: 56px">{m}<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600; color: {c}">{n}</div><div style="font-size: 14px; color: {MUTE if i!=cur else SOFT}">{d}</div></div></div>'
+        if i == cur and pct is not None: s += f'<div style="display: flex; padding: 2px 0 10px 46px"><div style="flex: 1">{meter(n, pct)}</div></div>'
     return s + '</div>'
 
 def home(v, intro, step_html, foot, links, badge=None):
@@ -206,6 +210,7 @@ imp = root(f'''{backbar("Découvrir", L("AccueilDepart"), 0)}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div style="font-size: 16px; font-weight: 600">Ce que MuseFlow y lit</div>
 {p("Le titre, l'artiste, l'album, la date et la durée de chaque écoute. Ni votre adresse IP, ni votre pays, ni vos appareils.", 15)}
+{p("L'IA reconnaît ensuite le genre et l'ambiance de vos titres : une part de votre budget IA, une seule fois.", 15)}
 </div>
 </div>
 <div style="flex: none; min-height: 60px; padding: 12px 22px 24px"><sc-if value="{{{{fini}}}}" hint-placeholder-val="{{{{ false }}}}">{btn("Continuer", L("Prevenir"))}</sc-if></div>''')
@@ -229,40 +234,40 @@ wr('IPhone', "Sur iPhone : l'écran d'accueil", page(f'''<div style="padding-top
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">{ipr}</ol>''',
  btn("C'est fait", L("AccueilImport")) + btn("Plus tard", L("AccueilImport"), "text")))
 
-wr('AccueilImport', 'Découvrir, import en cours', home(0, lead("Votre historique s'importe", "Continuez votre journée, on vous prévient quand c'est prêt."), steps(0, True, {0:"En cours, sans vous"}),
+wr('AccueilImport', 'Découvrir, import en cours', home(0, lead("Votre historique s'importe", "Continuez votre journée, on vous prévient quand c'est prêt."), steps(0, True, {0:"1 240 titres enregistrés sur 3 214"}, 39),
  mock("l'import se termine", L("AccueilImporte")), at(A,0,'AccueilImport')))
 
 # ---- 3. profil
-wr('AccueilImporte', 'Découvrir, historique importé', home(0, lead("3 214 titres retrouvés", "Et 41 870 écoutes. L'IA peut maintenant les lire et dresser votre profil."), steps(1, False, {0:"Importé aujourd'hui"}),
- btn(cost("Construire mon profil", 15), L("ConstruireProfil")), at(A,0,'AccueilImporte')))
+wr('AccueilImporte', 'Découvrir, historique importé', home(13, lead("3 214 titres retrouvés", "Et 41 870 écoutes. L'IA peut maintenant les lire et dresser votre profil."), steps(1, False, {0:"Importé aujourd'hui"}),
+ btn(cost("Construire mon profil", True), L("ConstruireProfil")), at(A,0,'AccueilImporte')))
 
 wr('ConstruireProfil', 'Construire le profil', page(f'''{hc("Construire votre profil", "L'IA relit vos écoutes époque par époque, puis raconte comment votre goût a changé. Vos prochaines playlists partent de là.", 30)}
 {field("Nom du profil", "text", "nomprofil", val="Mon profil", hint="Gardez-le, ou donnez-lui un nom à vous.")}
 <div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600"><span>Budget IA de la semaine</span><span>0 % → ~15 %</span></div>
-<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 15%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
-<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">C'est l'action la plus chère de l'app, et une estimation : tout dépend de votre historique. Le budget repart de zéro chaque lundi ; importer et noter ne le touchent pas.</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600"><span>Budget IA de la semaine</span><span>13 % utilisé</span></div>
+<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 13%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
+<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">C'est l'action la plus chère de l'app : à peu près autant que 4 playlists. Le budget repart de zéro chaque lundi.</div>
 <a href="{L('Budget')}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-underline-offset: 3px">Comment marche le budget ?</a>
-</div>''', btn("Lancer la construction", L("AccueilProfil")), backbar("Découvrir", L("AccueilImporte"), 0)))
+</div>''', btn("Lancer la construction", L("AccueilProfil")), backbar("Découvrir", L("AccueilImporte"), 13)))
 
-wr('AccueilProfil', 'Découvrir, profil en construction', home(0, lead("Votre profil se construit", "Continuez votre journée, on vous prévient quand c'est prêt."), steps(1, True, {0:"3 214 titres", 1:"En cours, sans vous"}),
+wr('AccueilProfil', 'Découvrir, profil en construction', home(17, lead("Votre profil se construit", "Continuez votre journée, on vous prévient quand c'est prêt."), steps(1, True, {0:"3 214 titres", 1:"Époque 3 sur 8"}, 38),
  mock("le profil est prêt", L("AccueilProfilPret")), B))
 
 band = 'linear-gradient(180deg, #8a3a22, #3a1812)'
 wr('AccueilProfilPret', 'Découvrir, profil prêt', root(f'''<div style="flex: 1; min-height: 0; overflow-y: auto">
 <div style="background: {band}; padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; align-items: center; justify-content: space-between">{h1("Découvrir")}{pill(15, True)}</div>
+<div style="display: flex; align-items: center; justify-content: space-between">{h1("Découvrir")}{pill(24, True)}</div>
 <div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 14px; color: #f1d7c8">Votre profil est prêt</div>
 <h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; text-wrap: balance">L'oreille des nuits lentes</h2>
 {p("Des guitares saturées au jazz de fin de soirée : vos écoutes ont ralenti d'année en année, sans jamais perdre le goût des voix cassées.", 16, "#f6e6dc")}</div>
-<a href="{L('NouvellePlaylist')}" style="min-height: 52px; border-radius: 26px; background: #ffffff; color: #3a1812; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px">{cost("Créer ma première playlist", 3)}</a>
+<a href="{L('NouvellePlaylist')}" style="min-height: 52px; border-radius: 26px; background: #ffffff; color: #3a1812; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px">{cost("Créer ma première playlist")}</a>
 <span aria-disabled="true" style="min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; color: #f6e6dc; opacity: 0.55"><span style="text-decoration: underline; text-underline-offset: 3px">Lire mon profil</span><span style="font-size: 12px; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px">étape 2</span></span>
 </div>
 <div style="padding: 22px"><div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px">{steps(2, False, {0:"3 214 titres", 1:"Prêt"})}</div></div>
 </div>{nav(0, C, badge=2)}'''))
 
 # ---- 4. playlist
-npl = root(f'''{backbar("Découvrir", L("AccueilProfilPret"), 15)}
+npl = root(f'''{backbar("Découvrir", L("AccueilProfilPret"), 24)}
 <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 20px 22px 12px">
 {hc("Nouvelle playlist", s=30)}
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="envie" style="font-size: 15px; font-weight: 600">Une envie ? <span style="font-weight: 400; color: {SOFT}">Facultatif</span></label>
@@ -277,7 +282,7 @@ npl = root(f'''{backbar("Découvrir", L("AccueilProfilPret"), 15)}
 <div style="display: flex; align-items: center; justify-content: space-between"><div style="font-size: 15px; font-weight: 600">Nombre de titres</div>
 <div style="display: flex; align-items: center; gap: 6px"><button onClick="{{{{moins}}}}" aria-label="Moins de titres" style="width: 44px; height: 44px; padding: 0; border-radius: 22px; border: 1px solid #5a534b; background: transparent; color: {INK}; font-size: 20px">−</button><span aria-live="polite" style="width: 44px; text-align: center; font-size: 20px; font-weight: 800">{{{{n}}}}</span><button onClick="{{{{plus}}}}" aria-label="Plus de titres" style="width: 44px; height: 44px; padding: 0; border-radius: 22px; border: 1px solid #5a534b; background: transparent; color: {INK}; font-size: 20px">+</button></div></div>
 </div>
-<div style="flex: none; padding: 12px 22px 24px">{btn(cost("Créer la playlist", 3), L("Composition"))}</div>''')
+<div style="flex: none; padding: 12px 22px 24px">{btn(cost("Créer la playlist"), L("Composition"))}</div>''')
 wr('NouvellePlaylist', 'Nouvelle playlist', npl, '''  renderVals() {
     const st = Object.assign({ dir: null, envie: '', n: 10 }, this.state || {});
     const cur = st.dir === null && !st.envie ? 0 : st.dir;
@@ -292,7 +297,7 @@ wr('NouvellePlaylist', 'Nouvelle playlist', npl, '''  renderVals() {
 wr('Composition', 'Playlist en préparation', root(f'''<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 22px">
 <div aria-live="polite" style="display: flex; flex-direction: column; gap: 22px; text-align: center"><h1 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.12; text-wrap: balance">{{{{titre}}}}</h1>
 <div style="height: 72px; display: flex; align-items: center; justify-content: center">
-<sc-if value="{{{{attente}}}}" hint-placeholder-val="{{{{ true }}}}">{bar("Playlist en préparation")}</sc-if>
+<sc-if value="{{{{attente}}}}" hint-placeholder-val="{{{{ true }}}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 18px">{bar("Playlist en préparation")}<div style="font-size: 17px; font-weight: 600">{{{{etape}}}}</div></div></sc-if>
 <sc-if value="{{{{prete}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="width: 72px; height: 72px; border-radius: 36px; background: {GREEN}; color: {BG}; display: flex; align-items: center; justify-content: center">{ic("check", 32)}</div></sc-if>
 </div>
 <p style="margin: 0; font-size: 16px; line-height: 1.5; color: {SOFT}; text-wrap: pretty">{{{{texte}}}}</p></div>
@@ -300,12 +305,13 @@ wr('Composition', 'Playlist en préparation', root(f'''<div style="flex: 1; disp
 <div style="flex: none; min-height: 116px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 12px 22px 24px">
 <sc-if value="{{{{attente}}}}" hint-placeholder-val="{{{{ true }}}}">{btn("Revenir à Découvrir", L("AccueilProfilPret"), "ghost")}</sc-if>
 <sc-if value="{{{{prete}}}}" hint-placeholder-val="{{{{ false }}}}">{btn("Ouvrir la playlist", L("PremierePlaylist"))}</sc-if>
-</div>{nav(0, C)}'''), '''  componentDidMount() { this.timer = setTimeout(() => this.setState({ ok: true }), 4000); }
-  componentWillUnmount() { clearTimeout(this.timer); }
+</div>{nav(0, C)}'''), '''  componentDidMount() { this.timer = setInterval(() => { const n = ((this.state && this.state.n) || 0) + 1; if (n > 3) clearInterval(this.timer); this.setState({ n }); }, 1500); }
+  componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
-    const ok = !!(this.state && this.state.ok);
+    const n = (this.state && this.state.n) || 0, ok = n > 3;
+    const etapes = ["L'IA choisit des artistes pour vous", 'On cherche leurs titres', "L'IA garde les meilleurs", 'On crée la playlist dans Spotify'];
     return { attente: !ok, prete: ok, titre: ok ? "Nuit d'été lente" : 'On compose votre playlist',
-      texte: ok ? "10 titres d'artistes que vous ne connaissez pas. Elle est aussi dans votre bibliothèque Spotify." : "D'abord les artistes, puis leurs titres : une petite minute en général. Vous pouvez quitter cet écran." };
+      texte: ok ? "10 titres d'artistes que vous ne connaissez pas. Elle est aussi dans votre bibliothèque Spotify." : 'Une petite minute en général. Vous pouvez quitter cet écran.', etape: ok ? '' : etapes[n] };
   }''')
 
 ref = (OUT/'PlaylistSombre.dc.html').read_text()
@@ -321,7 +327,7 @@ body = rep(body, '#d3ece9', '#f1d7c8')
 body = rep(body, '20 titres · {{left}}', '10 titres · {{left}}')
 body = body[:body.index('<nav')] + nav(0, D) + '\n</div>\n'
 i = body.index('<button aria-label="Budget IA'); j = body.index('</button>', i) + 9
-body = body[:i] + pill(18, True) + body[j:]
+body = body[:i] + pill(27, True) + body[j:]
 body = rep(body, 'href="Decouvrir.dc.html"', f'href="{L("AccueilPlaylist")}"')
 why = f'''<div style="flex: none; padding: 10px 22px 8px; display: flex; flex-direction: column; gap: 8px">
 <button onClick="{{{{pourquoi}}}}" aria-expanded="{{{{ouvert}}}}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: {INK}; text-align: left; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Pourquoi ces titres ?</button>
@@ -348,7 +354,7 @@ wr('PremierePlaylist', 'Première playlist', body, js)
 
 wr('AccueilPlaylist', 'Découvrir, une playlist', root(f'''<div style="flex: 1; min-height: 0; overflow-y: auto">
 <div style="background: {band}; padding: 24px 22px 22px; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; align-items: center; justify-content: space-between">{h1("Découvrir")}{pill(18, True)}</div>
+<div style="display: flex; align-items: center; justify-content: space-between">{h1("Découvrir")}{pill(27, True)}</div>
 <a href="{L('PremierePlaylist')}" style="display: flex; gap: 16px; align-items: center; text-decoration: none"><div style="width: 112px; height: 112px; border-radius: 4px; flex: none; background: {COV['orange']}; box-shadow: 0 12px 30px rgba(0,0,0,0.35)"></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 13px; color: #f1d7c8">Votre dernière playlist</div><div style="font-size: 22px; font-weight: 800; line-height: 1.15">Nuit d'été lente</div><div style="font-size: 14px; color: #f1d7c8">10 titres à noter</div></div></a>
 <a href="{L('NoterPrecis')}" style="height: 48px; border-radius: 24px; background: #ffffff; color: #3a1812; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Noter maintenant</a>
@@ -357,7 +363,7 @@ wr('AccueilPlaylist', 'Découvrir, une playlist', root(f'''<div style="flex: 1; 
 <div style="font-size: 16px; font-weight: 600">Vos playlists</div>
 <div style="border: 1px solid {LINE}; border-radius: 22px; padding: 18px">{p("Les prochaines s'afficheront ici. Plus vous notez, mieux elles visent.", 15)}</div>
 </div></div>
-<div style="position: absolute; left: 22px; right: 22px; bottom: 90px">{btn(cost("Nouvelle playlist", 3), L("NouvellePlaylist"), "ghost", "; background: #2a2622")}</div>
+<div style="position: absolute; left: 22px; right: 22px; bottom: 90px">{btn(cost("Nouvelle playlist"), L("NouvellePlaylist"), "ghost", "; background: #2a2622")}</div>
 {nav(0, D)}'''))
 
 # ---- 5. noter
@@ -365,33 +371,40 @@ ref = (OUT/'NoterEventail.dc.html').read_text()
 ebody = ref[ref.index('</helmet>')+9:ref.index('</x-dc>')]
 ejs = ref[ref.index('class Component extends DCLogic {\n')+len('class Component extends DCLogic {\n'):ref.index('\n}\n</script>')]
 i = ebody.index('<button aria-label="Budget IA'); j = ebody.index('</button>', i) + 9
-ebody = ebody[:i] + pill(18, True) + ebody[j:]
+ebody = ebody[:i] + pill(27, True) + ebody[j:]
 i = ebody.index('<nav'); ebody = ebody[:i] + nav(1, at(D,1,'NoterPrecis'), True) + '\n</div>\n'
 def mode(other, href):
     return f'<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 14px; color: rgba(255,255,255,0.85)"><span>Vos découvertes · {{{{pos}}}} sur 10</span><a href="{L(href)}" style="display: flex; align-items: center; height: 44px">Mode {other}</a></div>'
 old = '''<div style="padding: 0 22px; font-size: 14px; color: rgba(255,255,255,0.82)">Nuit d'été lente · {{pos}} sur 9</div>'''
-tail_old = ebody
 T3 = ejs[ejs.index('  tracks() {'):ejs.index('  go(d)')]
 DEEP = {'orange':('#7a2e1c','#3a1410','#1a0c0a'),'teal':('#17595a','#0d3238','#081a1e'),'pink':('#74264a','#351238','#180a1c'),'sand':('#6b5a3a','#352c1c','#17130c'),'blue':('#42507a','#222a42','#0e121e'),'violet':('#4b3570','#251a3c','#100b1a'),'green':('#1f6a53','#0f352a','#071a14'),'gold':('#6a582e','#352b16','#171309'),'sea':('#28607c','#122f42','#08161f')}
 ten = json.dumps([{'t':t,'a':x,'c':COV[c],'bg':'linear-gradient(180deg, %s 0, %s 55%%, %s 100%%)' % DEEP[c],'ink':DEEP[c][1]} for t,x,c in tr], ensure_ascii=False)
 CORE = '  tracks() { return ' + ten + """; }
-  st() { return Object.assign({ i: 0, given: {}, zone: null, dx: 0, dy: 0, paused: false }, this.state || {}); }
-  go(d) { clearTimeout(this.timer); const i = Math.max(0, Math.min(10, this.st().i + d)); this.setState({ i, zone: null, paused: false, dx: 0, dy: 0 }); }
+  st() { return Object.assign({ i: 0, given: {}, zone: null, dx: 0, dy: 0, paused: false, sec: 0 }, this.state || {}); }
+  go(d) { clearTimeout(this.timer); const i = Math.max(0, Math.min(10, this.st().i + d)); this.setState({ i, zone: null, paused: false, dx: 0, dy: 0, sec: 0 }); }
   rate(v) { clearTimeout(this.timer); const st = this.st(); this.setState({ given: Object.assign({}, st.given, { [st.i]: v }) }); this.timer = setTimeout(() => this.go(1), 500); }
-  componentWillUnmount() { clearTimeout(this.timer); }
+  componentDidMount() { this.clock = setInterval(() => { const st = this.st(); if (!st.paused && st.i <= 9) this.setState(st.sec >= 227 ? { paused: true } : { sec: st.sec + 1 }); }, 1000); }
+  componentWillUnmount() { clearTimeout(this.timer); clearInterval(this.clock); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   common(st, cur) {
     const n = Object.keys(st.given).length, fin = st.i > 9;
     return { title: cur.t, artist: cur.a, cover: cur.c, bg: fin ? '#141210' : cur.bg, pos: Math.min(10, st.i + 1), encours: !fin, fin,
       finTitre: n === 10 ? 'Tout est noté' : "C'est tout pour l'instant",
       finTexte: n === 10 ? '10 titres de plus. Ce que vous avez aimé, ou pas, guidera votre prochaine playlist.' : n + (n > 1 ? ' titres notés, ' : ' titre noté, ') + (10 - n) + (10 - n > 1 ? ' passés. Les titres passés' : ' passé. Les titres passés') + ' reviendront la prochaine fois.',
-      playing: !st.paused, paused: st.paused, state: st.paused ? 'En pause' : 'En lecture dans Spotify', playLabel: st.paused ? 'Lire' : 'Mettre en pause',
+      playing: !st.paused, paused: st.paused, sec: st.sec, ecoule: this.mmss(st.sec), duree: this.mmss(228), lu: this.mmss(st.sec) + ' sur ' + this.mmss(228),
+      seek: (e) => this.setState({ sec: Number(e.target.value), paused: false }), garde: (e) => e.stopPropagation(), playLabel: st.paused ? 'Lire' : 'Mettre en pause',
       toggle: () => this.setState({ paused: !st.paused }), prev: () => this.go(-1), next: () => this.go(1) };
   }
 """
-FIN = f'''<sc-if value="{{{{fin}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 22px; padding: 72px 22px 40px">{done()}<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15">{{{{finTitre}}}}</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: {SOFT}">{{{{finTexte}}}}</p></div>{stack(btn(cost("Nouvelle playlist",3), L("NouvellePlaylist")), btn("Revoir la playlist", L("PremierePlaylist"), "ghost"))}</div></sc-if>'''
+FIN = f'''<sc-if value="{{{{fin}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 22px; padding: 72px 22px 40px">{done()}<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15">{{{{finTitre}}}}</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: {SOFT}">{{{{finTexte}}}}</p></div>{stack(btn(cost("Nouvelle playlist"), L("NouvellePlaylist")), btn("Revoir la playlist", L("PremierePlaylist"), "ghost"))}</div></sc-if>'''
+STATE = '<div style="font-size: 13px; color: rgba(255,255,255,0.8)">{{state}}</div>\n'
+SEEK = '''<div onPointerDown="{{garde}}" style="display: flex; align-items: center; gap: 12px; margin: -6px 0; font-size: 13px; color: rgba(255,255,255,0.85)"><span style="width: 32px">{{ecoule}}</span><input type="range" min="0" max="228" value="{{sec}}" onInput="{{seek}}" aria-label="Position dans le titre" aria-valuetext="{{lu}}" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #ffffff"><span style="width: 32px; text-align: right">{{duree}}</span></div>
+'''
 def wrap_fin(b):
     i = b.index('<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 14px'); j = b.index('<nav')
     return b[:i] + '<sc-if value="{{encours}}" hint-placeholder-val="{{ true }}">' + b[i:j] + '</sc-if>\n' + FIN + b[j:]
+ebody = rep(ebody, STATE, '')
+ebody = rep(ebody, '<div style="position: relative; width: 346px; height: 134px">', SEEK + '<div style="position: relative; width: 346px; height: 134px">')
 pbody = rep(ebody, old, mode('Swipe', 'NoterSwipe'))
 pbody = rep(pbody, 'padding: 18px 22px 16px', 'padding: 4px 22px 16px')
 pjs = CORE + """  renderVals() {
@@ -452,35 +465,35 @@ dark = 'linear-gradient(180deg, #7a2e1c 0, #3a1410 55%, #1a0c0a 100%)'
 abody = rep(pbody, mode('Swipe', 'NoterSwipe'), mode('Swipe', 'NoterSwipe'))
 a = abody.index('<button onClick="{{toggle}}"'); b = abody.index('</button>', a) + 9
 abody = abody[:a] + abody[b:]
-abody = rep(abody, '<div style="font-size: 13px; color: rgba(255,255,255,0.8)">{{state}}</div>\n', '')
+abody = rep(abody, SEEK, '')
 abody = rep(abody, 'width: 290px; height: 290px;', 'width: 216px; height: 216px;')
 a = abody.index('<div style="position: relative; width: 346px; height: 134px">')
-abody = abody[:a] + '''<div role="status" style="border-radius: 22px; background: rgba(0,0,0,0.35); padding: 14px 16px; display: flex; align-items: center; gap: 14px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600">Spotify est endormi</div><div style="font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.85)">Ouvrez-le, puis revenez : le titre se lancera ici.</div></div><a href="https://open.spotify.com" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #ffffff; color: #3a1410; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Ouvrir</a></div>
+abody = abody[:a] + '''<div role="status" style="border-radius: 22px; background: rgba(0,0,0,0.35); padding: 14px 16px; display: flex; align-items: center; gap: 14px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600">Spotify est endormi</div><div style="font-size: 14px; line-height: 1.4; color: rgba(255,255,255,0.85)">Lancez-y un titre, n'importe lequel, puis revenez ici.</div></div><a href="https://open.spotify.com" style="height: 44px; padding: 0 18px; border-radius: 22px; background: #ffffff; color: #3a1410; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Ouvrir</a></div>
 ''' + abody[a:]
 wr('SansAppareil', 'Aucun appareil Spotify actif', wrap_fin(abody), pjs)
 
 def center(n, t, d, acts, navs, v, ti, top=False):
     j = 'flex-start; padding: 72px 22px 40px' if top else 'center; padding: 12px 22px 40px'
     return root(f'<div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 24px 22px 0">{h1(ti)}{pill(v)}</div><div style="flex: 1; display: flex; flex-direction: column; justify-content: {j}; gap: 22px">{n}<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; text-wrap: balance">{t}</h2>{p(d)}</div>{stack(*acts) if acts else ""}</div>{navs}')
-wr('NoterFini', 'Noter, tout est noté', center(done(), "Tout est noté", "10 titres de plus. Ce que vous avez aimé, ou pas, guidera votre prochaine playlist.", [btn(cost("Nouvelle playlist",3), L("NouvellePlaylist")), btn("Revoir la playlist", L("PremierePlaylist"), "ghost")], nav(1, at(D,1,'NoterFini')), 18, 'Noter', True))
+wr('NoterFini', 'Noter, tout est noté', center(done(), "Tout est noté", "10 titres de plus. Ce que vous avez aimé, ou pas, guidera votre prochaine playlist.", [btn(cost("Nouvelle playlist"), L("NouvellePlaylist")), btn("Revoir la playlist", L("PremierePlaylist"), "ghost")], nav(1, at(D,1,'NoterFini')), 27, 'Noter', True))
 
 # ---- 6. onglets
 wr('NoterVide', "Noter, avant l'import", center(spot('rate'), "Rien à noter pour l'instant", "Vous noterez ici les titres de vos playlists, de 0 à 10. Il vous manque d'abord votre historique Spotify.", [btn("Importer mon historique", L("Importer"))], nav(1, A), 0, 'Noter'))
-wr('NoterVideBientot', 'Noter, avant la première playlist', center(spot('rate'), "Bientôt vos premiers titres", "Vous noterez ici les titres de vos playlists, de 0 à 10. La première se crée dès que votre profil est prêt.", [btn("Voir où ça en est", L("AccueilProfil"), "ghost")], nav(1, at(B,1,'NoterVideBientot')), 0, 'Noter'))
+wr('NoterVideBientot', 'Noter, avant la première playlist', center(spot('rate'), "Bientôt vos premiers titres", "Vous noterez ici les titres de vos playlists, de 0 à 10. La première se crée dès que votre profil est prêt.", [btn("Voir où ça en est", L("AccueilProfil"), "ghost")], nav(1, at(B,1,'NoterVideBientot')), 17, 'Noter'))
 wr('ProfilVide', "Profil, avant l'import", center(spot('prof'), "Votre portrait musical", "Vos époques, vos genres, la façon dont votre goût a bougé. Il se dessine à partir de votre historique Spotify, qui manque encore.", [btn("Importer mon historique", L("Importer"))], nav(2, A), 0, 'Profil'))
-wr('ProfilEnCours', 'Profil en construction', center(spot('prof'), "Votre profil se construit", "L'IA relit vos écoutes, époque par époque. Continuez votre journée, on vous prévient quand c'est prêt.", [bar("Profil en construction")], nav(2, B), 0, 'Profil'))
+wr('ProfilEnCours', 'Profil en construction', center(spot('prof'), "Votre profil se construit", "L'IA relit vos écoutes, époque par époque. Continuez votre journée, on vous prévient quand c'est prêt.", [meter("Profil en construction", 38), '<div style="text-align: center; font-size: 15px; font-weight: 600">Époque 3 sur 8</div>'], nav(2, B), 17, 'Profil'))
 
 def sect(t, items):
     li = ''.join(f'<li style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-top: 1px solid {LINE}; font-size: 15px"><span>{a}</span><span style="color: {SOFT}; text-align: right">{b}</span></li>' for a,b in items)
     return f'<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">{t}</h2><ul style="margin: 0; padding: 0; list-style: none">{li}</ul></div>'
 wr('Budget', 'Le budget IA', page(f'''{hc("Votre budget IA", "L'IA qui lit vos écoutes et choisit vos artistes est payante. MuseFlow vous en offre une part chaque semaine.", 30)}
 <div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: {GREEN}"></span>18 % utilisé cette semaine</div>
-<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 18%; height: 6px; border-radius: 3px; background: {GREEN}"></div></div>
-<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">Il repart de zéro lundi 21 décembre à 1 h, puis chaque lundi.</div></div>
-{sect("Ce qui le consomme", [("Construire un profil", "~15 %"), ("Créer une playlist", "~3 %")])}
-{p("Des estimations : le coût réel dépend de votre historique. Chaque bouton payant affiche le sien.", 14)}
-<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Ce qui est gratuit</h2>{p("Importer votre historique, noter et écouter vos titres, les ouvrir dans Spotify.", 15)}</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: {GREEN}"></span>27 % utilisé cette semaine</div>
+<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 27%; height: 6px; border-radius: 3px; background: {GREEN}"></div></div>
+<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">Il repart de zéro lundi 28 décembre à 1 h, puis chaque lundi.</div></div>
+{sect("Ce qui le consomme", [("Construire un profil", "le plus cher"), ("Créer une playlist", "environ 4 fois moins"), ("Reconnaître vos nouveaux titres", "une seule fois")])}
+{p("Chaque bouton payant le dit. La reconnaissance des titres (genre, ambiance) suit un import ou une playlist, sans bouton : la jauge peut donc monter toute seule.", 14)}
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Ce qui est gratuit</h2>{p("Noter et écouter vos titres, les ouvrir dans Spotify.", 15)}</div>
 <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Une fois épuisé</h2>
 {p("Profils et playlists attendent lundi ; tout le reste marche. Une playlist déjà lancée va jusqu'au bout. Un profil en cours fait une pause : relancez-le lundi, il reprend où il en était.", 15)}</div>''', bar=backbar("Retour", L("AccueilPlaylist"))))
 
@@ -491,13 +504,14 @@ def row(l, v, act=''):
 wr('Compte', 'Compte', root(f'''<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 22px 20px">
 <div style="display: flex; align-items: center; min-height: 44px">{h1("Compte")}</div>
 <div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>Budget IA : 18 % utilisé</div>
-<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 18%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
-<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">Il repart de zéro chaque lundi. D'ici là, il reste de quoi faire environ 27 playlists ou 5 profils, à la louche.</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>Budget IA : 27 % utilisé</div>
+<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 27%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
+<div style="font-size: 14px; line-height: 1.45; color: {SOFT}">Il repart de zéro chaque lundi.</div>
 <a href="{L('Budget')}" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-underline-offset: 3px">Comment marche le budget ?</a></div>
 {seg("mode","Façon de noter")}
 {seg("theme","Thème")}
-<div style="display: flex; flex-direction: column">{row("Langue","Français")}{row("Notifications","Activées")}{row("Spotify","Connecté le 17 décembre")}{row("Email","lea@exemple.fr")}</div>
+<div style="font-size: 14px; line-height: 1.4; color: {SOFT}">Ces deux choix vous suivent sur tous vos appareils.</div>
+<div style="display: flex; flex-direction: column">{row("Langue","Français")}{row("Notifications","Activées sur ce téléphone")}{row("Spotify","Connecté le 17 décembre")}{row("Email","lea@exemple.fr")}</div>
 {btn("Se déconnecter", L("Connexion"), "ghost")}
 </div>{nav(3, D)}'''), '''  renderVals() {
     const st = Object.assign({ mode: 0, theme: 0 }, this.state || {});

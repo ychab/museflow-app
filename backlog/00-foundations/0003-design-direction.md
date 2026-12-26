@@ -60,11 +60,11 @@ it cost), few and confident suggestions.
 9. **The LLM budget is always in sight:** discovering music is the app's purpose, and it runs on a paid LLM, so the
    budget is not hidden. On every screen, a single dot green / yellow / orange / red; its detail in the Account tab.
    With the budget used up, the app stays useful (rating, listening to the tracks liked), and says when it renews.
-   Every paid action says so discreetly on its button, with its share of the budget.
+   Every paid action says so discreetly on its button, ~~with its share of the budget~~ (dropped on 2026-12-25, below).
 10. **The budget's unit:** a percentage first ("62% used, renews on January 1"), then in brackets a very rough
-    estimate of what it is worth ("about 4 playlists or 1 profile"). Euros are not hidden on principle (the owner
-    likes to be upfront), but LLM prices move too much to show them for now; to revisit later with the data the
-    backend already reports.
+    estimate of what it is worth ("about 4 playlists or 1 profile"; dropped on 2026-12-25, below).
+    Euros are not hidden on principle (the owner likes to be upfront), but LLM prices move too much to show
+    them for now; to revisit later with the data the backend already reports.
 11. **Theme:** the default follows the phone's setting; a setting in the Account tab forces light or dark. The mockup
     is drawn dark first, where the music's colours are judged; the light theme follows from it, and the owner checks
     on the mockup that a light music app does not surprise too much.
@@ -72,7 +72,8 @@ it cost), few and confident suggestions.
 ## The owner's answers on the directions (2026-12-17)
 Canvas (private): https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU, page "B, deuxième passe" for the second pass.
 1. **Direction B, "Pochette", is chosen:** the music colours the screen, round shapes, large covers. A and C are out.
-2. **Budget:** the dot and its share everywhere, the approximate cost on every paid button, plus a progress bar.
+2. **Budget:** the dot and its share everywhere, ~~the approximate cost on every paid button~~ (dropped on 2026-12-25,
+   below), plus a progress bar.
    The backend counts it per day or per week ($2 a week by default), never per month: "renews on Monday", not
    "on January 1" (corrects answer 10 above).
 3. **Playing a track from the app** is wanted on the playlist screen: a tap on a track plays it through Spotify in the
@@ -189,6 +190,42 @@ move to step 2. The generator of the screens is in `0003-mockup/` (read its READ
   captured only once it drags. Once a side is chosen, the scores open on a focused layer over the screen (an opaque
   ground, no blur: Spotify forbids blurring a cover), stacked from top to bottom, 72 px high, with "Annuler".
 
-**Waiting on the backend:** playback ychab/museflow#343, covers ychab/museflow#546, dominant genre ychab/museflow#553,
-estimated cost ychab/museflow#554, push ychab/museflow#535. None blocks the mockup. The "~3%" on the buttons is computed
-from the backend's documented costs, no route gives it.
+**No estimated cost on the paid buttons (owner, 2026-12-25):** a "~3%" would hardly change what the user decides, and a
+wrong one would cost the gauge its trust. `backlog/backend-requests.md` entry 21 is declined. Instead:
+- A paid button says in fixed text that it uses the budget; the profile build says that it uses more of it.
+- The budget screen compares once, in fixed text: a profile costs about as much as 4 playlists ($0.22 and $0.06 in the
+  backend's `docs/product/business-model.md`). It never says how many are left.
+- The gauge is read again when a job ends. Its rise is never shown as the cost of the job: the enrichment of the tracks,
+  in the background, spends from the same budget.
+
+**The mockup updated with what the backend shipped (2026-12-26, canvas version 1798278549-f148):**
+- **Budget:** the paid buttons say "uses your AI budget" on a second line, the figures are gone.
+- **Correction, importing is not free:** the worker tags the genre and mood of the tracks right after an import, on the
+  user's budget (ychab/museflow#570 and #571): up to about $1 for 10,000 tracks, half of the default week. The import
+  screen and the budget screen say so, and the gauges drawn after the import count it.
+- **Running jobs:** a real bar with its count for the import ("1 240 titres sur 3 214") and the profile ("Époque 3 sur
+  8"); the current step in words for a playlist (ychab/museflow#560).
+- **Playback:** a bar with the position in the track on the rating screens, which moves in the track too; no active
+  device: "start any track there, then come back", as opening Spotify is not enough (ychab/museflow#343).
+- **Account:** the rating mode and the theme follow the user on every device; the notifications belong to the phone.
+
+**The owner's review (2026-12-26): step 1 is accepted overall**, on the canvas version above. With it:
+- **MuseFlow recommends, it is not a player:** the copy of the playlist in Spotify stays (entry 27 of the requests is
+  dropped). Playback in the app only serves the rating.
+- **The cost of the import:** no need to be precise, above all the first time; the line on it could almost go ("to be
+  seen"). Proposed: take it off the import screen, keep one sentence on the budget screen, as the gauge does rise.
+- **Rating from the playlist itself:** asked by the owner (a tap on "à noter" plays the track, with a bar to move in it,
+  and gives the scores). Already drawn on `V1-PremierePlaylist`: the tap plays and unfolds the scores 0 to 10 under
+  the track; only the position bar is missing. Proposed: add the bar, keep the buttons rather than a drop-down list (one
+  tap, not two), and keep the full screen for rating in a row, where the Precise / Swipe setting applies. To confirm.
+
+**Step 2, proposed on 2026-12-26, waiting for the owner's answer.** The desktop keeps everything:
+
+| Screen | On the phone | Desktop only |
+|---|---|---|
+| Import | all of it, as drawn | nothing |
+| Profile | the portrait, the eras folded, the main genres | the weights of the genres, the behavioural traits, the technical fingerprint |
+| Stats | top 10 artists, tracks and genres, one sort | the score, confidence and source filters, the long lists, the artist candidates |
+
+**Next:** the two answers above, the table, then the Profile and Stats screens; then the ADR of the navigation map and the
+UX rules (step 3), which closes this ticket. The API gives all that the mockup shows.
