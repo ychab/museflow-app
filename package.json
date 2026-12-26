@@ -29,6 +29,7 @@
     "dependency-cruiser": "^18.9.1",
     "istanbul-lib-instrument": "^6.0.3",
     "jsdom": "^31.3.0",
+    "knip": "^6.58.0",
     "msw": "^3.0.13",
     "nyc": "^18.0.0",
     "orval": "^8.55.0",

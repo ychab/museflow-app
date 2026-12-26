@@ -10,6 +10,7 @@ a mistake made on purpose before it was declared good.
 | A wrong type, a link to a screen that does not exist, an unknown translation key | the TypeScript compiler | `make lint` |
 | A forgotten `await`, a text written outside the translations, HTML built from a string | Oxlint | `make lint` |
 | A button that calls the API, a feature that imports another, a file nothing uses | dependency-cruiser | `make lint` |
+| A dependency, a file or an export that nothing uses | knip | `make lint` |
 | Generated code edited by hand, a new backend commit without its sync | a second generation, compared | `make lint` |
 | A broken link in these docs | Zensical, in strict mode | `make lint` |
 | A text missing in one language, a language the API has and the app lacks | unit tests | `make test-unit` |
@@ -18,6 +19,18 @@ a mistake made on purpose before it was declared good.
 | Code that no test runs | the merged coverage, at 100% | `make test` |
 
 `make lint` runs before each commit, and on each file an agent edits.
+
+## On GitHub
+
+A machine can lie: a tool installed by hand, a file never committed. So GitHub runs it all again from nothing, on each pull
+request to `main` and each merge (`.github/workflows/ci.yml`): `make lint`, the production build, then `make test` with the
+backend's whole stack. A change of the docs alone skips it: the docs have their own workflow.
+
+- **A failed browser test** leaves its report on the run, under `e2e-report`: `pnpm exec playwright show-report <folder>`
+  replays it step by step.
+- **Codecov** shows the coverage of each pull request. The 100% is checked by `make test`, not by Codecov.
+- **Renovate** opens the updates of the dependencies. It merges the minor ones and those of the test tools once the checks
+  are green; the owner decides on the other major ones (ADR 0018).
 
 ## Two suites, one coverage
 

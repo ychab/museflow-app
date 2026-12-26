@@ -6,12 +6,13 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 - **Loop:** not built yet
 - **Running:** nothing
 - **Waiting for the owner:** ychab/museflow#637, a backend bug: the API refuses the app's origin. A workaround is in place on the e2e stack.
-  The review and the merge of `wave/0` into `main`, which also publishes the docs for the first time
+  The merge of 0019, then the protection of `main` (0017)
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
   0007, the generated API client; 0008, the e2e harness;
-  0010, the CSP and the security headers; 0011, the documentation site
+  0010, the CSP and the security headers; 0011, the documentation site;
+  0019, the continuous integration
 - **Backend:** every request up to entry 28 is shipped or answered; 29 and 30 have
   their issues
   (`backlog/backend-requests.md`)

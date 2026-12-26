@@ -1,5 +1,10 @@
 # MuseFlow App
 
+[![CI](https://github.com/ychab/museflow-app/actions/workflows/ci.yml/badge.svg)](https://github.com/ychab/museflow-app/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/ychab/museflow-app/graph/badge.svg)](https://codecov.io/gh/ychab/museflow-app)
+[![Docs](https://img.shields.io/badge/docs-ychab.github.io%2Fmuseflow--app-blue)](https://ychab.github.io/museflow-app/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 The web client, and later the mobile apps, of [MuseFlow](https://github.com/ychab/museflow): import your streaming
 history, build an AI taste profile, get discovery playlists of music you don't know yet, and rate what you hear.
 
