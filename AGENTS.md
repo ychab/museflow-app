@@ -51,6 +51,7 @@ the Content-Security-Policy (`headers.config.ts`), which opens only for a need, 
 
 ## Docs
 `make docs-serve`; a new page goes in the `nav` of `zensical.toml`. `make lint` fails on a broken link.
+`.github/workflows/docs.yml` publishes the site on each push to `main`.
 
 ## Gates
 `make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails

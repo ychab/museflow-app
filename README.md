@@ -16,6 +16,7 @@ make lint      # types, lint rules, layers, format, docs
 make test      # unit tests, then browser tests on the real backend (needs Docker)
 ```
 
+- [Documentation](https://ychab.github.io/museflow-app/): the product, the technique, the concepts, the method.
 - [`STATUS.md`](STATUS.md): where the work stands.
 - [`docs/adr/`](docs/adr/README.md): every structural decision and its reasons.
 - [`backlog/`](backlog/README.md): the epics and tickets the agents work from.

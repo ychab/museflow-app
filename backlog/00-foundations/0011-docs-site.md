@@ -19,5 +19,6 @@ ADR 0012: Product, Technical (with the ADRs), Concepts, Method; strict build in 
 ## Done when
 - `make docs-build` passes; a broken link fails it.
 
-## Left for the owner
-Publishing on GitHub Pages (ADR 0012): the setting of the repository, then a workflow such as the backend's `docs.yml`.
+## Publishing
+GitHub Pages is on (source: GitHub Actions). `.github/workflows/docs.yml` builds the site on a pull request to `main`, and
+publishes it on a push to `main`.
