@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 import { countCoverage } from "./coverage.config.ts";
+import { securityHeaders } from "./headers.config.ts";
 
 // Spotify refuses `localhost` as a redirect, and the API only allows this origin (ADR 0006).
 const origin = { host: "127.0.0.1", port: 3000, strictPort: true };
@@ -16,7 +17,8 @@ const routes = underTest
   ? tanstackRouterGenerator({ target: "react" })
   : tanstackRouter({ target: "react", autoCodeSplitting: true });
 
-if (!underTest && !process.env.VITE_API_URL) {
+const apiUrl = underTest ? "http://api.test" : process.env.VITE_API_URL;
+if (!apiUrl) {
   throw new Error("VITE_API_URL is not set: the app must know its API. The Makefile sets it for local use.");
 }
 
@@ -29,7 +31,7 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
   ],
   server: origin,
-  preview: origin,
+  preview: { ...origin, headers: securityHeaders(apiUrl) },
   build: {
     // Never in dist/: the instrumented build must not be deployed by mistake.
     outDir: mode === "e2e" ? "dist-e2e" : "dist",
@@ -41,6 +43,6 @@ export default defineConfig(({ mode }) => ({
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/unit/setup.ts"],
     restoreMocks: true,
-    env: { VITE_API_URL: "http://api.test" },
+    env: { VITE_API_URL: apiUrl },
   },
 }));

@@ -46,7 +46,8 @@ nobody answers fails the test.
 ## E2E (ADR 0005)
 `make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.cache/`, and stops it. While you
 work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it. A test imports `test` from `tests/e2e/test.ts`,
-never from Playwright: its coverage would be lost. Port 3000 must be free: stop `make run` first.
+never from Playwright: its coverage would be lost, and so would the check that no page breaks
+the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
 
 ## Gates
 `make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
