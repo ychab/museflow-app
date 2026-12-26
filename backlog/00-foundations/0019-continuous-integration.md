@@ -2,7 +2,7 @@
 id: "0019"
 title: "Continuous integration"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0006", "0008", "0011"]
 decisions: []
@@ -24,4 +24,4 @@ backend's requirements here too (ychab/museflow, `.github/workflows/ci.yml` and 
 - A deliberate error turns it red.
 
 ## Left for the owner
-The secret `CODECOV_TOKEN`, Renovate's access to the repository, and the protection of `main` (0017).
+The protection of `main` (0017), before Renovate merges anything. Codecov and Renovate have their access since 2026-12-27.
