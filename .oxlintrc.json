@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "options": { "typeAware": true, "denyWarnings": true },
+  "rules": {
+    // The JSX transform imports React by itself.
+    "react/react-in-jsx-scope": "off",
+    // A stylesheet or a setup module is imported for its effect.
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": ["src/routeTree.gen.ts"]
+}

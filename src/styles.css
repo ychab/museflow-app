@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+/* The palette of the accepted design direction (ticket 0003). `light-dark()` follows the phone's setting. */
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-ground: light-dark(#f7f4ef, #141210);
+  --color-ink: light-dark(#141210, #f7f4ef);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+  }
+}

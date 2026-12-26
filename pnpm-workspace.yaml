@@ -1,0 +1,6 @@
+# pnpm's own settings. Its default protections are kept: no dependency runs a build script unless listed under
+# `allowBuilds` with its reason, and a version published less than 24 hours ago is passed over.
+
+# Some packages ship instructions for coding agents. None is linked: AGENTS.md is the only source of instructions.
+skills:
+  dirs: []

@@ -28,6 +28,11 @@ Everything written for the repo is in English, whatever the conversation languag
 messages, tickets, decisions, ADRs and docs. The UI itself speaks French, English and Spanish through i18n (ADR 0013): no
 user-facing text is ever written in a component.
 
+## Commands (ADR 0016)
+`make install`, `make run`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
+never the raw tools. Never edit a `*.gen.ts` file: it is generated. A dependency's build script stays blocked unless
+`pnpm-workspace.yaml` allows it with its reason.
+
 ## Workflow (ADR 0009)
 
 ```

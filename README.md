@@ -7,7 +7,14 @@ It is also an experiment: the app is built from scratch by autonomous AI agents,
 automated gates and reviewer agents, while its owner, a backend developer, takes the product and architecture
 decisions.
 
-**Status:** foundations. Nothing runs yet.
+**Status:** foundations. The app is an empty shell that shows one sentence, in the browser's language.
+
+```
+make install   # Node.js and the dependencies; needs pnpm only
+make run       # http://127.0.0.1:3000
+make lint      # types, lint rules, format
+make test      # unit tests
+```
 
 - [`STATUS.md`](STATUS.md): where the work stands.
 - [`docs/adr/`](docs/adr/README.md): every structural decision and its reasons.
