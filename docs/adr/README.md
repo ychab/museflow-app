@@ -28,4 +28,4 @@ history of the reasoning stays readable.
 | [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted |
 | [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
 
-New ADRs start from [TEMPLATE.md](TEMPLATE.md).
+New ADRs start from `TEMPLATE.md`, in this folder.

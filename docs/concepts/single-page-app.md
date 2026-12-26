@@ -1,0 +1,83 @@
+# A single-page app
+
+**In one sentence:** the server gives the same nearly empty page whatever the address, and a program inside the browser draws
+every screen.
+
+## The world you know, and this one
+
+| | Django, or FastAPI with Jinja | This app |
+|---|---|---|
+| Who writes the HTML | the server, at each request | JavaScript, in the browser |
+| What a click on a link does | a new request, a new page | swaps a part of the page, with no request for a page |
+| What travels after the first load | HTML | JSON |
+| Where the state lives | the session, the database | the browser's memory, the URL, the API |
+| What is deployed | a running process | a folder of files |
+
+Think of a desktop program that installs itself each time you open the page, then talks to an API. The browser is the
+operating system, and the app is one long-running process per tab.
+
+## What happens, step by step
+
+```mermaid
+sequenceDiagram
+  actor U as User
+  participant B as Browser
+  participant H as Static host
+  participant A as MuseFlow API
+
+  rect rgba(128, 128, 128, 0.1)
+    Note over U,A: 1. The first load
+    U-->>B: opens /rate
+    B->>H: GET /rate
+    H->>B: index.html, always the same one
+    B->>H: GET the JavaScript and the CSS it names
+    H->>B: the files
+    B->>B: runs the JavaScript: reads /rate, draws the screen
+  end
+
+  rect rgba(128, 128, 128, 0.1)
+    Note over U,A: 2. The screen fills in
+    B->>A: GET the tracks to rate
+    A->>B: JSON
+    B->>B: draws the tracks
+  end
+
+  rect rgba(128, 128, 128, 0.1)
+    Note over U,A: 3. Another screen
+    U-->>B: clicks on Profile
+    B->>B: changes the address, swaps the screen
+    B->>A: GET the profile
+    A->>B: JSON
+  end
+```
+
+## See it yourself
+
+Run `make preview`, then, in another terminal:
+
+```bash
+curl http://127.0.0.1:3000/
+```
+
+The answer has no sentence in it: a title, and links to the files. The text you see in the browser was written by the
+JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
+
+## What follows from it
+
+- **The host must answer every address with `index.html`.** Otherwise a reload on `/rate` is a `404`: the file does not
+  exist, only the JavaScript knows that screen.
+- **Nothing in the app is secret.** Everyone can read its code. A check in the app is a courtesy to the user; the API's is
+  the one that protects.
+- **The app may be older than the API.** A tab left open for a week runs last week's code: an API change must not break it.
+- **Reloading the page empties the memory.** What must survive goes in the URL, in the browser's storage, or to the API.
+- **The app and the API have two different addresses**, so the browser asks the API whether this page may read its answers:
+  that is CORS ([ADR 0006](../adr/0006-hosting-and-domains.md)).
+
+## Where it is in the code
+
+| Step | File |
+|---|---|
+| The nearly empty page | `index.html` |
+| The start of the program | `src/main.tsx` |
+| From an address to a screen | `src/routes/` |
+| The screens | `src/features/` |

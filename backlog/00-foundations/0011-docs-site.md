@@ -2,7 +2,7 @@
 id: "0011"
 title: "Documentation site"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0004"]
 decisions: []
@@ -18,3 +18,6 @@ ADR 0012: Product, Technical (with the ADRs), Concepts, Method; strict build in 
 
 ## Done when
 - `make docs-build` passes; a broken link fails it.
+
+## Left for the owner
+Publishing on GitHub Pages (ADR 0012): the setting of the repository, then a workflow such as the backend's `docs.yml`.

@@ -10,9 +10,9 @@ decisions.
 **Status:** foundations. The app is an empty shell that shows one sentence, in the browser's language.
 
 ```
-make install   # Node.js and the dependencies; needs pnpm only
+make install   # Node.js and the dependencies; needs pnpm, and uv for the docs
 make run       # http://127.0.0.1:3000
-make lint      # types, lint rules, format
+make lint      # types, lint rules, layers, format, docs
 make test      # unit tests, then browser tests on the real backend (needs Docker)
 ```
 

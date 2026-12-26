@@ -3,6 +3,8 @@ dist/
 coverage/
 dist-e2e/
 .cache/
+site/
+.venv/
 .env
 .env.*
 !.env.example

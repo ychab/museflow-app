@@ -49,6 +49,9 @@ work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it. A tes
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
 
+## Docs
+`make docs-serve`; a new page goes in the `nav` of `zensical.toml`. `make lint` fails on a broken link.
+
 ## Gates
 `make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
 under 100% coverage, unit and e2e added up; `make test-unit` is the quick one while you work. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
