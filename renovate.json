@@ -10,13 +10,33 @@
   "rangeStrategy": "bump",
   "minimumReleaseAge": "7 days",
   "rebaseWhen": "behind-base-branch",
-  "automerge": false,
+  "platformAutomerge": false,
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 4am on the first day of the month"],
     "minimumReleaseAge": null
   },
   "packageRules": [
+    {
+      "description": "Minor and patch: merged by the bot once every check of the PR passes (ADR 0018)",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Test tools, major too: the tests themselves show whether the new version works (ADR 0018)",
+      "matchDepNames": [
+        "@faker-js/faker",
+        "@playwright/test",
+        "@testing-library/**",
+        "@types/istanbul-lib-instrument",
+        "istanbul-lib-instrument",
+        "jsdom",
+        "msw",
+        "nyc",
+        "vitest"
+      ],
+      "automerge": true
+    },
     {
       "description": "JavaScript packages, minor and patch: one PR",
       "matchManagers": ["npm"],

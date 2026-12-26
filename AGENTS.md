@@ -90,7 +90,7 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 3. Commit, and end the session. Never build on an assumed answer, not even "temporarily".
 
 ## Git
-- `main` only receives merged waves, by the owner. A wave builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`,
+- `main` only receives merged waves, by the owner, and the updates Renovate merges (ADR 0018). A wave builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`,
   branched from the wave branch and merged back by the loop when its gates and reviewers are green.
 - Conventional commits, scoped by theme: `feat(auth): …`, `fix(playlist): …`, `test(…)`, `docs(…)`, `chore(…)`,
   `refactor(…)`. A commit that closes a ticket ends with `Ticket: NNNN`.

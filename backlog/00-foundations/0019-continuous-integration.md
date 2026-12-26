@@ -17,7 +17,7 @@ backend's requirements here too (ychab/museflow, `.github/workflows/ci.yml` and 
    when only the docs change.
 2. The coverage sent to Codecov, as the backend does.
 3. knip in `make lint`, the counterpart of the backend's deptry: a dependency, a file or an export nothing uses.
-4. Renovate's configuration, the backend's without its automatic merge: only the owner merges into `main` (ADR 0009).
+4. Renovate's configuration, with the backend's automatic merge, and the major versions of the test tools (ADR 0018).
 
 ## Done when
 - The `test` job is green on the pull request of this ticket, browser tests included.

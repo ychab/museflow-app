@@ -18,7 +18,7 @@ history of the reasoning stays readable.
 | [0006](0006-hosting-and-domains.md) | Static hosting, `app.` and `api.` subdomains, a strict CSP | owner | Accepted |
 | [0007](0007-authentication-tokens.md) | One authentication for every client; the web stays logged in | owner | Accepted |
 | [0008](0008-decision-rights.md) | Decision rights between the owner and the agents | owner | Accepted |
-| [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted |
+| [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted, amended by 0018 |
 | [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted |
 | [0011](0011-design-validation.md) | Design: a direction first, wireframes per epic, a UX review per ticket | owner | Accepted |
 | [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
@@ -27,5 +27,6 @@ history of the reasoning stays readable.
 | [0015](0015-navigation-and-ux-rules.md) | Five entries everywhere, and one way to show each state | owner | Accepted |
 | [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted |
 | [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
+| [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

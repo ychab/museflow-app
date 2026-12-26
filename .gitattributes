@@ -1,0 +1,5 @@
+# What GitHub counts as the project's languages, and folds in a pull request
+backlog/** linguist-documentation
+**/generated/** linguist-generated
+*.gen.ts linguist-generated
+api/openapi.json linguist-generated

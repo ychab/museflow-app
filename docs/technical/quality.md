@@ -29,7 +29,8 @@ backend's whole stack. A change of the docs alone skips it: the docs have their 
 - **A failed browser test** leaves its report on the run, under `e2e-report`: `pnpm exec playwright show-report <folder>`
   replays it step by step.
 - **Codecov** shows the coverage of each pull request. The 100% is checked by `make test`, not by Codecov.
-- **Renovate** opens the updates of the dependencies, and never merges them.
+- **Renovate** opens the updates of the dependencies. It merges the minor ones and those of the test tools once the checks
+  are green; the owner decides on the other major ones (ADR 0018).
 
 ## Two suites, one coverage
 
