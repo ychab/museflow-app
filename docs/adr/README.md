@@ -24,5 +24,6 @@ history of the reasoning stays readable.
 | [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
 | [0013](0013-three-languages-from-day-one.md) | French, English and Spanish from day one | owner | Accepted |
 | [0014](0014-installable-app-and-push.md) | An installable app, with push notifications when a job ends | owner | Accepted |
+| [0015](0015-navigation-and-ux-rules.md) | Five entries everywhere, and one way to show each state | owner | Accepted |
 
 New ADRs start from [TEMPLATE.md](TEMPLATE.md).

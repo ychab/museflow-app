@@ -541,7 +541,7 @@ wr('Compte', 'Compte', root(f'''<div style="flex: 1; min-height: 0; overflow-y: 
 {seg("mode","Façon de noter")}
 {seg("theme","Thème")}
 <div style="font-size: 14px; line-height: 1.4; color: {SOFT}">Ces deux choix vous suivent sur tous vos appareils.</div>
-<div style="display: flex; flex-direction: column">{row("Langue","Français")}{row("Notifications","Activées sur ce téléphone")}{row("Spotify","Connecté le 17 décembre")}{row("Email","lea@exemple.fr")}</div>
+<div style="display: flex; flex-direction: column">{row("Mon historique","3 214 titres")}{row("Langue","Français")}{row("Notifications","Activées sur ce téléphone")}{row("Spotify","Connecté le 17 décembre")}{row("Email","lea@exemple.fr")}</div>
 {btn("Se déconnecter", L("Connexion"), "ghost")}
 </div>{nav(4, D)}'''), '''  renderVals() {
     const st = Object.assign({ mode: 0, theme: 0 }, this.state || {});

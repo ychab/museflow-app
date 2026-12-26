@@ -2,7 +2,7 @@
 id: "0003"
 title: "Design direction: a clickable mockup"
 epic: 00-foundations
-status: in_progress
+status: done
 owner_only: true
 depends_on: []
 decisions: []
@@ -258,4 +258,5 @@ desktop keeps its Statistics entry in the left column. Applied on the canvas:
   down: the account at the top right beside the budget, too loaded. The bar is full at five: a sixth section would move the
   account to the top right. Drawn on every screen, with the empty state `V1-StatsVide`.
 
-**Next:** the ADR of the navigation map and the UX rules (step 3), which closes this ticket.
+**Closed (2026-12-26):** the owner accepted [ADR 0015](../../docs/adr/0015-navigation-and-ux-rules.md), the map of the
+screens and the UX rules, which links the mockup. With it, a line "Mon historique" in the Account, to import again later.
