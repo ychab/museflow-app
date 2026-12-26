@@ -55,6 +55,9 @@ P = {
  'acc': '<circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>',
  'list': '<path d="M4 7h10M4 12h10M4 17h6M18 18V8l3 1.500"></path><circle cx="16" cy="18" r="2"></circle>',
  'play': '<path d="M8 5l11 7-11 7z"></path>',
+ 'pause': '<path d="M9 5v14M15 5v14"></path>',
+ 'stats': '<path d="M4 6h16M4 12h11M4 18h6"></path>',
+ 'next': '<path d="M9 5l7 7-7 7"></path>',
  'back': '<path d="M15 5l-7 7 7 7"></path>',
  'check': '<path d="M5 12.5l4.5 4.500L19 7.500"></path>',
  'mail': '<rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M4 8l8 5.500L20 8"></path>',
@@ -119,7 +122,9 @@ def page(body, foot='', bar='', navs='', top=False):
     f = f'<div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 22px 24px">{foot}</div>' if foot else ''
     m = '0' if top else 'auto 0'
     return root(f'{bar}<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 24px 22px 12px"><div style="margin: {m}; display: flex; flex-direction: column; gap: 22px">{body}</div></div>{f}{navs}')
-def wr(name, title, html, js=NOJS): (OUT / f'V1-{name}.dc.html').write_text(HEAD % title + html + TAIL % js)
+def wr(name, title, html, js=NOJS, w=390, h=844, css=''):
+    head = (HEAD % title).replace('</style>', css + '</style>') if css else HEAD % title
+    (OUT / f'V1-{name}.dc.html').write_text(head + html + (TAIL % js).replace('"width":390,"height":844', f'"width":{w},"height":{h}'))
 L = lambda n: f'V1-{n}.dc.html'
 
 def steps(cur, running=False, ends=None, pct=None):
@@ -148,8 +153,8 @@ def lead(t, d): return f'<div style="display: flex; flex-direction: column; gap:
 # ---- tabs per stage
 A = [L('AccueilDepart'), L('NoterVide'), L('ProfilVide'), L('Compte')]
 B = [L('AccueilProfil'), L('NoterVideBientot'), L('ProfilEnCours'), L('Compte')]
-C = [L('AccueilProfilPret'), L('NoterVideBientot'), '#', L('Compte')]
-D = [L('AccueilPlaylist'), L('NoterPrecis'), '#', L('Compte')]
+C = [L('AccueilProfilPret'), L('NoterVideBientot'), L('Profil'), L('Compte')]
+D = [L('AccueilPlaylist'), L('NoterPrecis'), L('Profil'), L('Compte')]
 at = lambda t, i, n: [L(n) if j == i else x for j, x in enumerate(t)]
 
 # ---- 1. entrer
@@ -210,7 +215,6 @@ imp = root(f'''{backbar("Découvrir", L("AccueilDepart"), 0)}
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div style="font-size: 16px; font-weight: 600">Ce que MuseFlow y lit</div>
 {p("Le titre, l'artiste, l'album, la date et la durée de chaque écoute. Ni votre adresse IP, ni votre pays, ni vos appareils.", 15)}
-{p("L'IA reconnaît ensuite le genre et l'ambiance de vos titres : une part de votre budget IA, une seule fois.", 15)}
 </div>
 </div>
 <div style="flex: none; min-height: 60px; padding: 12px 22px 24px"><sc-if value="{{{{fini}}}}" hint-placeholder-val="{{{{ false }}}}">{btn("Continuer", L("Prevenir"))}</sc-if></div>''')
@@ -261,7 +265,7 @@ wr('AccueilProfilPret', 'Découvrir, profil prêt', root(f'''<div style="flex: 1
 <h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; text-wrap: balance">L'oreille des nuits lentes</h2>
 {p("Des guitares saturées au jazz de fin de soirée : vos écoutes ont ralenti d'année en année, sans jamais perdre le goût des voix cassées.", 16, "#f6e6dc")}</div>
 <a href="{L('NouvellePlaylist')}" style="min-height: 52px; border-radius: 26px; background: #ffffff; color: #3a1812; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px">{cost("Créer ma première playlist")}</a>
-<span aria-disabled="true" style="min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; color: #f6e6dc; opacity: 0.55"><span style="text-decoration: underline; text-underline-offset: 3px">Lire mon profil</span><span style="font-size: 12px; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px">étape 2</span></span>
+<a href="{L('Profil')}" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #f6e6dc; text-underline-offset: 3px">Lire mon profil</a>
 </div>
 <div style="padding: 22px"><div style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px">{steps(2, False, {0:"3 214 titres", 1:"Prêt"})}</div></div>
 </div>{nav(0, C, badge=2)}'''))
@@ -350,7 +354,32 @@ js = rep(js, "left: n + ' à noter'", "left: n ? n + ' à noter' : 'tout est not
 body = rep(body, '<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 6px 0">', '<div style="display: flex; flex-direction: column; padding: 6px 0">')
 k = body.index('<div style="flex: none; background: linear'); m = body.index('<nav')
 body = body[:k] + '<div style="flex: 1; min-height: 0; overflow-y: auto">\n' + body[k:m] + '</div>\n' + body[m:]
-wr('PremierePlaylist', 'Première playlist', body, js)
+# the playing row: its title is the position bar, "pause" replaces "à noter" as its scores are unfolded below
+a = body.index('<button onClick="{{t.play}}"'); b = body.index('</button>', a) + 9
+off = body[a:b]
+a2 = body.index('<button onClick="{{t.edit}}"'); b2 = body.index('</button>', a2) + 9
+rate_btn = body[a2:b2]
+body = body[:a] + '<sc-if value="{{t.off}}" hint-placeholder-val="{{ true }}">' + off + rate_btn + """</sc-if>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}"><span style="width: 44px; height: 44px; border-radius: 4px; flex: none; background: {{t.c}}"></span>
+<div class="seek" style="position: relative; flex: 1; min-width: 0; height: 48px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.1)">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: {{t.pct}}%; box-sizing: border-box; border-right: 2px solid rgba(255,255,255,0.4); background: rgba(255,255,255,0.2)"></div>
+<div style="position: relative; height: 48px; box-sizing: border-box; padding: 0 12px; display: flex; flex-direction: column; justify-content: center"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.t}}</span><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #e9e3da"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.sub}}</span><span style="flex: none">{{t.temps}}</span></span></div>
+<input type="range" min="0" max="228" value="{{t.sec}}" onInput="{{t.seek}}" aria-label="Position dans {{t.t}}" aria-valuetext="{{t.temps}}" style="position: absolute; left: 0; top: 0; width: 100%; height: 48px; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y">
+</div>
+<button onClick="{{t.pause}}" aria-label="{{t.pauseLabel}}" style="width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 22px; background: #ffffff; color: #3a1812; display: flex; align-items: center; justify-content: center"><sc-if value="{{t.joue}}" hint-placeholder-val="{{ true }}">""" + ic('pause', 20) + '</sc-if><sc-if value="{{t.arret}}" hint-placeholder-val="{{ false }}">' + ic('play', 20) + '</sc-if></button></sc-if>' + body[b2:]
+body = rep(body, 'background: rgba(255,255,255,0.14); color: #ffffff">{{k.v}}', 'background: {{k.bg}}; color: {{k.fg}}">{{k.v}}')
+js = rep(js, "why: false,", "why: false, sec: 0, paused: false,")
+js = rep(js, "sub: st.on === i ? 'En lecture · ' + b.a : b.a,", """sub: b.a, on: st.on === i, off: st.on !== i, sec: st.sec, pct: st.sec / 2.28, temps: this.mmss(st.sec) + ' / 3:48',
+        joue: !st.paused, arret: st.paused, pauseLabel: st.paused ? 'Lire' : 'Mettre en pause', pause: () => this.setState({ paused: !st.paused }), seek: (e) => this.setState({ sec: Number(e.target.value), paused: false }),""")
+js = rep(js, "play: () => this.setState({ on: i, open: s === null ? i : null }),", "play: () => this.setState({ on: i, open: i, sec: 0, paused: false }),")
+js = rep(js, "edit: () => this.setState({ open: st.open === i ? null : i, on: i }),", "edit: () => this.setState({ on: i, open: i, sec: 0, paused: false }),")
+js = rep(js, "{ given, open: null } : { given, open: next, on: next }", "{ given } : { given, open: next, on: next, sec: 0, paused: false }")
+js = rep(js, "({ v, pick: () => rate(i, v) })", "({ v, pick: () => rate(i, v), bg: s === v ? '#ffffff' : 'rgba(255,255,255,0.14)', fg: s === v ? '#3a1812' : '#ffffff' })")
+js = """  componentDidMount() { this.clock = setInterval(() => { const st = this.state || {}; if (st.on === undefined || st.on === null || st.paused) return; this.setState(st.sec >= 227 ? { paused: true } : { sec: (st.sec || 0) + 1 }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.clock); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+""" + js
+wr('PremierePlaylist', 'Première playlist', body, js, css='.seek:focus-within{outline:2px solid #ffffff;outline-offset:2px}\n')
 
 wr('AccueilPlaylist', 'Découvrir, une playlist', root(f'''<div style="flex: 1; min-height: 0; overflow-y: auto">
 <div style="background: {band}; padding: 24px 22px 22px; display: flex; flex-direction: column; gap: 18px">
@@ -519,6 +548,163 @@ wr('Compte', 'Compte', root(f'''<div style="flex: 1; min-height: 0; overflow-y: 
     return { mode: mk('mode', ['Swipe', 'Précis']), theme: mk('theme', ['Téléphone', 'Clair', 'Sombre']) };
   }''')
 
+# ---- step 2: profile and statistics, with the fields of the backend's openapi.json only
+import math
+ACC = '#e08a4a'
+CORE_G = [('Rock',92),('Rock alternatif',81),('Jazz',74),('Rock indé',66),('Néo-soul',52),('Post-rock',48),('Nu jazz',44),('Cool jazz',38)]
+NOW_G = [('Jazz',88),('Nu jazz',71),('Néo-soul',63),('Cool jazz',58),('Auteurs-compositeurs',41),('Rock',34)]
+CORE_M = [('Introspectif',68),('Mélancolique',61),('Énergique',44)]
+NOW_M = [('Paisible',70),('Introspectif',66),('Sombre',40)]
+# latest first, as the API answers; the fingerprint: energy, acousticness, rhythmic_complexity, atmospheric, instrumentalness
+ERAS = [
+ ('Les fins de soirée', 'janv. 2024 – déc. 2026', ['Paisible','Introspectif','Sombre'], (34,66,58,74,52)),
+ ('Le virage jazz', 'mars 2021 – déc. 2023', ['Introspectif','Concentré','Paisible'], (41,61,72,63,58)),
+ ('Les longues plages', 'juin 2018 – févr. 2021', ['Concentré','Sombre','Introspectif'], (55,30,49,86,81)),
+ ('Les voix cassées', 'sept. 2015 – mai 2018', ['Mélancolique','Romantique','Introspectif'], (48,57,35,52,12)),
+ ('Le garage du samedi', 'avril 2013 – août 2015', ['Énergique','Fête','Entraînant'], (82,22,40,24,9)),
+ ('Les guitares saturées', 'févr. 2011 – mars 2013', ['Énergique','Agressif','Sombre'], (89,14,43,31,11)),
+]
+LIFE = ["Vers 2015, les guitares se taisent : les voix passent devant, plus fragiles, plus proches.", "De 2018 à 2021, de longs morceaux sans paroles, écoutés d'affilée, sans doute en travaillant.", "Depuis 2024, le soir a pris le dessus : tempos lents, contrebasse, peu d'écoutes en journée."]
+TRAITS = [('Ouverture',72),('Goût de l\'aventure',58),('Nostalgie',64),('Besoin de rythme',37)]
+SUM = "Des guitares saturées au jazz de fin de soirée : vos écoutes ont ralenti d'année en année, sans jamais perdre le goût des voix cassées."
+def h2(t, s=18): return f'<h2 style="margin: 0; font-size: {s}px; font-weight: 800; line-height: 1.2">{t}</h2>'
+def chips(items, s=15): return '<div style="display: flex; flex-wrap: wrap; gap: 8px">' + ''.join(f'<span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: {s}px; line-height: 20px">{x}</span>' for x in items) + '</div>'
+def jump(k, l, href): return f'<a href="{href}" style="flex: 1; min-height: 48px; border-radius: 24px; background: rgba(0,0,0,0.28); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px">{ic(k, 20)}{l}</a>'
+
+wr('Profil', 'Profil', root(f'''<div style="flex: 1; min-height: 0; overflow-y: auto">
+<div style="background: {band}; padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between">{h1("Profil")}{pill(27, True)}</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 14px; color: #f1d7c8">Mon profil · 3 214 titres · 24 décembre</div>
+<h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; text-wrap: balance">L'oreille des nuits lentes</h2>
+{p(SUM, 16, "#f6e6dc")}
+<div style="font-size: 15px; color: #f6e6dc">Votre façon de découvrir : <strong style="font-weight: 600; color: #ffffff">l'explorateur patient</strong></div></div>
+<div style="display: flex; gap: 10px">{jump("list", "Mes profils", L("Profils"))}{jump("stats", "Statistiques", L("Stats"))}</div>
+</div>
+<div style="padding: 26px 22px 28px; display: flex; flex-direction: column; gap: 30px">
+<div style="display: flex; flex-direction: column; gap: 12px">{h2("En ce moment")}{chips([g for g,_ in NOW_G[:5]])}</div>
+<div style="display: flex; flex-direction: column; gap: 12px">{h2("Depuis toujours")}{chips([g for g,_ in CORE_G[:6]])}</div>
+<div style="display: flex; flex-direction: column; gap: 6px">{h2("Vos époques")}
+<div><sc-for list="{{{{eras}}}}" as="e" hint-placeholder-count="4">
+<div style="border-top: 1px solid {LINE}"><button onClick="{{{{e.toggle}}}}" aria-expanded="{{{{e.on}}}}" style="width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: transparent; color: {INK}; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{e.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{e.d}}}}</span></span><span style="display: flex; transform: rotate({{{{e.rot}}}}deg)">{ic("next", 20)}</span></button>
+<sc-if value="{{{{e.on}}}}" hint-placeholder-val="{{{{ false }}}}"><div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 16px"><sc-for list="{{{{e.m}}}}" as="m" hint-placeholder-count="3"><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">{{{{m}}}}</span></sc-for></div></sc-if></div>
+</sc-for></div>
+<sc-if value="{{{{reste}}}}" hint-placeholder-val="{{{{ true }}}}"><button onClick="{{{{tout}}}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; color: {INK}; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Voir les 2 époques d'avant</button></sc-if></div>
+{btn(cost("Nouvelle playlist"), L("NouvellePlaylist"))}
+{p("Sur un ordinateur, cette page montre aussi le poids de chaque genre et le détail des époques.", 14)}
+</div></div>{nav(2, D)}'''), '  eras() { return ' + json.dumps([{'t':t,'d':d,'m':m} for t,d,m,_ in ERAS], ensure_ascii=False) + '''; }
+  renderVals() {
+    const st = Object.assign({ open: null, tout: false }, this.state || {});
+    return { reste: !st.tout, tout: () => this.setState({ tout: true }),
+      eras: this.eras().slice(0, st.tout ? 15 : 4).map((e, i) => Object.assign({ on: st.open === i, rot: st.open === i ? 90 : 0, toggle: () => this.setState({ open: st.open === i ? null : i }) }, e)) };
+  }''')
+
+def card(t, meta, tag=''):
+    b = f'<span style="align-self: flex-start; border-radius: 14px; background: {INK}; color: {BG}; padding: 4px 12px; font-size: 13px; font-weight: 600">{tag}</span>' if tag else ''
+    return f'<a href="{L("Profil")}" style="border: 1px solid {LINE}; background: {CARD}; border-radius: 22px; padding: 16px 18px; text-decoration: none; display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 800">{t}</span><span style="font-size: 14px; color: {SOFT}">{meta}</span>{b}</span>{ic("next", 20)}</a>'
+wr('Profils', 'Mes profils', page(f'''{h1("Mes profils", 30)}
+{p("Le plus récent guide vos playlists.")}
+<div style="display: flex; flex-direction: column; gap: 12px">{card("Mon profil", "3 214 titres · 24 décembre 2026", "Guide vos playlists")}{card("Rien que mes notes", "186 titres notés · 19 décembre 2026")}</div>''',
+ btn(cost("Construire un autre profil", True), L("ConstruireProfil"), "ghost"), backbar("Profil", L("Profil"), 27), nav(2, D), top=True))
+
+# statistics: rank as the backend does (application/utils/stats.py), so that every order shown is one the API can answer
+MEAN, CONF = 6.4, 5
+def ranked(rows):
+    out = []
+    for n,t,pl,rc,av in rows:
+        q = (CONF*MEAN + rc*av)/(CONF+rc) if rc else None
+        out.append({'n':n,'track_count':t,'plays_count':pl,'rated_count':rc,'rate_avg':av if rc else None,'quality':round(q,1) if rc else None,'overall':round(math.log(1+t)*math.log(1+pl)*((q or MEAN)/MEAN),3)})
+    return sorted(out, key=lambda x: -x['overall'])
+ARTS = ranked([('Vieux Phare',46,1204,21,8.1),('Ama Delorme',38,968,17,8.4),('Trio Céleste',41,812,14,7.6),('Bassin Nord',52,1377,19,6.2),('Les Néons Morts',61,1630,12,5.8),('Sacha Dorn',24,540,11,8.7),('Okonkwo Quartet',29,488,13,7.9),('Hangar 9',57,1288,6,5.5),('Ines Valcourt',19,402,9,8.2),('Noor Attal',22,377,8,7.4),('La Digue',34,731,0,0),('Maëlle Orsini',15,288,7,8.0),('Rouille',44,905,10,5.1),('Léa Marchetti',17,261,5,7.8),('Grand Large',26,419,4,6.5),('Kaolin Bleu',21,350,0,0),('Tessa Mirande',12,214,6,8.9),('Contrebande',31,476,3,6.0),('Pavillon Est',18,239,2,7.0),('Soleil Mat',14,198,4,7.3)])
+GENS = ranked([('Rock',1120,15240,96,6.3),('Rock alternatif',842,11310,71,6.1),('Jazz',618,7420,88,7.8),('Rock indé',590,7015,54,6.6),('Néo-soul',402,4630,47,7.5),('Post-rock',361,3988,22,6.9),('Nu jazz',298,3104,41,7.9),('Cool jazz',214,2050,33,8.0),('Auteurs-compositeurs',236,2411,28,7.2),('Électronique',310,2870,19,5.7),('Folk',188,1720,15,7.0),('Grunge',173,2204,9,5.9)])
+MOODS = ranked([('Introspectif',1206,14980,118,7.2),('Mélancolique',1011,12870,97,7.4),('Énergique',934,13120,61,5.9),('Paisible',702,7340,92,7.8),('Sombre',655,8010,58,6.8),('Concentré',540,6120,34,6.9),('Détendu',498,5230,49,7.3),('Agressif',377,5480,18,5.2),('Romantique',301,3010,27,7.1),('Entraînant',288,3340,16,6.0),('Euphorique',142,1490,8,5.8),('Fête',131,1602,7,5.4)])
+LANGS = ranked([('Anglais',1984,26310,141,6.5),('Français',412,5120,63,7.3),('Portugais',96,870,14,7.9),('Arabe',58,512,11,7.6),('Espagnol',44,390,5,6.8)])
+TRKS = [('Velours usé','Sacha Dorn',10,64,'sand'),('Minuit moins dix','Ama Delorme',10,58,'blue'),('La marée monte','Vieux Phare',9,71,'teal'),('Sans adresse','Tessa Mirande',9,47,'pink'),('Troisième quai','Vieux Phare',9,44,'sea'),('Cendre claire','Noor Attal',9,31,'orange'),('Sel','Okonkwo Quartet',9,28,'gold'),('Une chambre au nord','Ama Delorme',8,66,'violet'),('Les heures bleues','Maëlle Orsini',8,39,'orange'),('Dernier ferry','Trio Céleste',8,36,'sea'),('Dorian du soir','Léa Marchetti',8,22,'violet'),('Contre-courant','Bassin Nord',7,83,'green'),('Braise','Ines Valcourt',7,41,'pink'),('Béton doux','Hangar 9',7,29,'blue')]
+CANDS = [('Marius Vela',9.0,2,2),('Olga Ferrant',8.7,3,4),('Port Franc',8.5,2,3),('Idriss Lamy',8.0,4,5),('Nuit Blanche Trio',7.8,4,4),('Petite Ourse',7.5,2,5)]
+fr = lambda n: f'{n:,}'.replace(',', ' ')
+def srow(x): return {'t':x['n'],'d':f"{fr(x['track_count'])} titres · {fr(x['plays_count'])} écoutes",'v':str(x['rate_avg']).replace('.',',') if x['rate_avg'] is not None else '–','c':'','cov':False}
+PH3 = {'Artistes':[srow(x) for x in ARTS[:10]],'Titres':[{'t':t,'d':a,'v':str(s),'c':COV[c],'cov':True} for t,a,s,_,c in TRKS[:10]],'Genres':[srow(x) for x in GENS[:10]]}
+wr('Stats', 'Statistiques', root(f'''{backbar("Profil", L("Profil"), 27)}
+<div style="flex: none; padding: 12px 22px 14px; display: flex; flex-direction: column; gap: 16px">{h1("Statistiques", 30)}
+<div role="group" aria-label="Liste affichée" style="display: flex; border: 1px solid #5a534b; border-radius: 24px; padding: 2px"><sc-for list="{{{{onglets}}}}" as="o" hint-placeholder-count="3"><button aria-pressed="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="flex: 1; height: 44px; padding: 0; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; background: {{{{o.bg}}}}; color: {{{{o.fg}}}}">{{{{o.l}}}}</button></sc-for></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: {SOFT}"><span>{{{{tri}}}}</span><span style="flex: none">{{{{col}}}}</span></div></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 22px 20px">
+<ol style="margin: 0; padding: 0; list-style: none"><sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="10"><li style="min-height: 60px; border-top: 1px solid {LINE}; display: flex; align-items: center; gap: 12px"><span style="width: 24px; flex: none; font-size: 15px; color: {SOFT}">{{{{r.k}}}}</span><sc-if value="{{{{r.cov}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="width: 44px; height: 44px; border-radius: 4px; flex: none; background: {{{{r.c}}}}"></span></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{r.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{r.d}}}}</span></span><span style="flex: none; font-size: 18px; font-weight: 800">{{{{r.v}}}}</span></li></sc-for></ol>
+<div style="border-top: 1px solid {LINE}; padding-top: 14px">{p("{{pied}}", 14)}</div>
+</div>{nav(2, D)}'''), '  data() { return ' + json.dumps(PH3, ensure_ascii=False) + '''; }
+  renderVals() {
+    const cur = (this.state && this.state.tab) || 'Artistes', d = this.data();
+    const tri = { Artistes: 'Les plus présents et les mieux notés', Titres: 'Vos titres notés, les meilleurs', Genres: 'Les plus présents et les mieux notés' };
+    const pied = { Artistes: "– : aucun titre noté de cet artiste.", Titres: 'Seuls les titres que vous avez notés sont classés.', Genres: "Un titre compte dans chacun de ses genres. 212 titres attendent encore d'être reconnus." };
+    return { tri: tri[cur], pied: pied[cur], col: cur === 'Titres' ? 'Note' : 'Note moyenne', rows: d[cur].map((r, i) => Object.assign({ k: i + 1 }, r)),
+      onglets: Object.keys(d).map((l) => ({ l, on: l === cur, pick: () => this.setState({ tab: l }), bg: l === cur ? '#f4f1ec' : 'transparent', fg: l === cur ? '#141210' : '#f4f1ec' })) };
+  }''')
+
+# ---- desktop: the left column has room for a link of its own to the statistics
+PH, SH = 1500, 1330
+def side(active):
+    it = [('Découvrir','#'),('Noter','#'),('Profil',L('ProfilBureau')),('Statistiques',L('StatsBureau')),('Compte','#')]
+    li = ''.join(f'<a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if l==active else ""} style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; background: {INK if l==active else "transparent"}; color: {BG if l==active else MUTE}">{l}</a>' for l,h in it)
+    return f'<nav aria-label="Navigation" style="width: 240px; box-sizing: border-box; flex: none; border-right: 1px solid {LINE}; display: flex; flex-direction: column; padding: 24px 14px; gap: 4px"><div style="font-size: 24px; font-weight: 800; padding: 0 12px 20px">MuseFlow</div>{li}<div style="margin-top: 24px; border: 1px solid {LINE}; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: {GREEN}"></span>Budget IA : 27 %</div><div style="height: 6px; border-radius: 3px; background: {LINE}"><div style="width: 27%; height: 6px; border-radius: 3px; background: {GREEN}"></div></div><div style="font-size: 13px; line-height: 1.4; color: {MUTE}">Renouvelé lundi</div></div></nav>'
+def desk(active, inner, h): return f'<div style="width: 1344px; height: {h}px; box-sizing: border-box; overflow: hidden; background: {BG}; color: {INK}; font-family: Figtree, system-ui, sans-serif; display: flex">{side(active)}<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">{inner}</main></div>'
+def gauge(v): return f'<span style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; height: 6px; border-radius: 3px; background: {LINE}"><span style="display: block; width: {v}%; height: 6px; border-radius: 3px; background: {ACC}"></span></span><span style="width: 24px; text-align: right; font-size: 14px; color: {SOFT}">{v}</span></span>' if v is not None else f'<span style="font-size: 14px; color: {MUTE}">–</span>'
+def weights(title, core, now):
+    names = [n for n,_ in core] + [n for n,_ in now if n not in dict(core)]
+    rows = ''.join(f'<div role="row" style="display: grid; grid-template-columns: 180px 1fr 1fr; gap: 24px; align-items: center; min-height: 38px; border-top: 1px solid {LINE}"><span role="rowheader" style="font-size: 15px; font-weight: 600">{n}</span><span role="cell">{gauge(dict(core).get(n))}</span><span role="cell">{gauge(dict(now).get(n))}</span></div>' for n in names)
+    return f'<div role="table" aria-label="{title}"><div role="row" style="display: grid; grid-template-columns: 180px 1fr 1fr; gap: 24px; min-height: 34px; align-items: center; font-size: 14px; color: {SOFT}"><span role="columnheader" style="font-size: 16px; font-weight: 800; color: {INK}">{title}</span><span role="columnheader">Depuis toujours</span><span role="columnheader">En ce moment</span></div>{rows}</div>'
+FP = ['Énergie','Acoustique','Rythme complexe','Atmosphère','Instrumental']
+EG = 'display: grid; grid-template-columns: 210px 250px repeat(5, minmax(0, 1fr)); gap: 20px; align-items: center'
+erat = ''.join(f'<div role="row" style="{EG}; min-height: 60px; border-top: 1px solid {LINE}"><span role="rowheader" style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{t}</span><span style="font-size: 13px; color: {SOFT}">{d}</span></span><span role="cell" style="font-size: 14px; line-height: 1.4; color: {SOFT}">{", ".join(m)}</span>' + ''.join(f'<span role="cell">{gauge(v)}</span>' for v in f) + '</div>' for t,d,m,f in ERAS)
+def tabp(l, on=False): return f'<a href="#"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""} style="height: 44px; padding: 0 18px; border-radius: 22px; display: flex; align-items: center; text-decoration: none; font-size: 15px; font-weight: 600; background: {"#ffffff" if on else "rgba(0,0,0,0.28)"}; color: {"#3a1812" if on else "#ffffff"}">{l}</a>'
+wr('ProfilBureau', 'Profil, bureau', desk('Profil', f'''<div style="background: linear-gradient(90deg, #8a3a22, #3a1812); padding: 24px 32px 30px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 10px; flex: 1">{tabp("Mon profil", True)}{tabp("Rien que mes notes")}</span><a href="#" style="height: 44px; display: flex; align-items: center; font-size: 15px; color: #ffffff; text-underline-offset: 3px">Construire un autre profil (utilise votre budget IA)</a></div>
+<div style="display: flex; align-items: flex-end; gap: 32px"><div style="flex: 1; display: flex; flex-direction: column; gap: 10px"><div style="font-size: 14px; color: #f1d7c8">3 214 titres · 24 décembre 2026 · guide vos playlists</div><h1 style="margin: 0; font-size: 46px; font-weight: 800; line-height: 1.05">L'oreille des nuits lentes</h1><div style="max-width: 660px">{p(SUM, 17, "#f6e6dc")}</div><div style="font-size: 16px; color: #f6e6dc">Votre façon de découvrir : <strong style="font-weight: 600; color: #ffffff">l'explorateur patient</strong></div></div>
+<div style="flex: none; width: 240px">{btn(cost("Nouvelle playlist"), "#")}</div></div></div>
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 48px"><div style="display: flex; flex-direction: column; gap: 26px">{weights("Genres", CORE_G, NOW_G)}{weights("Ambiances", CORE_M, NOW_M)}</div>
+<div style="display: flex; flex-direction: column; gap: 32px"><div style="display: flex; flex-direction: column; gap: 14px">{h2("Votre tempérament")}{''.join(f'<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px">{l}</span>{gauge(v)}</div>' for l,v in TRAITS)}</div>
+<div style="display: flex; flex-direction: column; gap: 14px">{h2("Ce que racontent vos écoutes")}{''.join(p(x, 15) for x in LIFE)}</div></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px">{h2("Vos époques")}<div role="table" aria-label="Vos époques"><div role="row" style="{EG}; min-height: 34px; font-size: 13px; color: {SOFT}"><span role="columnheader">Époque</span><span role="columnheader">Ambiances</span>{''.join(f'<span role="columnheader">{x}</span>' for x in FP)}</div>{erat}</div>
+{p("Toutes les barres vont de 0 à 100.", 14)}</div>
+</div>''', PH), w=1344, h=PH)
+
+DATA = {'Artistes':ARTS,'Titres':[{'n':t,'a':a,'score':s,'played_count':pl,'c':COV[c]} for t,a,s,pl,c in TRKS],'Genres':GENS,'Ambiances':MOODS,'Langues':LANGS,'À explorer':[{'n':n,'avg_score':v,'rated_count':r_,'total_count':t} for n,v,r_,t in CANDS]}
+def sel(id, label, opts, cur): return f'<label for="{id}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: {SOFT}">{label}<select id="{id}" style="height: 44px; border-radius: 22px; border: 1px solid #5a534b; background: {CARD}; color: {INK}; font: inherit; font-size: 15px; padding: 0 14px">' + ''.join(f'<option{" selected" if o==cur else ""}>{o}</option>' for o in opts) + '</select></label>'
+TEN = [str(i) for i in range(11)]
+wr('StatsBureau', 'Statistiques, bureau', desk('Statistiques', f'''<div style="padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 20px">
+{h1("Statistiques", 36)}
+<div role="group" aria-label="Liste affichée" style="display: flex; gap: 8px"><sc-for list="{{{{onglets}}}}" as="o" hint-placeholder-count="6"><button aria-pressed="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid {{{{o.bd}}}}; font-size: 15px; font-weight: 600; background: {{{{o.bg}}}}; color: {{{{o.fg}}}}">{{{{o.l}}}}</button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; min-height: 44px">
+<sc-if value="{{{{fSource}}}}" hint-placeholder-val="{{{{ true }}}}">{sel("src", "Titres venus de", ["Tout", "Mon historique", "Mes découvertes"], "Tout")}</sc-if>
+<sc-if value="{{{{fNote}}}}" hint-placeholder-val="{{{{ true }}}}"><span style="display: flex; gap: 10px">{sel("nmin", "Notes de", TEN, "0")}{sel("nmax", "à", TEN, "10")}</span></sc-if>
+<sc-if value="{{{{fConf}}}}" hint-placeholder-val="{{{{ true }}}}">{sel("conf", "Note fiable à partir de", ["3 titres notés", "5 titres notés", "10 titres notés", "20 titres notés"], "5 titres notés")}</sc-if>
+<sc-if value="{{{{fCand}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="display: flex; gap: 28px">{sel("maxt", "Titres au plus", TEN[1:], "5")}{sel("mina", "Moyenne d'au moins", TEN, "7")}</span></sc-if>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px"><div style="font-size: 15px; line-height: 1.45; color: {SOFT}">{{{{note}}}}</div><sc-if value="{{{{aGeneral}}}}" hint-placeholder-val="{{{{ true }}}}"><button onClick="{{{{general}}}}" aria-pressed="{{{{estGeneral}}}}" style="flex: none; height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #5a534b; font-size: 14px; font-weight: 600; background: {{{{gBg}}}}; color: {{{{gFg}}}}">Classement général</button></sc-if></div>
+<div role="table" aria-label="{{{{tab}}}}">
+<div role="row" style="display: grid; grid-template-columns: {{{{grille}}}}; gap: 20px; align-items: center; height: 44px; font-size: 14px; color: {SOFT}"><span role="columnheader">Rang</span><span role="columnheader">{{{{nom}}}}</span><sc-for list="{{{{tetes}}}}" as="h" hint-placeholder-count="5"><span role="columnheader" aria-sort="{{{{h.aria}}}}" style="display: flex; justify-content: flex-end"><sc-if value="{{{{h.tri}}}}" hint-placeholder-val="{{{{ true }}}}"><button onClick="{{{{h.pick}}}}" style="height: 44px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: {{{{h.fw}}}}; color: {{{{h.fg}}}}; text-decoration: underline; text-underline-offset: 4px">{{{{h.l}}}}</button></sc-if><sc-if value="{{{{h.fixe}}}}" hint-placeholder-val="{{{{ false }}}}"><span>{{{{h.l}}}}</span></sc-if></span></sc-for></div>
+<sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="20"><div role="row" style="display: grid; grid-template-columns: {{{{grille}}}}; gap: 20px; align-items: center; height: {{{{haut}}}}px; box-sizing: border-box; border-top: 1px solid {LINE}; font-size: 15px"><span role="cell" style="color: {SOFT}">{{{{r.k}}}}</span><span role="rowheader" style="display: flex; align-items: center; gap: 12px"><sc-if value="{{{{r.cov}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="width: 40px; height: 40px; border-radius: 4px; flex: none; background: {{{{r.c}}}}"></span></sc-if><span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{{{r.n}}}}</span><sc-if value="{{{{r.cov}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="font-size: 13px; color: {SOFT}">{{{{r.a}}}}</span></sc-if></span></span><sc-for list="{{{{r.cells}}}}" as="c" hint-placeholder-count="5"><span role="cell" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-weight: {{{{c.fw}}}}; font-variant-numeric: tabular-nums">{{{{c.v}}}}</span><sc-if value="{{{{c.bar}}}}" hint-placeholder-val="{{{{ false }}}}"><span style="align-self: stretch; height: 4px; display: flex; justify-content: flex-end"><span style="width: {{{{c.w}}}}%; height: 4px; border-radius: 2px; background: {ACC}"></span></span></sc-if></span></sc-for></div></sc-for>
+</div>
+<sc-if value="{{{{plus}}}}" hint-placeholder-val="{{{{ true }}}}"><button style="align-self: center; height: 48px; padding: 0 24px; border-radius: 24px; border: 1px solid #5a534b; background: transparent; color: {INK}; font-size: 15px; font-weight: 600">Afficher les 50 premiers</button></sc-if>
+</div>''', SH), '  data() { return ' + json.dumps(DATA, ensure_ascii=False) + '''; }
+  renderVals() {
+    const st = Object.assign({ tab: 'Artistes', sort: null }, this.state || {}), d = this.data();
+    const std = [['track_count', 'Titres', 1], ['plays_count', 'Écoutes', 1], ['rated_count', 'Titres notés', 0], ['rate_avg', 'Note moyenne', 1], ['quality', 'Note ajustée', 1]];
+    const trk = [['played_count', 'Écoutes', 1], ['score', 'Note', 1]], cand = [['total_count', 'Titres', 0], ['rated_count', 'Titres notés', 0], ['avg_score', 'Note moyenne', 0]];
+    const T = st.tab === 'Titres', X = st.tab === 'À explorer', G = !T && !X, cols = T ? trk : X ? cand : std;
+    const sort = st.sort || (T ? 'score' : X ? 'avg_score' : 'overall');
+    const list = d[st.tab].slice().sort((a, b) => (b[sort] === null ? -1 : b[sort]) - (a[sort] === null ? -1 : a[sort]));
+    const max = Math.max.apply(null, list.map((r) => r[sort] || 0));
+    const fmt = (k, v) => v === null || v === undefined ? '–' : /avg|quality/.test(k) ? v.toFixed(1).replace('.', ',') : String(v).replace(/\\B(?=(\\d{3})+$)/g, ' ');
+    const notes = { Titres: 'Seuls les titres que vous avez notés sont classés.', 'À explorer': 'Des artistes dont vous avez peu de titres, mais bien notés.', Genres: "Un titre compte dans chacun de ses genres. 212 titres attendent encore d'être reconnus.", Ambiances: 'Un titre compte dans chacune de ses ambiances.', Langues: "La langue chantée. Les titres sans paroles n'y sont pas." };
+    return { tab: st.tab, note: notes[st.tab] || 'La note ajustée se rapproche de votre moyenne quand peu de titres sont notés.', nom: { Titres: 'Titre', Genres: 'Genre', Ambiances: 'Ambiance', Langues: 'Langue' }[st.tab] || 'Artiste',
+      fSource: !T, fNote: !X, fConf: G, fCand: X, aGeneral: G, plus: st.tab === 'Artistes', estGeneral: sort === 'overall', general: () => this.setState({ sort: null }),
+      gBg: sort === 'overall' ? '#f4f1ec' : 'transparent', gFg: sort === 'overall' ? '#141210' : '#f4f1ec', haut: T ? 56 : 44,
+      grille: '44px minmax(0, 1fr) ' + cols.map(() => '120px').join(' '),
+      tetes: cols.map(([k, l, s]) => ({ l, tri: !!s, fixe: !s, aria: sort === k ? 'descending' : 'none', fw: sort === k ? 600 : 400, fg: sort === k ? '#f4f1ec' : '#c3bdb4', pick: () => this.setState({ sort: k }) })),
+      rows: list.map((r, i) => ({ k: i + 1, n: r.n, a: r.a || '', c: r.c || '', cov: T, cells: cols.map(([k]) => ({ v: fmt(k, r[k]), fw: sort === k ? 600 : 400, bar: sort === k && !!r[k], w: max ? Math.round(100 * (r[k] || 0) / max) : 0 })) })),
+      onglets: Object.keys(d).map((l) => ({ l, on: l === st.tab, pick: () => this.setState({ tab: l, sort: null }), bg: l === st.tab ? '#f4f1ec' : 'transparent', fg: l === st.tab ? '#141210' : '#f4f1ec', bd: l === st.tab ? '#f4f1ec' : '#5a534b' })) };
+  }''', w=1344, h=SH)
+
 # ---- canvas
 rows = [
  ("1. Entrer et connecter Spotify", [('Connexion','Connexion'),('Inscription','Créer un compte'),('EmailEnvoye','Email envoyé'),('MotDePasse',"Le mot de passe, ouvert depuis l'email"),('Spotify','Spotify, obligatoire'),('SpotifyRefus',"Spotify, l'accord refusé")]),
@@ -537,7 +723,17 @@ for r,(t,bs) in enumerate(rows):
         f = L(n); assert (OUT/f).exists(), f
         idx['boards'][f] = {'x':c*470,'y':y,'w':390,'h':844,'title':ti,'page':'parcours','is_interactive':True}
         if f not in idx['order']: idx['order'].append(f)
-idx['launch'] = {'view':'canvas','page':'parcours'}
+# step 2, on its own page: the phone screens in a row, each desktop screen under them
+if not any(x['id']=='etape2' for x in idx['pages']): idx['pages'].append({'id':'etape2','name':'Étape 2 : Profil et statistiques'})
+def place(n, ti, x, y, w=390, h=844):
+    idx['boards'][L(n)] = {'x':x,'y':y,'w':w,'h':h,'title':ti,'page':'etape2','is_interactive':True}
+    if L(n) not in idx['order']: idx['order'].append(L(n))
+idx['notes']['titles1'] = {'x':0,'y':-300,'text':'Téléphone','kind':'title1','maxW':1330,'page':'etape2'}
+for c,(n,ti) in enumerate([('Profil',"L'onglet Profil : faites défiler"),('Profils','Mes profils'),('Stats','Statistiques : trois listes')]): place(n, ti, c*470, 0)
+idx['notes']['titles2'] = {'x':0,'y':1244,'text':'Bureau','kind':'title1','maxW':2768,'page':'etape2'}
+place('ProfilBureau', 'Profil, bureau', 0, 1544, 1344, PH)
+place('StatsBureau', 'Statistiques, bureau : cliquez les onglets et les colonnes', 1424, 1544, 1344, SH)
+idx['launch'] = {'view':'canvas','page':'etape2'}
 (OUT/'canvas.json').write_text(json.dumps(idx, ensure_ascii=False))
 import re
 for f in OUT.glob('V1-*'):

@@ -23,7 +23,7 @@ patterns the API already has.
 
 The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11), all closed on
 2026-12-13 (ychab/museflow@bd431dbe). **Second review on 2026-12-26**, against `main` at ychab/museflow@53f3fa97: every
-request is shipped or answered, and the mockup needs nothing more from the API.
+request is shipped or answered. Entry 29 came with the Profile screen; it blocks nothing.
 
 | # | P | Request | Status |
 |---|---|---------|--------|
@@ -55,6 +55,7 @@ request is shipped or answered, and the mockup needs nothing more from the API.
 | 26 | P3 | A playlist's score from its ratings | declined: the app computes it, ychab/museflow#561 |
 | 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
+| 29 | P3 | The dates of an era as fields | to propose |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -332,6 +333,13 @@ client words itself, a count where the step has one. Lighter than the stream of 
 **Shipped (2026-12-25).** A count for the periods of a build and the tracks of an import (a real bar), none for a
 playlist (its step in words, over an indeterminate bar). `progress` is often `null`: the app then shows the
 indeterminate bar alone. A discovery may go back to an earlier step (`attempt`): never draw its steps as a checklist.
+
+### 29. The dates of an era as fields — P3
+Met while drawing the Profile screen (ticket 0003). `time_range` is a text written by the LLM ("2014-02-03 to 2016-08-31",
+sometimes without dates): the app must find the dates in it to write them in the user's language.
+
+**Proposal:** `started_on` and `ended_on`, null when unknown. Until then, the app reads the dates out of the text and
+shows none when there are none.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:

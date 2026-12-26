@@ -219,13 +219,30 @@ wrong one would cost the gauge its trust. `backlog/backend-requests.md` entry 21
   the track; only the position bar is missing. Proposed: add the bar, keep the buttons rather than a drop-down list (one
   tap, not two), and keep the full screen for rating in a row, where the Precise / Swipe setting applies. To confirm.
 
-**Step 2, proposed on 2026-12-26, waiting for the owner's answer.** The desktop keeps everything:
+**The owner's answers (2026-12-26):**
+- **Rating from the playlist:** yes. The position bar is not a line of its own: it lies behind the title and the artist of
+  the playing track, between the cover and the button on the right, and a tap on it moves in the track.
+- **The cost of the import:** the line leaves the import screen; the budget screen already says it.
+- **The phone sacrifices:** the table below, as completed against the backend's `openapi.json`.
+- **Statistics:** no tab of its own on the phone, a link in Profile; on the desktop, where there is room, an entry of the
+  left column.
+- **A list of the profiles** was missing: the API holds several per user.
 
 | Screen | On the phone | Desktop only |
 |---|---|---|
 | Import | all of it, as drawn | nothing |
-| Profile | the portrait, the eras folded, the main genres | the weights of the genres, the behavioural traits, the technical fingerprint |
-| Stats | top 10 artists, tracks and genres, one sort | the score, confidence and source filters, the long lists, the artist candidates |
+| Profile | the archetype, the summary, the discovery style, the main genres (always / now), the eras folded with their moods | the weights of the genres and moods, the behavioural traits, the technical fingerprint, the life phases |
+| Stats | top 10 artists, tracks and genres, one sort | the filters, the other sorts, the long lists, the artist candidates, the tops by mood and by language |
 
-**Next:** the two answers above, the table, then the Profile and Stats screens; then the ADR of the navigation map and the
-UX rules (step 3), which closes this ticket. The API gives all that the mockup shows.
+**Step 2 drawn (canvas version 1798281666-2839, page "Étape 2 : Profil et statistiques"), waiting for the owner's
+review.** Phone: `V1-Profil`, `V1-Profils`, `V1-Stats`. Desktop: `V1-ProfilBureau`, `V1-StatsBureau`. Choices to review:
+- On the playing row, "pause" takes the place of "à noter", as the scores are already unfolded under it.
+- The Profile tab opens the latest profile, not the list, which would be one more tap for a user with a single profile.
+- The overall score of the stats has no readable unit: it gives the rank, its figure is not shown.
+- The top tracks are the rated tracks only, all the API ranks; the screen says so.
+
+**Open, not drawn:** which profile guides a new playlist (the API takes `profile_name`, the latest by default); a profile
+from the rated tracks only (`rated_only`); deleting a profile, which building it again under the same name requires.
+
+**Next:** the owner's review of step 2; then the ADR of the navigation map and the UX rules (step 3), which closes this
+ticket.
