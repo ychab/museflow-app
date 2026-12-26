@@ -43,9 +43,14 @@ API, a feature never imports another, only `api/` uses the network. `make lint` 
 translate its `code`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
 nobody answers fails the test.
 
+## E2E (ADR 0005)
+`make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.cache/`, and stops it. While you
+work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it. A test imports `test` from `tests/e2e/test.ts`,
+never from Playwright: its coverage would be lost. Port 3000 must be free: stop `make run` first.
+
 ## Gates
 `make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
-under 100% coverage. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
+under 100% coverage, unit and e2e added up; `make test-unit` is the quick one while you work. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
 under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
 
 ## Workflow (ADR 0009)

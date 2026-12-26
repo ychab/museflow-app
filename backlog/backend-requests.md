@@ -56,6 +56,7 @@ request is shipped or answered. Entry 29 came with the Profile screen; it blocks
 | 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
 | 29 | P3 | The dates of an era as fields | to propose |
+| 30 | P1 | An allowed origin that a browser really sends | **to propose**, a workaround is in place |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -340,6 +341,23 @@ sometimes without dates): the app must find the dates in it to write them in the
 
 **Proposal:** `started_on` and `ended_on`, null when unknown. Until then, the app reads the dates out of the text and
 shows none when there are none.
+
+### 30. An allowed origin that a browser really sends — P1
+Met by ticket 0008 (2026-12-26), at ychab/museflow@3eab9c22. `BACKEND_CORS_ALLOW_ORIGINS` is a list of `HttpUrl`, and
+`api/main.py` gives `str(origin)` to the CORS middleware: Pydantic adds the root path, so `http://127.0.0.1:3000` becomes
+`http://127.0.0.1:3000/`. A browser never sends that slash: every origin listed by its URL is refused (`400 Disallowed CORS
+origin`), on the e2e stack today and in production tomorrow. Only `"*"` works.
+
+```
+curl -i -X OPTIONS http://127.0.0.1:8010/api/v1/users/register \
+  -H "Origin: http://127.0.0.1:3000" -H "Access-Control-Request-Method: POST"
+```
+
+**Wanted:** the origins without their trailing slash (`str(origin).rstrip("/")`), and a test that sends a preflight from a
+listed origin.
+
+**Workaround:** `tests/e2e/compose.yml` allows `"*"` on the e2e stack. It goes away with the first pinned commit that has
+the fix: until then, the e2e tests do not prove that the API accepts the app's origin and no other.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:

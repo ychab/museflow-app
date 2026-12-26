@@ -13,7 +13,7 @@ decisions.
 make install   # Node.js and the dependencies; needs pnpm only
 make run       # http://127.0.0.1:3000
 make lint      # types, lint rules, format
-make test      # unit tests
+make test      # unit tests, then browser tests on the real backend (needs Docker)
 ```
 
 - [`STATUS.md`](STATUS.md): where the work stands.

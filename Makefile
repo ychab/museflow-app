@@ -19,8 +19,9 @@ help:
 
 .PHONY: install outdated
 
-install:  ## Install Node.js, the dependencies exactly as locked, and the git hooks
+install:  ## Install Node.js, the dependencies exactly as locked, the test browser and the git hooks
 	pnpm install --frozen-lockfile
+	pnpm exec playwright install chromium
 	git config core.hooksPath .githooks
 
 outdated:  ## List outdated dependencies
@@ -57,7 +58,7 @@ api-sync:  ## Fetch the API's schema at api/BACKEND_SHA and generate the client 
 # Quality
 #########
 
-.PHONY: lint format test
+.PHONY: lint format
 
 lint:  ## Check the types, the lint rules, the layers, the format and the generated API client
 	pnpm exec tsc -b
@@ -70,5 +71,26 @@ format:  ## Fix what the linter can fix, and format
 	pnpm exec oxlint --fix
 	pnpm exec oxfmt
 
-test:  ## Run the unit tests: 100% coverage or it fails
-	pnpm exec vitest run --coverage
+
+#######
+# Tests
+#######
+
+.PHONY: test test-unit e2e e2e-down coverage
+
+test: test-unit e2e coverage  ## Run the unit and the e2e tests: 100% coverage together, or it fails
+
+test-unit:  ## Run the unit tests, in seconds
+	rm -f coverage/raw/unit-*.json
+	pnpm exec vitest run
+
+e2e:  ## Run the browser tests on the real stack (KEEP_STACK=1 leaves it running)
+	./scripts/e2e.sh
+
+e2e-down:  ## Stop the e2e stack and drop its data
+	./scripts/backend.sh e2e-down
+
+coverage:  ## Add up the coverage of the last runs, in coverage/index.html, and check it is 100%
+	@test -f coverage/raw/e2e-baseline.json || { echo "No e2e coverage: run make e2e first."; exit 1; }
+	pnpm exec nyc report --temp-dir coverage/raw --reporter text --reporter html --check-coverage \
+		--statements 100 --branches 100 --functions 100 --lines 100

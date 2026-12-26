@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+dist-e2e/
+.cache/
 .env
 .env.*
 !.env.example

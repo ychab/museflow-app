@@ -2,7 +2,7 @@
 id: "0008"
 title: "E2E harness on the real stack"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0002", "0007"]
 decisions: []

@@ -18,6 +18,8 @@
     // Every text is a translation key (ADR 0013), and no HTML is built from a string (AGENTS.md, Security).
     "react/jsx-no-literals": ["error", { "restrictedAttributes": ["alt", "aria-label", "placeholder", "title"] }],
     "react/no-danger": "error",
+    // Istanbul's own name for its counters.
+    "no-underscore-dangle": ["error", { "allow": ["__coverage__"] }],
     // The second argument is the message shown on failure.
     "vitest/valid-expect": ["error", { "maxArgs": 2 }],
     // A log is where a token leaks.
@@ -40,7 +42,16 @@
     "no-warning-comments": ["error", { "terms": ["v8 ignore", "istanbul ignore", "c8 ignore"], "location": "anywhere" }]
   },
   "overrides": [
-    { "files": ["src/api/**"], "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" } }
+    { "files": ["src/api/**"], "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" } },
+    {
+      // These run beside the app: they call the stack's own tools, and Playwright's `use` is not React's.
+      "files": ["tests/e2e/**"],
+      "rules": {
+        "no-restricted-globals": "off",
+        "react/rules-of-hooks": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    }
   ],
   "ignorePatterns": ["src/routeTree.gen.ts", "**/generated/**"]
 }

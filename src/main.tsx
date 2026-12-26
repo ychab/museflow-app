@@ -6,8 +6,8 @@ import "./i18n/i18n.ts";
 import { createAppRouter } from "./router.ts";
 import "./styles.css";
 
-const root = document.getElementById("root");
-if (!root) throw new Error("index.html has no #root element");
+const root = document.createElement("div");
+document.body.append(root);
 
 createRoot(root).render(
   <StrictMode>
