@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Set up by `make install`. The tests run in the loop, not here: a commit must stay quick.
+exec make lint

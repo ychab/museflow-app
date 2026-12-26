@@ -16,8 +16,9 @@ help:
 
 .PHONY: install outdated
 
-install:  ## Install Node.js and the dependencies, exactly as locked
+install:  ## Install Node.js, the dependencies exactly as locked, and the git hooks
 	pnpm install --frozen-lockfile
+	git config core.hooksPath .githooks
 
 outdated:  ## List outdated dependencies
 	pnpm outdated
@@ -55,5 +56,5 @@ format:  ## Fix what the linter can fix, and format
 	pnpm exec oxlint --fix
 	pnpm exec oxfmt
 
-test:  ## Run the unit tests
-	pnpm exec vitest run
+test:  ## Run the unit tests: 100% coverage or it fails
+	pnpm exec vitest run --coverage

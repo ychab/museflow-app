@@ -32,7 +32,7 @@ void i18n
     detection: {
       order: ["navigator"],
       caches: [],
-      convertDetectedLanguage: (language) => language.split("-")[0] ?? language,
+      convertDetectedLanguage: (language) => language.slice(0, 2),
     },
     // The texts are bundled: ready before the first render, with no loading state.
     initAsync: false,

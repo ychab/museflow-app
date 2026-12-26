@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise", "vitest"],
   "categories": { "correctness": "error", "suspicious": "error" },
-  "options": { "typeAware": true, "denyWarnings": true },
+  "options": { "typeAware": true, "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
   "rules": {
     // The JSX transform imports React by itself.
     "react/react-in-jsx-scope": "off",
@@ -14,7 +14,30 @@
       "error",
       { "object": "window", "property": "fetch" },
       { "object": "globalThis", "property": "fetch" }
-    ]
+    ],
+    // Every text is a translation key (ADR 0013), and no HTML is built from a string (AGENTS.md, Security).
+    "react/jsx-no-literals": ["error", { "restrictedAttributes": ["alt", "aria-label", "placeholder", "title"] }],
+    "react/no-danger": "error",
+    // The second argument is the message shown on failure.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    // A log is where a token leaks.
+    "no-console": "error",
+    // Types are the agents' guard rail: no way around them.
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/only-throw-error": "error",
+    // A new value of an API enum fails every `switch` that forgets it.
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/consistent-type-imports": "error",
+    "react/rules-of-hooks": "error",
+    // 100% coverage means tested, not excluded.
+    "no-warning-comments": ["error", { "terms": ["v8 ignore", "istanbul ignore", "c8 ignore"], "location": "anywhere" }]
   },
   "overrides": [
     { "files": ["src/api/**"], "rules": { "no-restricted-globals": "off", "no-restricted-properties": "off" } }

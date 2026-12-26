@@ -37,6 +37,11 @@ never the raw tools. Never edit a `*.gen.ts` file: it is generated. A dependency
 `routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
 API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
 
+## Gates
+`make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
+under 100% coverage. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
+under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
+
 ## Workflow (ADR 0009)
 
 ```
