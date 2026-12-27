@@ -2,7 +2,7 @@
 id: "0025"
 title: "The login's two open questions"
 epic: 00-foundations
-status: blocked
+status: todo
 owner_only: false
 depends_on: ["0023"]
 decisions: ["0001", "0002"]
@@ -12,7 +12,9 @@ decisions: ["0001", "0002"]
 The reviewers (ticket 0013) met two choices that belong to the owner.
 
 ## Plan
-Apply the answers: the text of `account_inactive` in the three languages, and `requireSession` in `guards.ts`.
+Apply the answers (`decisions/answered/`):
+1. `account_inactive` ends with "Veuillez contacter l'équipe", and its equivalent in English and Spanish.
+2. After a logout, the next login opens Discover: `guards.ts` already does it. Amend ADR 0015, which says otherwise.
 
 ## Done when
-- The app does what the owner answered, with a test for each.
+- The app does what the owner answered, with a test for each, and ADR 0015 says it.

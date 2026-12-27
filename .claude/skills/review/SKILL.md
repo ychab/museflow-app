@@ -16,4 +16,4 @@ The base: $ARGUMENTS (`origin/main` if empty; the wave branch for a ticket of a 
      the code that contradicts it, and goes in the pull request under "Rejected findings", for the owner.
    - An owner decision it reveals follows "Blocking decisions" of `AGENTS.md`. A flaw outside the ticket is a new ticket.
 4. **Again:** the gates after any fix; a reviewer only when the fix reshaped what it reviewed, twice at most.
-5. **The pull request** says, for each reviewer: the verdict, the findings, how many were fixed.
+5. **The pull request** says, for each reviewer: the verdict, the findings, how many were fixed. It ends with "How to test by hand" (`AGENTS.md`, Manual tests).

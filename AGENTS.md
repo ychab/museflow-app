@@ -67,6 +67,11 @@ under the Dead End Protocol. A disabled rule needs a comment that says why it is
 Once the gates are green, `/review` runs the reviewers of `.claude/agents/` that `scripts/reviewers.sh` names for the diff. A rule
 only a reader can check goes in the reviewer that holds it; one a tool can check goes in `make lint`.
 
+## Manual tests
+The owner judges by using the app. Each pull request ends with a **How to test by hand** section, and so does the message that
+announces it: the command that starts the app, the account and the data to use, then numbered steps, each with what he should
+see. It covers what this pull request changes and nothing else; "nothing to try" when the user sees no change.
+
 ## Workflow (ADR 0009)
 
 ```
