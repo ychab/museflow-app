@@ -12,11 +12,12 @@ It is also an experiment: the app is built from scratch by autonomous AI agents,
 automated gates and reviewer agents, while its owner, a backend developer, takes the product and architecture
 decisions.
 
-**Status:** foundations. The app is an empty shell that shows one sentence, in the browser's language.
+**Status:** foundations. Registration, login and logout work; the first journey, from Spotify to a playlist, comes next.
 
 ```
 make install   # Node.js and the dependencies; needs pnpm, and uv for the docs
 make run       # http://127.0.0.1:3000
+make demo      # the app on an offline backend, with an account that is ready (needs Docker)
 make lint      # types, lint rules, layers, format, docs
 make test      # unit tests, then browser tests on the real backend (needs Docker)
 ```
