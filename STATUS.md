@@ -5,7 +5,8 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** not built yet
 - **Running:** nothing
-- **Waiting for the owner:** 0009, the canonical login: its pull request, to try with `make demo` (`docs/product/try-it.md`); 0021, the e2e files out of the docs tool's cache; 0022, `make demo`
+- **Waiting for the owner:** 0009, the canonical login: its pull request, to try with `make demo` (`docs/product/try-it.md`); 0021, the e2e files out of the docs tool's cache; 0022, `make demo`;
+  0013, the reviewers
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -14,4 +15,4 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0017, the protection of `main`; 0019, the continuous integration
 - **Backend:** every request is shipped or answered but 29, open as ychab/museflow#638
   (`backlog/backend-requests.md`)
-- **Next:** once 0009 is merged, 0012, the container of the loop
+- **Next:** 0023, what the reviewers found in the login; then 0012, the container of the loop

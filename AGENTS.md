@@ -63,6 +63,10 @@ under 100% coverage, unit and e2e added up; `make test-unit` is the quick one wh
 pull request to `main` (`.github/workflows/ci.yml`): change a gate in the `Makefile`, never in the workflow. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
 under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
 
+## Reviews (ADR 0009)
+Once the gates are green, `/review` runs the reviewers of `.claude/agents/` that `scripts/reviewers.sh` names for the diff. A rule
+only a reader can check goes in the reviewer that holds it; one a tool can check goes in `make lint`.
+
 ## Workflow (ADR 0009)
 
 ```

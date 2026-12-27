@@ -20,6 +20,22 @@ a mistake made on purpose before it was declared good.
 
 `make lint` runs before each commit, and on each file an agent edits.
 
+## What the tools cannot see
+
+A tool knows that a button exists, not that its text is clear. Once the checks are green, five AI reviewers read the change.
+Each starts with no memory of the session that wrote it, and can only read.
+
+| Reviewer | Its question |
+|---|---|
+| Architecture | Does it follow the reference feature, and did an agent decide in the owner's place? |
+| Security | What can a hostile link, a track name or the next user of the device obtain? |
+| Tests | Which bug would leave this test green? |
+| Screens | Can everyone use it, on a phone, with a keyboard, in the three languages? |
+| Documentation | Is the page true, and clear to a backend developer? |
+
+`scripts/reviewers.sh` picks them from the changed files, so nobody can skip one. The author fixes what they find; a finding it
+rejects is written in the pull request, for the owner. Each reviewer was seen finding a flaw planted for it (ticket 0013).
+
 ## On GitHub
 
 A machine can lie: a tool installed by hand, a file never committed. So GitHub runs it all again from nothing, on each pull
