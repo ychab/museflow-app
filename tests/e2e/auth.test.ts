@@ -1,0 +1,101 @@
+import type { Page } from "@playwright/test";
+
+import { type Account, createAccount, lastEmailLink, newAddress } from "./backend.ts";
+import { expect, test } from "./test.ts";
+
+const TAGLINE = "Your listening leads you to new artists.";
+
+async function logIn(page: Page, { email, password }: Account) {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Log in" }).click();
+}
+
+test("a visitor registers through the link of the email, logs out, and logs in again", async ({ page }) => {
+  const account = { email: newAddress(), password: "fictional-password" };
+
+  await page.goto("/");
+  await expect(page).toHaveURL("/login");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  // Both screens have an email field: the next line must not fill the one of the screen we leave.
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+  await page.getByLabel("Email").fill(account.email);
+  await page.getByRole("button", { name: "Get the link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your mailbox" })).toBeVisible();
+
+  const link = await lastEmailLink(account.email);
+  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3000\/register\/confirm#token=\S+$/);
+  await page.goto(link);
+
+  // The secret has left the address, and the browser keeps it nowhere.
+  await expect(page.getByRole("heading", { name: "Choose a password" })).toBeVisible();
+  await expect(page).toHaveURL("/register/confirm");
+  const kept = await page.evaluate(() => JSON.stringify([history.state, localStorage, sessionStorage]));
+  expect(kept).not.toContain(new URL(link).hash.replace("#token=", ""));
+
+  await page.getByLabel("Password").fill(account.password);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAGLINE);
+
+  await page.getByRole("link", { name: "Account" }).click();
+  await expect(page.getByText(account.email)).toBeVisible();
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+
+  await logIn(page, account);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAGLINE);
+});
+
+test("a user who opens a screen logs in, lands on it, and stays logged in after a reload", async ({ page }) => {
+  const account = await createAccount();
+
+  await page.goto("/account");
+  await logIn(page, account);
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByText(account.email)).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText(account.email)).toBeVisible();
+});
+
+test("two tabs that renew the session at once both stay logged in", async ({ page, context }) => {
+  const account = await createAccount();
+  await page.goto("/account");
+  await logIn(page, account);
+  await expect(page.getByText(account.email)).toBeVisible();
+  const other = await context.newPage();
+  // Slow enough for the two renewals to overlap, if nothing kept them apart.
+  const sent: (string | null)[] = [];
+  await context.route("**/users/token/refresh", async (route) => {
+    sent.push(route.request().postData());
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+
+  // A page just loaded has no access token in memory: each one must renew the session.
+  await Promise.all([page.reload(), other.goto("/account")]);
+
+  await expect(page.getByText(account.email)).toBeVisible();
+  await expect(other.getByText(account.email)).toBeVisible();
+  expect(new Set(sent).size, "each refresh token is sent once").toBe(2);
+  // The API ends the session of a token sent twice: a third renewal proves that it lives on.
+  await page.reload();
+  await expect(page.getByText(account.email)).toBeVisible();
+});
+
+test("a logout in one tab logs out the other, and a login logs it in", async ({ page, context }) => {
+  const account = await createAccount();
+  await page.goto("/account");
+  await logIn(page, account);
+  await expect(page.getByText(account.email)).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/account");
+  await expect(other.getByText(account.email)).toBeVisible();
+
+  await other.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL("/login");
+
+  await logIn(page, account);
+  await expect(other).toHaveURL("/");
+});

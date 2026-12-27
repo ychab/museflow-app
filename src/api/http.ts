@@ -1,42 +1,30 @@
-import type { ProblemCode, ProblemDetails } from "./generated/museflow.schemas.ts";
-
-/** An answer of the API that is not a success. A screen translates its `code`, never its English `detail`. */
-export class ApiError extends Error {
-  readonly status: number;
-  readonly headers: Headers;
-  /** Null when the answer does not come from the API itself, as a proxy's error page. */
-  readonly problem: ProblemDetails | null;
-
-  constructor(response: Response, problem: ProblemDetails | null) {
-    super(`The API answered ${response.status}`);
-    this.name = "ApiError";
-    this.status = response.status;
-    this.headers = response.headers;
-    this.problem = problem;
-  }
-
-  get code(): ProblemCode | null {
-    return this.problem?.code ?? null;
-  }
-}
+import { ApiError, request } from "./request.ts";
+import { endSession, getAccessToken } from "./session.ts";
 
 /**
- * Every call of the generated client goes through here.
+ * Every call of the generated client goes through here, with the access token of the session when there is one.
  *
- * The bodies are trusted to be what the schema says: the backend's tests keep `openapi.json` true, and the e2e tests run
- * against the same commit.
+ * A call the API refused for its token did nothing: it is safe to send again with a new one, once.
  */
 export async function http<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(new URL(path, import.meta.env.VITE_API_URL), init);
+  const token = await getAccessToken();
+  if (token === null) return request<T>(path, init);
 
-  if (!response.ok) throw new ApiError(response, await readProblem(response));
+  try {
+    return await request<T>(path, withToken(init, token));
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    if (error.code === "user_session_ended") await endSession(token);
+    if (error.code !== "access_token_expired" && error.code !== "access_token_invalid") throw error;
 
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- trusted, see above
-  return (response.status === 204 ? undefined : await response.json()) as T;
+    const renewed = await getAccessToken(token);
+    if (renewed === null) throw error;
+    return request<T>(path, withToken(init, renewed));
+  }
 }
 
-async function readProblem(response: Response): Promise<ProblemDetails | null> {
-  if (!response.headers.get("Content-Type")?.includes("json")) return null;
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- trusted, see above
-  return (await response.json()) as ProblemDetails;
+function withToken(init: RequestInit, token: string): RequestInit {
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  return { ...init, headers };
 }

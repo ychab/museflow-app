@@ -188,6 +188,9 @@ importers:
       '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
+      '@tanstack/react-query':
+        specifier: ^5.108.10
+        version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.172.1
         version: 1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -266,7 +269,7 @@ importers:
         version: 18.0.0(supports-color@7.2.0)
       orval:
         specifier: ^8.55.0
-        version: 8.55.0(@faker-js/faker@10.6.0)(msw@3.0.13(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(zod@4.6.7)
+        version: 8.55.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(zod@4.6.7)
       oxfmt:
         specifier: ^0.84.0
         version: 0.84.0
@@ -1619,6 +1622,18 @@ packages:
   '@tanstack/history@1.162.6':
     resolution: {integrity: sha512-2OhfbIrTd4op25wMunjAIqdBpTzcI5aBMy95x+5XdRJdtqKcP2/M/A0ODKmcfCz7GriNsOX24UYt2zK3qJY+0A==}
     engines: {node: '>=20.19'}
+
+  '@tanstack/query-core@5.108.10':
+    resolution: {integrity: sha512-/zvNRtTcdAwooC1zwUYbKBGS+/hEb2cBDqYK7fNjVIa4MiNlURN6LL4Eagb3ZQexJoIGcgSq8j2rW4SyFMFGEg==}
+
+  '@tanstack/react-query@5.108.10':
+    resolution: {integrity: sha512-HkZpBMJxoi8ueAC2Zyz3QjcOIB6I0S6F2fkF07tH4M0SigD84rr+5VrIcavhfXgP9ihm67RE8WOiP53EpgzM6w==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tanstack/react-router@1.172.1':
     resolution: {integrity: sha512-cRY0gMcz/FgmlETzTMcQwG0UDRSo3Ujdct0mmFxYly3qJ7BVLXsLTd8NBEmO+SwfziS1qXcVKlMEIQShD9FpuA==}
@@ -3934,10 +3949,12 @@ snapshots:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
 
-  '@orval/query@8.55.0(@faker-js/faker@10.6.0)':
+  '@orval/query@8.55.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))':
     dependencies:
       '@orval/core': 8.55.0(@faker-js/faker@10.6.0)
       '@orval/fetch': 8.55.0(@faker-js/faker@10.6.0)
+    optionalDependencies:
+      '@tanstack/react-query': 5.108.10(@types/react@19.3.4)(react@19.3.1)
     transitivePeerDependencies:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
@@ -4472,6 +4489,15 @@ snapshots:
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@tanstack/history@1.162.6': {}
+
+  '@tanstack/query-core@5.108.10': {}
+
+  '@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.108.10
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.4
 
   '@tanstack/react-router@1.172.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -5497,7 +5523,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  orval@8.55.0(@faker-js/faker@10.6.0)(msw@3.0.13(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(zod@4.6.7):
+  orval@8.55.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.55.0(@faker-js/faker@10.6.0)
@@ -5509,7 +5535,7 @@ snapshots:
       '@orval/mcp': 8.55.0(@faker-js/faker@10.6.0)(zod@4.6.7)
       '@orval/mock': 8.55.0(@faker-js/faker@10.6.0)(msw@3.0.13(@types/node@26.6.12)(supports-color@7.2.0)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
       '@orval/pinia-colada': 8.55.0(@faker-js/faker@10.6.0)
-      '@orval/query': 8.55.0(@faker-js/faker@10.6.0)
+      '@orval/query': 8.55.0(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))
       '@orval/solid-start': 8.55.0(@faker-js/faker@10.6.0)
       '@orval/swr': 8.55.0(@faker-js/faker@10.6.0)
       '@orval/valibot': 8.55.0(@faker-js/faker@10.6.0)

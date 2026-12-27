@@ -4,3 +4,5 @@ The frontend, explained to someone who writes Python backends. One page per conc
 it, with the analogy to the backend where one exists, and where the analogy stops.
 
 - [A single-page app](single-page-app.md): why the server only gives files, and what happens after.
+- [A screen is a function](screens.md): components, state and hooks, and what makes the page change.
+- [A session in the browser](browser-session.md): where the tokens live, and why the tabs must take turns.

@@ -1,1 +1,76 @@
-{ "shell": { "tagline": "Tus escuchas te llevan a nuevos artistas." } }
+{
+  "shell": {
+    "tagline": "Tus escuchas te llevan a nuevos artistas."
+  },
+  "field": {
+    "email": {
+      "label": "Correo electrónico",
+      "placeholder": "tu@ejemplo.es",
+      "error": "Escribe una dirección de correo, como tu@ejemplo.es."
+    },
+    "password": {
+      "label": "Contraseña",
+      "error": "Escribe tu contraseña.",
+      "rule": "8 caracteres como mínimo",
+      "tooShort": "Elige una contraseña de 8 caracteres como mínimo."
+    }
+  },
+  "language": {
+    "label": "Idioma",
+    "hint": "El de la app, los correos y tu perfil"
+  },
+  "login": {
+    "submit": "Iniciar sesión",
+    "register": "Crear una cuenta",
+    "ended": "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
+  },
+  "register": {
+    "back": "Iniciar sesión",
+    "title": "Crear una cuenta",
+    "intro": "Escribe tu correo: te enviamos un enlace para elegir tu contraseña.",
+    "submit": "Recibir el enlace"
+  },
+  "mailbox": {
+    "back": "Volver",
+    "title": "Revisa tu correo",
+    "sent": "Un mensaje va camino de <strong>{{email}}</strong>. Abre su enlace para elegir tu contraseña: funciona durante 24 horas.",
+    "nothing": "¿No ha llegado nada? Mira en el correo no deseado, o vuelve a enviarlo.",
+    "resend": "Volver a enviar el correo",
+    "resent": "Correo enviado de nuevo. Solo funciona el último enlace.",
+    "change": "Cambiar la dirección"
+  },
+  "confirm": {
+    "title": "Elige una contraseña",
+    "intro": "Es el último paso. Tu sesión quedará abierta en este dispositivo.",
+    "submit": "Crear mi cuenta",
+    "noLink": {
+      "title": "Vuelve a abrir el enlace",
+      "text": "Por seguridad, esta página olvida el enlace al cerrarla o recargarla. Ábrelo de nuevo desde el correo."
+    },
+    "newLink": "Recibir un enlace nuevo"
+  },
+  "account": {
+    "title": "Cuenta",
+    "back": "Descubrir",
+    "email": "Correo electrónico",
+    "logout": "Cerrar sesión"
+  },
+  "loading": "Cargando",
+  "error": {
+    "retry": "Reintentar",
+    "wait_one": "Vuelve a intentarlo en {{count}} minuto.",
+    "wait_other": "Vuelve a intentarlo en {{count}} minutos.",
+    "wait_many": "Vuelve a intentarlo en {{count}} de minutos.",
+    "code": {
+      "unknown": "Algo ha fallado por nuestra parte. Vuelve a intentarlo.",
+      "network": "No podemos conectar con MuseFlow. Comprueba tu conexión y vuelve a intentarlo.",
+      "credentials_invalid": "El correo o la contraseña no son correctos.",
+      "account_inactive": "Esta cuenta está desactivada.",
+      "too_many_attempts": "Demasiados intentos.",
+      "authentication_unavailable": "Ahora mismo no es posible. Vuelve a intentarlo en un momento.",
+      "email_unavailable": "No se ha podido enviar el correo. Vuelve a intentarlo en un momento.",
+      "email_taken": "Esta dirección ya tiene una cuenta. Inicia sesión.",
+      "link_invalid": "Este enlace ya no funciona: es demasiado antiguo o ya se ha usado. Pide uno nuevo."
+    }
+  }
+}

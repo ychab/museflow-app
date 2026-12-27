@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
+import { locks } from "node:worker_threads";
 
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
@@ -12,6 +13,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  localStorage.clear();
 });
 afterAll(async () => {
   server.close();
@@ -20,6 +22,9 @@ afterAll(async () => {
   await mkdir(RAW_COVERAGE, { recursive: true });
   await writeFile(`${RAW_COVERAGE}/unit-${randomUUID()}.json`, JSON.stringify(globalThis.__coverage__));
 });
+
+// jsdom lacks the locks the tabs share (src/api/session.ts): Node.js has the same ones.
+Object.defineProperty(navigator, "locks", { value: locks });
 
 // jsdom has no layout: the router's scroll to the top of a new screen would only print a warning.
 window.scrollTo = () => undefined;

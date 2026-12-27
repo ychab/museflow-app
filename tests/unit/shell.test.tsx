@@ -1,9 +1,8 @@
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 
 import { i18n } from "../../src/i18n/i18n.ts";
-import { createAppRouter } from "../../src/router.ts";
+import { openApp } from "./app.tsx";
 
 test.each([
   { browser: ["fr-CA", "en"], lang: "fr", tagline: "Vos écoutes vous mènent à de nouveaux artistes." },
@@ -14,8 +13,8 @@ test.each([
   vi.spyOn(navigator, "languages", "get").mockReturnValue(browser);
   await i18n.changeLanguage();
 
-  render(<RouterProvider router={createAppRouter(createMemoryHistory({ initialEntries: ["/"] }))} />);
+  openApp("/");
 
-  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(tagline);
+  expect(await screen.findByText(tagline)).toBeVisible();
   expect(document.documentElement).toHaveAttribute("lang", lang);
 });

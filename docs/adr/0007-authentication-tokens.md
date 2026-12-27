@@ -19,8 +19,10 @@ carry one authentication per client.
   (Keychain, Keystore).
 - **The web user stays logged in** across tabs and browser restarts: the refresh token is kept in `localStorage`, the
   access token in memory.
-- **One refresh at a time, across tabs**: a refresh holds a lock shared by every tab of the app, and the other tabs
-  pick up the new tokens instead of refreshing on their own. Only the latest refresh token is kept.
+- **One refresh at a time, across tabs**: a refresh holds a lock shared by every tab of the app, and reads the refresh
+  token once it holds it. Only the latest refresh token is kept. Each tab refreshes for its own access token, in turn
+  (amended by the owner on 2026-12-27, ticket 0009: sharing the access token between tabs was one more mechanism, for no
+  more safety).
 - A `401` "Session has ended" or a refused refresh logs the user out cleanly, back to the login screen.
 - A refresh token in an **httpOnly cookie** (out of reach of JavaScript) stays a possible later hardening for the web
   only: the server would carry the same token another way, not a second authentication.
@@ -42,5 +44,7 @@ carry one authentication per client.
 ## Consequences
 - An XSS could read a 30-day refresh token: the CSP (ADR 0006), the untrusted-text rules of `AGENTS.md`, the backend's
   replay detection and "a new password ends the other sessions" are the defences.
+- A refresh cut after the API answered (the tab closed, the network lost) loses the new token: the next refresh sends the
+  former one, which ends the session, and the user logs in again. Accepted: the backend turned down a grace period.
 - The cross-tab refresh lock is tested end to end with two tabs; the email links are tested end to end through
   Mailpit (ADR 0005).

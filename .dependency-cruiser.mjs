@@ -77,8 +77,7 @@ export default {
       comment: "Nothing in the app reaches this file, so no coverage report shows it: use it or delete it.",
       severity: "error",
       from: { path: "^src/main\\.tsx$" },
-      // TODO(0009): drop `^src/api/`, which the login is the first to use.
-      to: { path: "^src/", pathNot: ["\\.d\\.ts$", "^src/api/"], reachable: false },
+      to: { path: "^src/", pathNot: "\\.d\\.ts$", reachable: false },
     },
     {
       name: "no-cycle",

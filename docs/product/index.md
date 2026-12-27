@@ -1,7 +1,13 @@
 # Product
 
-**Today:** an empty shell that shows one sentence in the browser's language. The first journey, from the registration to a
-first playlist, comes with wave 1.
+**Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, and logs out from the
+Account. Behind the login, the app is still an empty shell. The first journey, from Spotify to a first playlist, comes with
+wave 1.
+
+- **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.
+- **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others.
+- **The link of the email** is forgotten when its page is closed or reloaded: open it again from the email.
+- **A forgotten password** cannot be reset from the app yet: it comes with the account epic.
 
 What is already decided:
 

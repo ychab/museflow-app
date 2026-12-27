@@ -1,0 +1,46 @@
+import { type ReactNode, type SubmitEvent, useState } from "react";
+
+import type { Failure } from "../lib/failure.ts";
+import { buttonStyle } from "./buttonStyle.ts";
+import { ErrorBlock } from "./ErrorBlock.tsx";
+
+type Props = {
+  /** The fields. They get the names of those refused, by the browser or by the API. */
+  children: (refused: string[]) => ReactNode;
+  submitLabel: string;
+  onSubmit: (values: FormData) => void;
+  isPending: boolean;
+  failure: Failure | null;
+};
+
+/**
+ * A form that says its errors our way (ADR 0015): a refused field under it, a failed action above the button, and what was
+ * typed is kept. The browser checks the fields (`required`, `type`), but its own messages are not in the app's language.
+ */
+export function Form({ children, submitLabel, onSubmit, isPending, failure }: Props) {
+  const [invalid, setInvalid] = useState<string[]>([]);
+
+  function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const wrong = [...form.querySelectorAll("input")].filter((input) => !input.validity.valid);
+
+    setInvalid(wrong.map(({ name }) => name));
+    if (wrong[0]) wrong[0].focus();
+    else onSubmit(new FormData(form));
+  }
+
+  const refused = [...invalid, ...(failure?.fields ?? [])];
+
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6">
+      {children(refused)}
+      <div className="mt-auto flex flex-col gap-4">
+        {failure && refused.length === 0 && <ErrorBlock failure={failure} />}
+        <button type="submit" disabled={isPending} className={buttonStyle("main")}>
+          {submitLabel}
+        </button>
+      </div>
+    </form>
+  );
+}

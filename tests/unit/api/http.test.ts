@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 
 import { playlistDelete, playlistGet, userLogin } from "../../../src/api/generated/museflow.ts";
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
-import { ApiError } from "../../../src/api/http.ts";
+import { ApiError } from "../../../src/api/request.ts";
 import { defineFixture, respond } from "./generated/index.fixtures.ts";
 import { serve, server } from "./server.ts";
 
