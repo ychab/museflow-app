@@ -25,7 +25,7 @@ patterns the API already has.
 
 The backend turned the accepted entries into issues of the `frontend-web` milestone (2026-12-11), all closed on
 2026-12-13 (ychab/museflow@bd431dbe). **Second review on 2026-12-26**, against `main` at ychab/museflow@53f3fa97: every
-request is shipped or answered. Entry 29 came with the Profile screen; it blocks nothing.
+request is shipped or answered. Entry 29 came with the Profile screen, and was shipped on 2026-12-27.
 
 | # | P | Request | Status |
 |---|---|---------|--------|
@@ -57,7 +57,7 @@ request is shipped or answered. Entry 29 came with the Profile screen; it blocks
 | 26 | P3 | A playlist's score from its ratings | declined: the app computes it, ychab/museflow#561 |
 | 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
-| 29 | P3 | The dates of an era as fields | open: ychab/museflow#638 |
+| 29 | P3 | The dates of an era as fields | done: ychab/museflow#638 |
 | 30 | P1 | An allowed origin that a browser really sends | done: ychab/museflow#637 |
 
 ### 1. A stable error code per problem — P1
@@ -111,8 +111,8 @@ the browser back to `redirect_uri?code=…&state=…`, the app posts both to `co
   ychab/museflow@0359875d), or a profile build that does not wait for it.
 
 **Backend answer (2026-12-11):**
-- **Enrichment:** no new trigger. `museflow enrich import` loads the tags from a YAML file: deterministic, no LLM, free.
-  The e2e tests seed the catalog's tags this way rather than through OpenRouter stubs of the enricher.
+- **Enrichment:** no new trigger. `make e2e-enrich` writes the tags of the fictional history in SQL: deterministic, no
+  LLM, free. The e2e tests seed the catalog's tags this way rather than through OpenRouter stubs of the enricher.
 - **OAuth, a network trap:** `SPOTIFY_AUTH_ENDPOINT` is opened by the browser, which must reach `localhost:<port>`;
   `SPOTIFY_TOKEN_ENDPOINT` is called by the API, inside the compose network. Two host names for one WireMock: settled
   in issue D.
@@ -344,6 +344,9 @@ sometimes without dates): the app must find the dates in it to write them in the
 **Proposal:** `started_on` and `ended_on`, null when unknown. Until then, the app reads the dates out of the text and
 shows none when there are none.
 
+**Backend answer (2026-12-27):** both fields are always set, the code knows them as it cuts the periods, and
+`time_range` is gone: the app has no date to read out of a text.
+
 ### 30. An allowed origin that a browser really sends — P1
 Met by ticket 0008 (2026-12-26), at ychab/museflow@3eab9c22. `BACKEND_CORS_ALLOW_ORIGINS` is a list of `HttpUrl`, and
 `api/main.py` gives `str(origin)` to the CORS middleware: Pydantic adds the root path, so `http://127.0.0.1:3000` becomes
@@ -383,7 +386,7 @@ Read against the plans of the `frontend-web` issues. Status: all five are in the
    confirmation, so the locale is stored with the pending link. And the warning sent to the owner of an address
    already taken goes out in *his* locale, not the one of the person signing up.
 4. **#501, a fictional history archive, consistent with the rest.** The e2e journey imports a history, so it needs a
-   fictional GDPR zip whose track IDs match the `enrich import` YAML and the search and playlist stubs. Best kept in
+   fictional GDPR zip whose artists match the tags of `make e2e-enrich`, and its track IDs the search and playlist stubs. Best kept in
    the backend next to the stubs, fetched by the app at the same pinned SHA.
 5. **#503, allow the header on the way in too.** If the app sends its own `X-Request-ID`, it must be in
    `BACKEND_CORS_ALLOW_HEADERS`, not only in the exposed headers, or the CORS preflight refuses the request.
