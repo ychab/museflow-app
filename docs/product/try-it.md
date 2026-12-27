@@ -2,10 +2,30 @@
 title: "Try the app"
 ---
 
+There are two ways, each with its own backend:
+
+| | `pnpm try` | `pnpm demo` |
+|---|---|---|
+| For | a feature, before its merge | the whole app, now and then, on `main` |
+| Backend | a throwaway stack, at the commit the app targets | your development stack, at the branch checked out there |
+| Data | fictional, dropped by `pnpm try:down` | yours, it stays |
+| Paid | no | yes: Spotify and OpenRouter are the real ones |
+
+## The throwaway stack
+
 ```
-pnpm demo            # the app, on http://127.0.0.1:3000
-pnpm backend:down    # at the end: stops the backend and drops its data
+pnpm try             # starts the stack, loads the data, then the app on http://127.0.0.1:3000
+pnpm try:down        # at the end: stops the stack and drops its data
 ```
+
+`pnpm try` chains three commands, which also run one at a time:
+
+| Command | What it does |
+|---|---|
+| `pnpm try:up` | starts the stack |
+| `pnpm try:data` | creates the account `ada@example.com`, password `fictional-password` |
+| `pnpm try:logs` | follows the logs, all of them or one service: `pnpm try:logs s=app` |
+| `pnpm try:ps` | lists the containers |
 
 ```mermaid
 flowchart LR
@@ -14,13 +34,30 @@ flowchart LR
   api --> mailpit["Every email<br/>:8035"] --> you
 ```
 
-It is the backend's own code, at the commit the app targets, with a database that starts empty. Your MuseFlow account is
-not in it, nothing is paid, and no email leaves the machine.
+It is the backend's own code, with a database that starts empty. Your MuseFlow account is not in it, nothing is paid, and
+no email leaves the machine.
 
-An account is ready: `ada@example.com`, password `fictional-password`. You can also register any `@example.com`
-address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an hour; `pnpm backend:down` resets the count.
+You can also register any `@example.com` address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
+hour; `pnpm try:down` resets the count.
 
-`pnpm test` and `pnpm test:e2e` use the same stack and stop it at the end: the data of the demo goes with it.
+`pnpm test` and `pnpm test:e2e` use the same stack and stop it at the end: its data goes with them.
+
+## The demo, with your data
+
+In your clone of the backend, start the development stack, then start the app here:
+
+```
+make up              # in the backend: the API on http://127.0.0.1:8000
+pnpm demo            # in the app: http://127.0.0.1:3000
+```
+
+You log in with your own MuseFlow account. The app never starts, stops nor fills this stack, and no agent runs the demo.
+
+- The backend's `.env` must name the app: `MUSEFLOW_WEB_BASE_URL=http://127.0.0.1:3000`, and that same address in
+  `MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS`.
+- Its emails are in its own Mailpit, `http://127.0.0.1:8025`, unless its `.env` names a real relay.
+- Its logs and containers: `make logs` and `make ps`, in the backend.
+- The app is built for the commit in `api/BACKEND_SHA`: a backend branch that changed the API can break a screen.
 
 ## What to try today
 

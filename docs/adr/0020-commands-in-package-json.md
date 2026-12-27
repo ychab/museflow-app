@@ -23,7 +23,8 @@ The commands are the `scripts` of `package.json`, run with `pnpm`. `pnpm run` li
 | `pnpm typecheck`, `lint`, `lint:layers`, `lint:unused`, `format:check`, `api:check`, `docs:build` | One gate alone |
 | `pnpm lint:fix`, `pnpm format` | Fix, then format |
 | `pnpm test` | `test:unit`, `test:e2e`, `test:coverage`, in this order |
-| `pnpm demo`, `pnpm backend:down` | The app on the backend's offline stack, then its removal |
+| `pnpm try`, `pnpm try:up`, `try:data`, `try:logs`, `try:ps`, `try:down` | The app on the backend's throwaway stack, and that stack alone |
+| `pnpm demo` | The app on the owner's development stack, with real data: paid |
 | `pnpm api:sync`, `pnpm docs:dev` | The API client, the documentation with live reload |
 
 - **`lint` is the linter alone**, as a JavaScript developer expects; all the gates together are `check`.
@@ -42,7 +43,7 @@ The commands are the `scripts` of `package.json`, run with `pnpm`. `pnpm run` li
   for nothing.
 
 ## Consequences
-- `make` is still needed to run the browser tests and the demo: `scripts/backend.sh` calls the backend's own `Makefile`.
+- `make` is still needed to run the browser tests and `pnpm try`: `scripts/backend.sh` calls the backend's own `Makefile`.
 - A local `pnpm install` may update the lockfile, where `make install` refused a mismatch ([ADR 0016](0016-stack.md)):
   only the workflows pass `--frozen-lockfile`.
 - `prepare` needs a git repository: an install from a copy without `.git` would fail.

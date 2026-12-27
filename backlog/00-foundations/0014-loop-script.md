@@ -16,7 +16,9 @@ usage limit; adaptive parallelism in worktrees; blocking decisions; desktop noti
 1. Pick the ready tickets (status `todo`, dependencies done, epic accepted, not `owner_only`).
 2. Run a ticket: branch, session, gates, reviewers, fixes, merge, status.
 3. Detect the usage limit, wait for its reset, resume; restart safely after a crash or a reboot.
-4. Parallel tickets in worktrees when the graph allows; a merge conflict gets its own session.
+4. Parallel tickets in worktrees when the graph allows; a merge conflict gets its own session. The e2e stack is one for
+   all the worktrees (one compose project, port 3000): their e2e runs queue on a lock. The owner chose this on
+   2026-12-27; a stack per worktree only if the measured wait calls for it.
 5. Notifications and `STATUS.md`; a measure of the usage per ticket, for the Method docs.
 
 From the backend's `.claude/` (ychab/museflow@bd431dbe): one `gates.sh` that runs every gate the same way and stops

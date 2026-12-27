@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
-# Try the app by hand on the backend's offline stack, with an account that is ready. Ctrl+C stops the app and leaves the
-# stack with its data: `pnpm backend:down` drops both.
+# The data to try the app by hand, on a stack already started (`pnpm try:up`): an account that is ready. A feature that
+# needs more data adds it here.
 set -euo pipefail
 
 email=ada@example.com
 password=fictional-password
 
-./scripts/backend.sh e2e-up
-
 if ! output=$(docker exec museflow-e2e-app-1 museflow users create --email "$email" --password "$password" 2>&1); then
-    # Left by an earlier `pnpm demo`
+    # Left by an earlier run
     [[ $output == *"already exists"* ]] || { echo "$output" >&2; exit 1; }
 fi
 
@@ -20,5 +18,3 @@ cat <<EOF
   Its emails   http://127.0.0.1:8035
 
 EOF
-
-VITE_API_URL=http://127.0.0.1:8010 exec pnpm dev
