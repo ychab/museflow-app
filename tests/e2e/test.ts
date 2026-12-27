@@ -4,21 +4,38 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { type BrowserContext, expect, test as base } from "@playwright/test";
 
 import { RAW_COVERAGE } from "../../coverage.config.ts";
+import { accessibilityCheck } from "./accessibility.ts";
 
 const save = (counters: string) => writeFile(`${RAW_COVERAGE}/e2e-${randomUUID()}.json`, counters);
 
+type Fixtures = { context: BrowserContext; violations: string[]; inaccessible: string[] };
+
 /**
  * Playwright's `test`, which also keeps what each page ran of the app's code, and fails when a page breaks the
- * Content-Security-Policy. Every e2e test imports this one.
+ * Content-Security-Policy or an accessibility rule. Every e2e test imports this one.
  */
-export const test = base.extend<{ context: BrowserContext; violations: string[] }>({
+export const test = base.extend<Fixtures>({
   /** What the policy refused. A test that provokes a refusal checks it, then empties the list. */
   // oxlint-disable-next-line no-empty-pattern -- Playwright reads the fixtures used from this pattern
   violations: async ({}, use) => {
     await use([]);
   },
 
-  context: async ({ context, violations }, use) => {
+  /** What the accessibility check refused. Same use as `violations`. */
+  // oxlint-disable-next-line no-empty-pattern -- as above
+  inaccessible: async ({}, use) => {
+    await use([]);
+  },
+
+  context: async ({ context, violations, inaccessible }, use) => {
+    const check = accessibilityCheck(inaccessible);
+    // Playwright runs this before each action and each auto-waiting assertion on a locator: on every screen a test
+    // uses, once it shows what the test looks for, with no line in the test.
+    context.on(
+      "page",
+      (page) => void page.addLocatorHandler(page.locator("body"), () => check(page), { noWaitAfter: true }),
+    );
+
     await context.exposeFunction("saveViolation", (violation: string) => violations.push(violation));
     await context.addInitScript(() => {
       addEventListener("securitypolicyviolation", ({ effectiveDirective, blockedURI }) => {
@@ -41,11 +58,14 @@ export const test = base.extend<{ context: BrowserContext; violations: string[] 
     await use(context);
 
     for (const page of context.pages()) {
+      // The last screen may have been checked by no locator.
+      await check(page);
       const counters = await page.evaluate(() => globalThis.__coverage__ && JSON.stringify(globalThis.__coverage__));
       if (counters) await save(counters);
     }
 
     expect(violations, "what the Content-Security-Policy refused").toEqual([]);
+    expect(inaccessible, "what the accessibility check refused").toEqual([]);
   },
 });
 

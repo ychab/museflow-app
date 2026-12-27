@@ -18,6 +18,7 @@ a mistake made on purpose before it was declared good.
 | A text missing in one language, a language the API has and the app lacks | unit tests | `pnpm test:unit` |
 | A call to the API that the test did not plan | the mocked API | `pnpm test:unit` |
 | A script or a server the security policy does not allow | the browser, on every page of every e2e test | `pnpm test:e2e` |
+| A contrast too low, a field without a label, headings out of order | [axe](../concepts/accessibility.md), light and dark | `pnpm test:e2e` |
 | Code that no test runs | the merged coverage, at 100% | `pnpm test` |
 
 `pnpm check` runs before each commit. Each file an agent edits is formatted and linted at once.
