@@ -66,7 +66,7 @@
       "unknown": "Un problème est survenu de notre côté. Réessayez.",
       "network": "Impossible de joindre MuseFlow. Vérifiez votre connexion, puis réessayez.",
       "credentials_invalid": "L'email ou le mot de passe est incorrect.",
-      "account_inactive": "Ce compte est désactivé.",
+      "account_inactive": "Ce compte est désactivé. Veuillez contacter l'équipe.",
       "too_many_attempts": "Trop de tentatives.",
       "authentication_unavailable": "Ce n'est pas possible pour le moment. Réessayez dans un instant.",
       "email_unavailable": "L'email n'a pas pu partir. Réessayez dans un instant.",

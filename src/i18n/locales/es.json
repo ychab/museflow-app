@@ -66,7 +66,7 @@
       "unknown": "Algo ha fallado por nuestra parte. Vuelve a intentarlo.",
       "network": "No podemos conectar con MuseFlow. Comprueba tu conexión y vuelve a intentarlo.",
       "credentials_invalid": "El correo o la contraseña no son correctos.",
-      "account_inactive": "Esta cuenta está desactivada.",
+      "account_inactive": "Esta cuenta está desactivada. Ponte en contacto con el equipo.",
       "too_many_attempts": "Demasiados intentos.",
       "authentication_unavailable": "Ahora mismo no es posible. Vuelve a intentarlo en un momento.",
       "email_unavailable": "No se ha podido enviar el correo. Vuelve a intentarlo en un momento.",

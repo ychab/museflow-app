@@ -65,7 +65,7 @@
       "unknown": "Something went wrong on our side. Try again.",
       "network": "We cannot reach MuseFlow. Check your connection, then try again.",
       "credentials_invalid": "The email or the password is wrong.",
-      "account_inactive": "This account is disabled.",
+      "account_inactive": "This account is disabled. Please contact the team.",
       "too_many_attempts": "Too many attempts.",
       "authentication_unavailable": "This is not possible right now. Try again in a moment.",
       "email_unavailable": "The email could not be sent. Try again in a moment.",

@@ -18,7 +18,7 @@ beforeEach(async () => {
 test("an account that cannot load says so, and can be asked again", async () => {
   serve(defineFixture("userMeGet", respond(403, problem(403, "account_inactive"))));
   openApp("/account");
-  expect(await screen.findByRole("alert")).toHaveTextContent("This account is disabled.");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This account is disabled. Please contact the team.");
 
   serve(defineFixture("userMeGet", { email: "ada@example.com" }));
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
