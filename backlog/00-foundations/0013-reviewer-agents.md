@@ -2,7 +2,7 @@
 id: "0013"
 title: "Reviewer agents"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0009"]
 decisions: []
@@ -32,6 +32,14 @@ What the backend's `.claude/` (ychab/museflow@bd431dbe) proved, to reuse:
 
 What differs here: no human in the session. A finding the author rejects goes into the wave report (0016) for the
 owner, rather than to a user in the conversation.
+
+## Result
+2026-12-27. One diff with a flaw for each reviewer: an email copied in a state and never updated, the `redirect` of the URL no
+longer checked, an assertion turned round so that the test passes, an error detached from its field in a field 32 px high, a
+wrong port and a command that does not exist. Each reviewer found its own, in about 35 seconds.
+
+Then four of them read the real login (the documentation one did not), in 80 to 100 seconds each, for the equivalent of
+3.50 USD at the API's prices: 1 BLOCKER and 21 WARNING, some found twice. Ticket 0023 handles them.
 
 ## Done when
 - Each reviewer finds a planted flaw of its kind in a test diff.
