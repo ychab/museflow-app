@@ -112,7 +112,8 @@ the browser back to `redirect_uri?code=…&state=…`, the app posts both to `co
 
 **Backend answer (2026-12-11):**
 - **Enrichment:** no new trigger. `make e2e-enrich` writes the tags of the fictional history in SQL: deterministic, no
-  LLM, free. The e2e tests seed the catalog's tags this way rather than through OpenRouter stubs of the enricher.
+  LLM, free (in SQL since 2026-12-27, ychab/museflow#477). The e2e tests seed the catalog's tags this way rather than
+  through OpenRouter stubs of the enricher.
 - **OAuth, a network trap:** `SPOTIFY_AUTH_ENDPOINT` is opened by the browser, which must reach `localhost:<port>`;
   `SPOTIFY_TOKEN_ENDPOINT` is called by the API, inside the compose network. Two host names for one WireMock: settled
   in issue D.
@@ -345,7 +346,8 @@ sometimes without dates): the app must find the dates in it to write them in the
 shows none when there are none.
 
 **Backend answer (2026-12-27):** both fields are always set, the code knows them as it cuts the periods, and
-`time_range` is gone: the app has no date to read out of a text.
+`time_range` is gone: the app has no date to read out of a text. A profile built before `logic_version` v2.6 lacks the
+fields and must be rebuilt.
 
 ### 30. An allowed origin that a browser really sends — P1
 Met by ticket 0008 (2026-12-26), at ychab/museflow@3eab9c22. `BACKEND_CORS_ALLOW_ORIGINS` is a list of `HttpUrl`, and
@@ -386,7 +388,7 @@ Read against the plans of the `frontend-web` issues. Status: all five are in the
    confirmation, so the locale is stored with the pending link. And the warning sent to the owner of an address
    already taken goes out in *his* locale, not the one of the person signing up.
 4. **#501, a fictional history archive, consistent with the rest.** The e2e journey imports a history, so it needs a
-   fictional GDPR zip whose artists match the tags of `make e2e-enrich`, and its track IDs the search and playlist stubs. Best kept in
+   fictional GDPR zip whose artists match the tags of `make e2e-enrich`. Best kept in
    the backend next to the stubs, fetched by the app at the same pinned SHA.
 5. **#503, allow the header on the way in too.** If the app sends its own `X-Request-ID`, it must be in
    `BACKEND_CORS_ALLOW_HEADERS`, not only in the exposed headers, or the CORS preflight refuses the request.
