@@ -18,7 +18,8 @@ pnpm try             # starts the stack, loads the data, then the app on http://
 pnpm try:down        # at the end: stops the stack and drops its data
 ```
 
-`pnpm try` chains three commands, which also run one at a time:
+`pnpm try` runs `pnpm try:up`, then `pnpm try:data`, then the app. The commands of the stack each run alone too, the logs
+and the list from another terminal while the app runs:
 
 | Command | What it does |
 |---|---|
@@ -53,8 +54,15 @@ pnpm demo            # in the app: http://127.0.0.1:3000
 
 You log in with your own MuseFlow account. The app never starts, stops nor fills this stack, and no agent runs the demo.
 
-- The backend's `.env` must name the app: `MUSEFLOW_WEB_BASE_URL=http://127.0.0.1:3000`, and that same address in
-  `MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS`.
+- The backend's `.env` must name the app, the second value as a JSON list:
+
+  ```
+  MUSEFLOW_WEB_BASE_URL=http://127.0.0.1:3000
+  MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS='["http://127.0.0.1:3000"]'
+  ```
+
+- Log out before switching between `pnpm try` and `pnpm demo`: both open on the same address, so the browser keeps one
+  session for the two.
 - Its emails are in its own Mailpit, `http://127.0.0.1:8025`, unless its `.env` names a real relay.
 - Its logs and containers: `make logs` and `make ps`, in the backend.
 - The app is built for the commit in `api/BACKEND_SHA`: a backend branch that changed the API can break a screen.

@@ -44,6 +44,8 @@ The commands are the `scripts` of `package.json`, run with `pnpm`. `pnpm run` li
 
 ## Consequences
 - `make` is still needed to run the browser tests and `pnpm try`: `scripts/backend.sh` calls the backend's own `Makefile`.
+- Accepted risk: `pnpm demo` serves real data through Vite's development server, without the security headers of
+  [ADR 0006](0006-hosting-and-domains.md), which only `pnpm preview` sends.
 - A local `pnpm install` may update the lockfile, where `make install` refused a mismatch ([ADR 0016](0016-stack.md)):
   only the workflows pass `--frozen-lockfile`.
 - `prepare` needs a git repository: an install from a copy without `.git` would fail.
