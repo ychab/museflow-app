@@ -20,4 +20,4 @@ own data only.
 A: a logout means "I am done"; starting again from the beginning is what a user expects.
 
 ## Answer
-<!-- The owner writes here. -->
+2026-12-27: A. After a logout, everyone starts from Discover: with so few screens, remembering the former one is not worth it.

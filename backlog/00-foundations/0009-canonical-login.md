@@ -2,7 +2,7 @@
 id: "0009"
 title: "Canonical feature: register by email link, log in, stay logged in, log out"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0003", "0005", "0006", "0008"]
 decisions: []

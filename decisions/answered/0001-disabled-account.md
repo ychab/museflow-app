@@ -20,4 +20,4 @@ At the login, the app says "This account is disabled." and stops there. ADR 0015
 B: the users are your relatives today. A comes with the first stranger.
 
 ## Answer
-<!-- The owner writes here. -->
+2026-12-27: B, in other words: "Veuillez contacter l'équipe". The team, not a person.
