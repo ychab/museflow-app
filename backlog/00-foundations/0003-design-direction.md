@@ -128,7 +128,7 @@ and waits for the owner's review; step 2 only starts after it. Found against the
 - Swiping moves the cover under the finger, with no tilt and nothing over it: to check against Spotify's "no animation".
 
 **The owner's review of step 1 (2026-12-18):** delighted overall; polish all of this, show a new render, and only then
-move to step 2. The generator of the screens is in `0003-mockup/` (read its README).
+move to step 2. The generator of the screens was removed by ticket 0030: the canvas holds the mockups, and Git the tool's history.
 1. **Titles centred** on the whole journey: the screen title and its line of text (login first), the round icons of the
    empty states and of the "done" states too, with more room between the icon and the title.
 2. **Email sent:** remove the envelope icon, it breaks the layout.

@@ -2,7 +2,7 @@
 id: "0030"
 title: Drop the mockup tools
 epic: 00-foundations
-status: todo
+status: done
 owner_only: true
 depends_on: ["0029"]
 decisions: []
