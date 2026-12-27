@@ -48,6 +48,7 @@ test("a visitor registers through the link of the email, logs out, and logs in a
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL("/login");
 
+  // After a logout, Discover, not the screen it left (ADR 0015).
   await logIn(page, account);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAGLINE);
 });

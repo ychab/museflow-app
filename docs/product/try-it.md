@@ -28,6 +28,7 @@ address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
 | Log in with a wrong password | an error above the button, the email still there |
 | Log in, then reload the page | still logged in |
 | Open `/account` logged out, then log in | the account, not the home page |
+| Log out from the account, press Back, then log in | the home page, not the account |
 | Register an address, open the link of its email, choose a password | logged in at once |
 | Open that link a second time | an error that says what to do |
 | Register an address, then "Change the address" | the address still in its field |
