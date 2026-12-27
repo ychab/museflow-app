@@ -2,7 +2,7 @@
 id: "0025"
 title: "The login's two open questions"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0023"]
 decisions: ["0001", "0002"]
