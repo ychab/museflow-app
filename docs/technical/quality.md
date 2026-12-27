@@ -1,4 +1,6 @@
-# Quality and tests
+---
+title: "Quality and tests"
+---
 
 The owner does not review the JavaScript line by line. These checks are what he trusts instead: each one was seen failing on
 a mistake made on purpose before it was declared good.
@@ -12,7 +14,7 @@ a mistake made on purpose before it was declared good.
 | A button that calls the API, a feature that imports another, a file nothing uses | dependency-cruiser | `make lint` |
 | A dependency, a file or an export that nothing uses | knip | `make lint` |
 | Generated code edited by hand, a new backend commit without its sync | a second generation, compared | `make lint` |
-| A broken link in these docs | Zensical, in strict mode | `make lint` |
+| A broken link or anchor in these docs | the build of the site, which checks each one | `make lint` |
 | A text missing in one language, a language the API has and the app lacks | unit tests | `make test-unit` |
 | A call to the API that the test did not plan | the mocked API | `make test-unit` |
 | A script or a server the security policy does not allow | the browser, on every page of every e2e test | `make e2e` |

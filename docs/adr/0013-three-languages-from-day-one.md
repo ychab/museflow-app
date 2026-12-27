@@ -1,4 +1,6 @@
-# 0013. French, English and Spanish from day one
+---
+title: "0013. French, English and Spanish from day one"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-14

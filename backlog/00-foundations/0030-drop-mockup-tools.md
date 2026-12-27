@@ -10,7 +10,7 @@ decisions: []
 
 ## Context
 `backlog/00-foundations/0003-mockup/` holds the working tools of the clickable mockup, not app code. The owner keeps them
-for now, not for long: he says when they go. Git keeps their history.
+for now, not for long: he says when they go. They are the last Python of the repository: no work goes into them. Git keeps their history.
 
 ## Plan
 Delete the folder and fix what points to it.

@@ -1,4 +1,6 @@
-# 0014. An installable app, with push notifications when a job ends
+---
+title: "0014. An installable app, with push notifications when a job ends"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-14

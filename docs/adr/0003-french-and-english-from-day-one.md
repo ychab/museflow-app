@@ -1,4 +1,6 @@
-# 0003. French and English from day one
+---
+title: "0003. French and English from day one"
+---
 
 - **Status:** Superseded by [0013](0013-three-languages-from-day-one.md)
 - **Date:** 2026-12-03

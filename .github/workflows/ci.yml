@@ -56,13 +56,6 @@ jobs:
           install: false
           cache: true
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          version: "0.14.0"
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
-
       - name: Install dependencies
         run: make install
 

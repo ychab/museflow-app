@@ -6,9 +6,11 @@ on:
       - main
     paths: &paths
       - "docs/**"
-      - "zensical.toml"
-      - "pyproject.toml"
-      - "uv.lock"
+      - "website/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "Makefile"
       - ".github/workflows/docs.yml"
   push:
     branches:
@@ -31,15 +33,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@v3
         with:
-          version: "0.14.0"
-          enable-cache: true
-          cache-dependency-glob: "uv.lock"
+          install: false
+          cache: true
 
       - name: Install dependencies
-        run: uv sync --locked
+        run: pnpm install --frozen-lockfile
 
       - name: Build site
         run: make docs-build
@@ -48,7 +49,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: website/dist
 
   deploy:
     if: github.event_name != 'pull_request'

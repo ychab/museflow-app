@@ -1,4 +1,6 @@
-# 0004. The API contract is the backend's versioned OpenAPI, at a pinned commit
+---
+title: "0004. The API contract is the backend's versioned OpenAPI, at a pinned commit"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-04

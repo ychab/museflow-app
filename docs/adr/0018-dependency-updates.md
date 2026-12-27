@@ -1,4 +1,6 @@
-# 0018. Dependency updates: Renovate merges what the tests can judge
+---
+title: "0018. Dependency updates: Renovate merges what the tests can judge"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-27

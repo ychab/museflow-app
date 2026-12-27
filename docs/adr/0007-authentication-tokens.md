@@ -1,4 +1,6 @@
-# 0007. One authentication for every client; the web stays logged in
+---
+title: "0007. One authentication for every client; the web stays logged in"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-04

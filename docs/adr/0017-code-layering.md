@@ -1,4 +1,6 @@
-# 0017. Six layers, checked on every import
+---
+title: "0017. Six layers, checked on every import"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-26

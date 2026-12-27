@@ -1,4 +1,6 @@
-# Product
+---
+title: "Product"
+---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, and logs out from the
 Account. Behind the login, the app is still an empty shell. The first journey, from Spotify to a first playlist, comes with

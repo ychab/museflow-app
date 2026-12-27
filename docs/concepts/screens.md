@@ -1,4 +1,6 @@
-# A screen is a function
+---
+title: "A screen is a function"
+---
 
 **In one sentence:** a component is a function that takes data and returns what to show, and React calls it again each time
 that data changes.

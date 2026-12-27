@@ -1,4 +1,6 @@
-# MuseFlow App
+---
+title: "MuseFlow App"
+---
 
 The web client, and later the mobile apps, of [MuseFlow](https://ychab.github.io/museflow/): import your streaming
 history, build an AI taste profile, get playlists of artists you don't know yet, and rate what you hear.

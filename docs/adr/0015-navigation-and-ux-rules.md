@@ -1,4 +1,6 @@
-# 0015. Five entries everywhere, and one way to show each state
+---
+title: "0015. Five entries everywhere, and one way to show each state"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-26

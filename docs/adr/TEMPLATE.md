@@ -1,4 +1,8 @@
-# NNNN. Title in the imperative or as a statement
+---
+title: "NNNN. Title in the imperative or as a statement"
+# A draft stays off the site: a new ADR removes this line
+draft: true
+---
 
 - **Status:** Proposed | Accepted | Superseded by [NNNN](NNNN-slug.md)
 - **Date:** YYYY-MM-DD

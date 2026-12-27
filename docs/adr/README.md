@@ -1,4 +1,7 @@
-# Architecture Decision Records
+---
+title: "Architecture Decision Records"
+slug: adr
+---
 
 An ADR records one decision: its context, the choice, the alternatives turned down and what follows from it. An
 accepted ADR is never edited, apart from its status: changing a decision means a new ADR that supersedes it, so the
@@ -28,5 +31,6 @@ history of the reasoning stays readable.
 | [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted |
 | [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
 | [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
+| [0019](0019-documentation-site-starlight.md) | Starlight builds the documentation site: no Python in the repository | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

@@ -1,4 +1,6 @@
-# 0002. Web first, mobile later, in one repository
+---
+title: "0002. Web first, mobile later, in one repository"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-03

@@ -15,7 +15,7 @@ decisions.
 **Status:** foundations. Registration, login and logout work; the first journey, from Spotify to a playlist, comes next.
 
 ```
-make install   # Node.js and the dependencies; needs pnpm, and uv for the docs
+make install   # Node.js and the dependencies; needs pnpm
 make run       # http://127.0.0.1:3000
 make demo      # the app on an offline backend, with an account that is ready (needs Docker)
 make lint      # types, lint rules, layers, format, docs

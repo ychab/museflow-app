@@ -1,4 +1,6 @@
-# The canonical feature
+---
+title: "The canonical feature"
+---
 
 The registration and the login are the model every other feature copies. This page follows one click through the layers of
 [ADR 0017](../adr/0017-code-layering.md). New to React? Read [A screen is a function](../concepts/screens.md) first.

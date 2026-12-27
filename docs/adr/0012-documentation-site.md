@@ -1,4 +1,6 @@
-# 0012. A documentation site that teaches the frontend
+---
+title: "0012. A documentation site that teaches the frontend"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-03

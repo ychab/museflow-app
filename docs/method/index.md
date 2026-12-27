@@ -1,4 +1,6 @@
-# Method
+---
+title: "Method"
+---
 
 The app is built by AI agents, under written rules, automated checks and reviewers. The owner decides the product and the
 architecture ([ADR 0008](../adr/0008-decision-rights.md)); the agents decide the rest and write it down.

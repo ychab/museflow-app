@@ -1,4 +1,6 @@
-# 0016. The stack: React and TypeScript, built to static files by Vite
+---
+title: "0016. The stack: React and TypeScript, built to static files by Vite"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
