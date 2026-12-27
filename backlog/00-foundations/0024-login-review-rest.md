@@ -2,7 +2,7 @@
 id: "0024"
 title: "The rest of the login's review"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0023"]
 decisions: []
