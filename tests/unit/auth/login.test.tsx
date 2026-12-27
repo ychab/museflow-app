@@ -5,6 +5,7 @@ import { beforeEach, expect, test } from "vitest";
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
 import { i18n } from "../../../src/i18n/i18n.ts";
+import { createQueryClient } from "../../../src/queryClient.ts";
 import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
 import { serve, server } from "../api/server.ts";
@@ -22,6 +23,13 @@ async function logIn() {
 }
 
 test("an empty field is refused under it, in the app's language, without a call", async () => {
+  let calls = 0;
+  server.use(
+    mock.post("http://api.test/api/v1/users/login", () => {
+      calls += 1;
+      return HttpResponse.error();
+    }),
+  );
   openApp("/login");
 
   fireEvent.click(await screen.findByRole("button", { name: "Log in" }));
@@ -31,6 +39,38 @@ test("an empty field is refused under it, in the app's language, without a call"
   expect(email).toBeInvalid();
   expect(email).toHaveAccessibleDescription("Enter an email address, such as you@example.com.");
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Enter your password.");
+  expect(screen.getAllByRole("alert")).toHaveLength(2);
+  expect(calls).toBe(0);
+});
+
+test("the fields the API refuses are said under them, whatever the API calls them", async () => {
+  serve(
+    defineFixture(
+      "userLogin",
+      respond(422, problem(422, "validation_error", [{ loc: ["body", "username"] }, { loc: ["body", "password"] }])),
+    ),
+  );
+  openApp("/login");
+
+  await logIn();
+
+  await waitFor(() => expect(screen.getByLabelText("Email")).toBeInvalid());
+  expect(screen.getByLabelText("Password")).toBeInvalid();
+});
+
+test("the password is forgotten with the login screen", async () => {
+  server.use(
+    mock.post("http://api.test/api/v1/users/login", () =>
+      HttpResponse.json({ access_token: "a", refresh_token: "r", expires_in: 900 }),
+    ),
+  );
+  const queryClient = createQueryClient();
+  const router = openApp("/login", queryClient);
+
+  await logIn();
+
+  await waitFor(() => expect(router.state.location.href).toBe("/"));
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]));
 });
 
 test.each([

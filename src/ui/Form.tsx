@@ -19,18 +19,22 @@ type Props = {
  */
 export function Form({ children, submitLabel, onSubmit, isPending, failure }: Props) {
   const [invalid, setInvalid] = useState<string[]>([]);
+  const [shown, setShown] = useState<string[]>([]);
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const wrong = [...form.querySelectorAll("input")].filter((input) => !input.validity.valid);
+    const inputs = [...form.querySelectorAll("input")];
+    const wrong = inputs.filter((input) => !input.validity.valid);
 
+    setShown(inputs.map(({ name }) => name));
     setInvalid(wrong.map(({ name }) => name));
     if (wrong[0]) wrong[0].focus();
     else onSubmit(new FormData(form));
   }
 
-  const refused = [...invalid, ...(failure?.fields ?? [])];
+  // The API may refuse a value this form does not show, as the secret of a link: the block says it, or nothing would.
+  const refused = [...invalid, ...(failure?.fields ?? []).filter((field) => shown.includes(field))];
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6">

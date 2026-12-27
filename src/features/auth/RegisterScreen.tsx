@@ -16,9 +16,10 @@ export function RegisterScreen() {
   const { t } = useTranslation();
   const locale = useLanguage();
   const { register, isPending, failure } = useRegister();
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [address, setAddress] = useState("");
+  const [isSent, setIsSent] = useState(false);
 
-  if (sentTo !== null) return <MailboxScreen email={sentTo} onLeave={() => setSentTo(null)} />;
+  if (isSent) return <MailboxScreen email={address} onLeave={() => setIsSent(false)} />;
 
   return (
     <Screen back={<Link to="/login">{t("register.back")}</Link>}>
@@ -29,14 +30,15 @@ export function RegisterScreen() {
         submitLabel={t("register.submit")}
         onSubmit={(values) => {
           const email = text(values, "email");
-          register({ email, locale }, { onSuccess: () => setSentTo(email) });
+          setAddress(email);
+          register({ email, locale }, { onSuccess: () => setIsSent(true) });
         }}
         isPending={isPending}
         failure={failure}
       >
         {(refused) => (
           <>
-            <EmailField refused={refused} />
+            <EmailField refused={refused} defaultValue={address} />
             <LanguagePicker />
           </>
         )}

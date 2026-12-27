@@ -44,6 +44,13 @@ test("calls made at once with an expired token renew it once", async () => {
   expect(localStorage.getItem(STORED)).toBe("refresh-2");
 });
 
+test("a token about to expire is renewed before a call is refused", async () => {
+  await openSession(tokens(1, 20));
+  server.use(mock.post(REFRESH, () => HttpResponse.json(tokens(2))));
+
+  await expect(getAccessToken()).resolves.toBe("access-2");
+});
+
 test("a renewal sends the token another tab just stored, not the one known before the wait", async () => {
   await openSession(tokens(1, 0));
   const sent: unknown[] = [];

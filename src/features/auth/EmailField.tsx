@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { TextField } from "../../ui/TextField.tsx";
 
-export function EmailField({ refused }: { refused: string[] }) {
+export function EmailField({ refused, defaultValue }: { refused: string[]; defaultValue?: string }) {
   const { t } = useTranslation();
 
   return (
@@ -13,6 +13,7 @@ export function EmailField({ refused }: { refused: string[] }) {
       placeholder={t("field.email.placeholder")}
       error={t("field.email.error")}
       refused={refused}
+      defaultValue={defaultValue}
       autoComplete="email"
       maxLength={255}
       required

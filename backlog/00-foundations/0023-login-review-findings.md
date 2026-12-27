@@ -2,7 +2,7 @@
 id: "0023"
 title: "What the reviewers found in the login"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0009", "0013"]
 decisions: []
@@ -32,5 +32,10 @@ The tests
 13. The logout is heard by the API; a form refused by the browser calls nothing; the refresh before the expiry; the secret
     absent from the history; no order between the tests of the registration.
 
+## Result
+Fixed: 1, 2, 3, 5, 6, 9, 10, 13, and the errors of the fields (4). The outline (2) and the long address (6) are styles: no
+test measures them. Left to ticket 0024, as each one adds a text, a route or a message between the tabs: the button that
+waits (4), 7, 8, 11, 12.
+
 ## Done when
-- Each point is fixed with a test that fails without it, or answered here with the reason why not.
+- Each point is fixed with a test that fails without it, or answered above with the reason why not.
