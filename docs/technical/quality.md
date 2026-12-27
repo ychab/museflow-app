@@ -9,18 +9,18 @@ a mistake made on purpose before it was declared good.
 
 | Mistake | Stopped by | Command |
 |---|---|---|
-| A wrong type, a link to a screen that does not exist, an unknown translation key | the TypeScript compiler | `make lint` |
-| A forgotten `await`, a text written outside the translations, HTML built from a string | Oxlint | `make lint` |
-| A button that calls the API, a feature that imports another, a file nothing uses | dependency-cruiser | `make lint` |
-| A dependency, a file or an export that nothing uses | knip | `make lint` |
-| Generated code edited by hand, a new backend commit without its sync | a second generation, compared | `make lint` |
-| A broken link or anchor in these docs | the build of the site, which checks each one | `make lint` |
-| A text missing in one language, a language the API has and the app lacks | unit tests | `make test-unit` |
-| A call to the API that the test did not plan | the mocked API | `make test-unit` |
-| A script or a server the security policy does not allow | the browser, on every page of every e2e test | `make e2e` |
-| Code that no test runs | the merged coverage, at 100% | `make test` |
+| A wrong type, a link to a screen that does not exist, an unknown translation key | the TypeScript compiler | `pnpm check` |
+| A forgotten `await`, a text written outside the translations, HTML built from a string | Oxlint | `pnpm check` |
+| A button that calls the API, a feature that imports another, a file nothing uses | dependency-cruiser | `pnpm check` |
+| A dependency, a file or an export that nothing uses | knip | `pnpm check` |
+| Generated code edited by hand, a new backend commit without its sync | a second generation, compared | `pnpm check` |
+| A broken link or anchor in these docs | the build of the site, which checks each one | `pnpm check` |
+| A text missing in one language, a language the API has and the app lacks | unit tests | `pnpm test:unit` |
+| A call to the API that the test did not plan | the mocked API | `pnpm test:unit` |
+| A script or a server the security policy does not allow | the browser, on every page of every e2e test | `pnpm test:e2e` |
+| Code that no test runs | the merged coverage, at 100% | `pnpm test` |
 
-`make lint` runs before each commit, and on each file an agent edits.
+`pnpm check` runs before each commit. Each file an agent edits is formatted and linted at once.
 
 ## What the tools cannot see
 
@@ -41,12 +41,12 @@ rejects is written in the pull request, for the owner. Each reviewer was seen fi
 ## On GitHub
 
 A machine can lie: a tool installed by hand, a file never committed. So GitHub runs it all again from nothing, on each pull
-request to `main` and each merge (`.github/workflows/ci.yml`): `make lint`, the production build, then `make test` with the
+request to `main` and each merge (`.github/workflows/ci.yml`): `pnpm check`, the production build, then `pnpm test` with the
 backend's whole stack. A change of the docs alone skips it: the docs have their own workflow.
 
 - **A failed browser test** leaves its report on the run, under `e2e-report`: `pnpm exec playwright show-report <folder>`
   replays it step by step.
-- **Codecov** shows the coverage of each pull request. The 100% is checked by `make test`, not by Codecov.
+- **Codecov** shows the coverage of each pull request. The 100% is checked by `pnpm test`, not by Codecov.
 - **Renovate** opens the updates of the dependencies. It merges the minor ones and those of the test tools once the checks
   are green; the owner decides on the other major ones (ADR 0018).
 

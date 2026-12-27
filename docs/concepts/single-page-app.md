@@ -55,7 +55,7 @@ sequenceDiagram
 
 ## See it yourself
 
-Run `make preview`, then, in another terminal:
+Run `pnpm build && pnpm preview`, then, in another terminal:
 
 ```bash
 curl http://127.0.0.1:3000/

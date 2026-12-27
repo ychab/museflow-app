@@ -17,7 +17,7 @@ fi
 
 for generated in src/api/generated tests/unit/api/generated; do
     if ! diff --recursive --brief "$copy/$generated" "$generated"; then
-        echo "The generated API code differs from its schema: run \`make api-sync\`, never edit it." >&2
+        echo "The generated API code differs from its schema: run \`pnpm api:sync\`, never edit it." >&2
         exit 1
     fi
 done

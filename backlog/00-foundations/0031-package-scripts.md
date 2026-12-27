@@ -2,7 +2,7 @@
 id: "0031"
 title: Commands in package.json
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0029"]
 decisions: []

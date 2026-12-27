@@ -15,12 +15,16 @@ decisions.
 **Status:** foundations. Registration, login and logout work; the first journey, from Spotify to a playlist, comes next.
 
 ```
-make install   # Node.js and the dependencies; needs pnpm
-make run       # http://127.0.0.1:3000
-make demo      # the app on an offline backend, with an account that is ready (needs Docker)
-make lint      # types, lint rules, layers, format, docs
-make test      # unit tests, then browser tests on the real backend (needs Docker)
+pnpm install                            # Node.js, the dependencies and the git hooks; needs pnpm
+pnpm exec playwright install chromium   # the browser of the tests
+pnpm dev                                # http://127.0.0.1:3000
+pnpm demo                               # the app on an offline backend, with an account that is ready
+pnpm check                              # types, lint rules, layers, format, docs
+pnpm test                               # unit tests, then browser tests on the real backend
+pnpm run                                # every other command
 ```
+
+`pnpm demo` and `pnpm test` also need Docker, git and `make`: they start the backend, whose own commands are a `Makefile`.
 
 - [Documentation](https://ychab.github.io/museflow-app/): the product, the technique, the concepts, the method.
 - [`STATUS.md`](STATUS.md): where the work stands.

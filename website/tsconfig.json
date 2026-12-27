@@ -1,5 +1,5 @@
 {
-  // For the editor only: `make lint` builds the site but does not type-check its three files
+  // For the editor only: `pnpm check` builds the site but does not type-check its three files
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]
