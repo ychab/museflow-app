@@ -44,10 +44,10 @@
       "groupName": "javascript dependencies"
     },
     {
-      "description": "It writes the API client: `make lint` fails until `make api-sync` has run with the new version",
+      "description": "It writes the API client: `pnpm check` fails until `pnpm api:sync` has run with the new version",
       "matchDepNames": ["orval"],
       "groupName": "orval",
-      "prBodyNotes": ["If the lint fails: run `make api-sync` on this branch and commit the result."]
+      "prBodyNotes": ["If the check fails: run `pnpm api:sync` on this branch and commit the result."]
     },
     {
       "description": "Actions, minor and patch: one PR",

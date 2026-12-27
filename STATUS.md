@@ -13,7 +13,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0010, the CSP and the security headers; 0011, the documentation site;
   0013, the reviewer agents;
   0017, the protection of `main`; 0019, the continuous integration;
-  0021, 0022 (`make demo`), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project
+  0021, 0022 (the demo command), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project
 - **Backend:** every request is shipped or answered but 29, open as ychab/museflow#638
   (`backlog/backend-requests.md`)
 - **In review:** nothing

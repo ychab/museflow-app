@@ -1,0 +1,44 @@
+---
+title: "0020. The commands are the scripts of package.json"
+---
+
+- **Status:** Accepted
+- **Date:** 2026-12-27
+- **Decided by:** agent (the owner decided that the `Makefile` goes; the names and the tools are the agent's)
+
+## Context
+The commands lived in a `Makefile`, a habit of the backend. The owner wants a project that a JavaScript developer reads
+without learning Make (ticket 0031). This ADR supersedes what [ADR 0016](0016-stack.md) says about the commands; its stack
+stands.
+
+## Decision
+The commands are the `scripts` of `package.json`, run with `pnpm`. `pnpm run` lists them.
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Node.js, the dependencies and, through the `prepare` script, the git hooks |
+| `pnpm exec playwright install chromium` | The browser of the tests, once: Playwright's own command |
+| `pnpm dev`, `pnpm build`, `pnpm preview` | Vite's three |
+| `pnpm check` | Every gate: the commit hook and the CI run it |
+| `pnpm typecheck`, `lint`, `lint:layers`, `lint:unused`, `format:check`, `api:check`, `docs:build` | One gate alone |
+| `pnpm lint:fix`, `pnpm format` | Fix, then format |
+| `pnpm test` | `test:unit`, `test:e2e`, `test:coverage`, in this order |
+| `pnpm demo`, `pnpm backend:down` | The app on the backend's offline stack, then its removal |
+| `pnpm api:sync`, `pnpm docs:dev` | The API client, the documentation with live reload |
+
+- **`lint` is the linter alone**, as a JavaScript developer expects; all the gates together are `check`.
+- **No new dependency.** `check` chains its steps with `&&`; the git hooks are one `git config` line.
+- **A default that the `Makefile` exported lives where it is read:** the local `VITE_API_URL` in `vite.config.ts`,
+  `ASTRO_TELEMETRY_DISABLED` in the scripts of `website/`. The coverage thresholds are in `.nycrc.json`.
+- **The scripts need a POSIX shell**, as the `Makefile` and `scripts/` already did: Linux, macOS or WSL.
+
+## Alternatives
+- **Husky or Lefthook** for the git hooks: known names, and a dependency to do what one line does.
+- **npm-run-all2, or Turborepo,** to chain or cache the gates: worth it if `check` becomes slow.
+- **A committed `.env.development`:** Vite's habit, against the rule that no `.env` is ever committed.
+- **A `postinstall` that downloads the browser:** a plain install, as in the documentation's workflow, would download it
+  for nothing.
+
+## Consequences
+- `make` is still needed to run the browser tests and the demo: `scripts/backend.sh` calls the backend's own `Makefile`.
+- A build without `VITE_API_URL` points at the local API, as `make build` did: the deployment will have to set it.

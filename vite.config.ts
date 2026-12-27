@@ -17,10 +17,10 @@ const routes = underTest
   ? tanstackRouterGenerator({ target: "react" })
   : tanstackRouter({ target: "react", autoCodeSplitting: true });
 
+// The API the app calls, compiled into it: a local one, unless the shell names another. Set on `process.env`, which Vite
+// gives to the app's code.
+process.env.VITE_API_URL ||= "http://127.0.0.1:8000";
 const apiUrl = underTest ? "http://api.test" : process.env.VITE_API_URL;
-if (!apiUrl) {
-  throw new Error("VITE_API_URL is not set: the app must know its API. The Makefile sets it for local use.");
-}
 
 export default defineConfig(({ mode }) => ({
   plugins: [

@@ -57,17 +57,20 @@ jobs:
           cache: true
 
       - name: Install dependencies
-        run: make install
+        run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: make lint
+      - name: Install the test browser
+        run: pnpm exec playwright install chromium
+
+      - name: Check
+        run: pnpm check
 
       # The production build: the browser tests run on one that also counts the coverage
       - name: Build
-        run: make build
+        run: pnpm build
 
       - name: Run tests
-        run: make test
+        run: pnpm test
 
       - name: Keep the report of the failed browser tests
         if: failure()

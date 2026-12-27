@@ -28,46 +28,46 @@ Everything written for the repo is in English, whatever the conversation languag
 messages, tickets, decisions, ADRs and docs. The UI itself speaks French, English and Spanish through i18n (ADR 0013): no
 user-facing text is ever written in a component.
 
-## Commands (ADR 0016)
-`make install`, `make run`, `make demo`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
-never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
+## Commands (ADR 0020)
+`pnpm install`, `pnpm dev`, `pnpm demo`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
+them all, and they are the `scripts` of `package.json`. Always these, never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
 ## Layers (ADR 0017)
 `routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
-API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
+API, a feature never imports another, only `api/` uses the network. `pnpm check` refuses the rest: read its message.
 
 `features/auth/` is the reference: a new feature follows [its walk-through](docs/technical/canonical-feature.md).
 
 ## API (ADR 0004)
-`api/BACKEND_SHA` names the backend commit; `make api-sync` writes `api/openapi.json`, the client
+`api/BACKEND_SHA` names the backend commit; `pnpm api:sync` writes `api/openapi.json`, the client
 (`src/api/generated/`) and the mocks (`tests/unit/api/generated/`). An answer that is not a success throws `ApiError`:
 translate its `code` with `ui/ErrorBlock`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
 nobody answers fails the test.
 
 ## E2E (ADR 0005)
-`make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.e2e/`, and stops it. While you
-work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it.
+`pnpm test:e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.e2e/`, and stops it. While you
+work, `KEEP_STACK=1 pnpm test:e2e` leaves it running, `pnpm backend:down` stops it.
 `./scripts/backend.sh e2e-enrich` tags the tracks of the fictional history once a test has imported it. A test that needs an account calls `createAccount()`: the API sends 5 emails an hour, so only the registration journey
 registers, and a stack kept running takes it twice. A test imports `test` from `tests/e2e/test.ts`,
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
-the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
+the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `pnpm dev` first.
 
 ## Docs
-`make docs-serve`. The pages are in `docs/`, the site that shows them in `website/` (ADR 0019). A page starts with its `title`
+`pnpm docs:dev`. The pages are in `docs/`, the site that shows them in `website/` (ADR 0019). A page starts with its `title`
 in a frontmatter, not with a `#` heading, and links to another by its relative `.md` path; a new one goes in the
-`sidebar` of `website/astro.config.mjs`. `make lint` fails on a broken link or anchor.
+`sidebar` of `website/astro.config.mjs`. `pnpm check` fails on a broken link or anchor.
 `.github/workflows/docs.yml` publishes the site on each push to `main`.
 
 ## Gates
-`make lint` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `make test` fails
-under 100% coverage, unit and e2e added up; `make test-unit` is the quick one while you work. GitHub runs `make lint`, `make build` and `make test` again on each
-pull request to `main` (`.github/workflows/ci.yml`): change a gate in the `Makefile`, never in the workflow. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
+`pnpm check` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `pnpm test` fails
+under 100% coverage, unit and e2e added up; `pnpm test:unit` is the quick one while you work. GitHub runs `pnpm check`, `pnpm build` and `pnpm test` again on each
+pull request to `main` (`.github/workflows/ci.yml`): change a gate in `package.json`, never in the workflow. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
 under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
 
 ## Reviews (ADR 0009)
 Once the gates are green, `/review` runs the reviewers of `.claude/agents/` that `scripts/reviewers.sh` names for the diff. A rule
-only a reader can check goes in the reviewer that holds it; one a tool can check goes in `make lint`.
+only a reader can check goes in the reviewer that holds it; one a tool can check goes in `pnpm check`.
 
 ## Manual tests
 The owner judges by using the app. Each pull request ends with a **How to test by hand** section, and so does the message that

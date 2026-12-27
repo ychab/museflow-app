@@ -3,8 +3,8 @@ title: "Try the app"
 ---
 
 ```
-make demo        # the app, on http://127.0.0.1:3000
-make e2e-down    # at the end: stops the backend and drops its data
+pnpm demo            # the app, on http://127.0.0.1:3000
+pnpm backend:down    # at the end: stops the backend and drops its data
 ```
 
 ```mermaid
@@ -18,9 +18,9 @@ It is the backend's own code, at the commit the app targets, with a database tha
 not in it, nothing is paid, and no email leaves the machine.
 
 An account is ready: `ada@example.com`, password `fictional-password`. You can also register any `@example.com`
-address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an hour; `make e2e-down` resets the count.
+address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an hour; `pnpm backend:down` resets the count.
 
-`make test` and `make e2e` use the same stack and stop it at the end: the data of the demo goes with it.
+`pnpm test` and `pnpm test:e2e` use the same stack and stop it at the end: the data of the demo goes with it.
 
 ## What to try today
 

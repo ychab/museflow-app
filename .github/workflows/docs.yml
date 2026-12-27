@@ -10,7 +10,6 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
-      - "Makefile"
       - ".github/workflows/docs.yml"
   push:
     branches:
@@ -43,7 +42,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build site
-        run: make docs-build
+        run: pnpm docs:build
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'

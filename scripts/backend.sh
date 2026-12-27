@@ -18,7 +18,7 @@ fi
 
 # The client and the stack must come from the same commit.
 if ! cmp --silent "$backend/openapi.json" api/openapi.json; then
-    echo "api/openapi.json is not the schema of $sha: run \`make api-sync\`." >&2
+    echo "api/openapi.json is not the schema of $sha: run \`pnpm api:sync\`." >&2
     exit 1
 fi
 

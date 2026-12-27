@@ -32,5 +32,6 @@ history of the reasoning stays readable.
 | [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
 | [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
 | [0019](0019-documentation-site-starlight.md) | Starlight builds the documentation site: no Python in the repository | owner | Accepted |
+| [0020](0020-commands-in-package-json.md) | The commands are the scripts of package.json | agent | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

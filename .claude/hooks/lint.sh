@@ -17,7 +17,7 @@ pnpm exec oxfmt --no-error-on-unmatched-pattern "$file_path" >/dev/null
 
 case "$file_path" in *.ts | *.tsx) ;; *) exit 0 ;; esac
 
-# An import added in one edit and used in the next is unused in between: left to `make lint`.
+# An import added in one edit and used in the next is unused in between: left to `pnpm check`.
 if ! errors=$(pnpm exec oxlint --allow no-unused-vars "$file_path" 2>&1); then
     echo "$errors" >&2
     exit 2

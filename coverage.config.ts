@@ -12,7 +12,7 @@ declare global {
 const MEASURED = "src/**/*.{ts,tsx}";
 const GENERATED = ["src/**/*.gen.ts", "src/**/generated/**"];
 
-/** Every report lands here, whichever suite wrote it: `make coverage` adds them up. */
+/** Every report lands here, whichever suite wrote it: `pnpm test:coverage` adds them up. */
 export const RAW_COVERAGE = "coverage/raw";
 
 /**
