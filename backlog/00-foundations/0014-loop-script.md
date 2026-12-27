@@ -12,6 +12,14 @@ decisions: []
 ADR 0009: one fresh Claude session per ticket, gates, reviewers, fixes, merge into the wave branch; resume after the
 usage limit; adaptive parallelism in worktrees; blocking decisions; desktop notifications; `STATUS.md`.
 
+The owner asked on 2026-12-27 to start **semi-automatic**: one ticket per launch, then the script stops and shows what the ticket
+used of the quota. A cap ("stop once the week has lost 10%") comes next, if a script can read that figure: to check.
+
+The box (0012, ADR 0021): the script runs on the host, where the notifications are, and starts each session, each gate and
+each git command by `pnpm box run`: a hook or a script the agent changed must never run on the host. The script itself runs
+from the owner's clone, for the same reason. A branch reaches the box by `git fetch origin` there (the owner's clone,
+read-only), and leaves it by `git fetch sandbox-museflow-loop` here.
+
 ## Plan
 1. Pick the ready tickets (status `todo`, dependencies done, epic accepted, not `owner_only`).
 2. Run a ticket: branch, session, gates, reviewers, fixes, merge, status.

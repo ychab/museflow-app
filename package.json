@@ -13,6 +13,7 @@
     "qa:logs": "./scripts/backend.sh e2e-logs",
     "qa:ps": "./scripts/backend.sh e2e-ps",
     "qa:down": "./scripts/backend.sh e2e-down",
+    "box": "./scripts/loop-box.sh",
     "demo": "VITE_API_URL=http://127.0.0.1:8000 pnpm dev",
     "build": "vite build",
     "preview": "vite preview",

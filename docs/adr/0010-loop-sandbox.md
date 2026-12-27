@@ -2,7 +2,7 @@
 title: "0010. The loop runs in a dedicated container"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0021](0021-loop-micro-vm.md) (a micro-VM, its list of hosts)
 - **Date:** 2026-12-03
 - **Decided by:** owner
 

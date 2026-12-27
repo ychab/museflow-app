@@ -22,7 +22,7 @@ history of the reasoning stays readable.
 | [0007](0007-authentication-tokens.md) | One authentication for every client; the web stays logged in | owner | Accepted |
 | [0008](0008-decision-rights.md) | Decision rights between the owner and the agents | owner | Accepted |
 | [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted, amended by 0018 |
-| [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted |
+| [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted, amended by 0021 |
 | [0011](0011-design-validation.md) | Design: a direction first, wireframes per epic, a UX review per ticket | owner | Accepted |
 | [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
 | [0013](0013-three-languages-from-day-one.md) | French, English and Spanish from day one | owner | Accepted |
@@ -33,5 +33,6 @@ history of the reasoning stays readable.
 | [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
 | [0019](0019-documentation-site-starlight.md) | Starlight builds the documentation site: no Python in the repository | owner | Accepted |
 | [0020](0020-commands-in-package-json.md) | The commands are the scripts of package.json | agent | Accepted |
+| [0021](0021-loop-micro-vm.md) | The loop's box is a micro-VM, with its own Docker | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

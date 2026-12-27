@@ -17,5 +17,5 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge; 0032, the backend without `enrich import`;
   0028, the accessibility check
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **In review:** nothing
-- **Next:** 0012, the container of the loop
+- **In review:** 0012, the box of the loop
+- **Next:** 0014, the loop script, semi-automatic first
