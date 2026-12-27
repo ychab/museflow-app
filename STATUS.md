@@ -14,8 +14,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0013, the reviewer agents;
   0017, the protection of `main`; 0019, the continuous integration;
   0021, 0022 (the demo command), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project; 0030, the mockup tools dropped, the last Python;
-  0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge
+  0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge; 0032, the backend without `enrich import`
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **In review:** 0032, the backend without `enrich import`
-- **Next:** 0028, the accessibility check; then
-  0012, the container of the loop
+- **In review:** 0028, the accessibility check (the trial with a screen reader is the owner's)
+- **Next:** 0012, the container of the loop

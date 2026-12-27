@@ -2,7 +2,7 @@
 id: "0028"
 title: "An accessibility check on every screen"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0009"]
 decisions: []
@@ -21,5 +21,10 @@ names, order of the headings.
    `ui/PendingButton`: "One moment…" may not be announced from inside a button, and `disabled` may drop the focus.
 
 ## Done when
-- A contrast too low, and a field without its label, each fail `make e2e`.
+- A contrast too low, and a field without its label, each fail `pnpm test:e2e`.
 - The page is written, with the steps of the trial.
+
+## Result
+Every screen of the journeys is checked, light and dark, and none had a violation. axe accepts a placeholder as the name of
+a field and every field of the app has one: a rule of ours refuses a field without its label. The trial with a screen reader
+(point 3) is the owner's, with the steps of `docs/concepts/accessibility.md`.

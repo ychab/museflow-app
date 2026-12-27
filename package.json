@@ -45,6 +45,7 @@
     "react-i18next": "^18.0.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",

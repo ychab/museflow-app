@@ -8,3 +8,4 @@ it, with the analogy to the backend where one exists, and where the analogy stop
 - [A single-page app](single-page-app.md): why the server only gives files, and what happens after.
 - [A screen is a function](screens.md): components, state and hooks, and what makes the page change.
 - [A session in the browser](browser-session.md): where the tokens live, and why the tabs must take turns.
+- [Accessibility and screen readers](accessibility.md): what a blind user hears, what the checks miss, and how to try it.
