@@ -18,13 +18,14 @@ decisions.
 pnpm install                            # Node.js, the dependencies and the git hooks; needs pnpm
 pnpm exec playwright install chromium   # the browser of the tests
 pnpm dev                                # http://127.0.0.1:3000
-pnpm demo                               # the app on an offline backend, with an account that is ready
+pnpm try                                # the app on a throwaway backend, with an account that is ready
+pnpm demo                               # the app on your own backend, started apart: real data, paid
 pnpm check                              # types, lint rules, layers, format, docs
 pnpm test                               # unit tests, then browser tests on the real backend
 pnpm run                                # every other command
 ```
 
-`pnpm demo` and `pnpm test` also need Docker, git and `make`: they start the backend, whose own commands are a `Makefile`.
+`pnpm try` and `pnpm test` also need Docker, git and `make`: they start the backend, whose own commands are a `Makefile`.
 
 - [Documentation](https://ychab.github.io/museflow-app/): the product, the technique, the concepts, the method.
 - [`STATUS.md`](STATUS.md): where the work stands.

@@ -2,7 +2,7 @@
 id: "0026"
 title: "Two ways to try the app"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0022"]
 decisions: ["0003"]
