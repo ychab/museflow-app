@@ -1,5 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
+import { internalPath } from "../../lib/internalPath.ts";
 import { readLinkToken, takeLinkToken } from "./data/linkToken.ts";
 import { readSentAddress } from "./data/sentAddress.ts";
 import { sessionState } from "./data/session.ts";
@@ -19,9 +20,10 @@ export function requireSession({ location }: { location: { href: string } }) {
 }
 
 /** A screen to log in or register: a logged-in user has nothing to do there. */
-export function requireNoSession({ search }: { search: { redirect?: string | undefined } }) {
+export function requireNoSession({ search }: { search: { redirect?: unknown } }) {
+  // Checked here: a route that does not validate its parameters hands them over as the URL gave them.
   // oxlint-disable-next-line typescript/only-throw-error -- how TanStack Router redirects
-  if (sessionState() === "open") throw redirect({ href: search.redirect ?? "/", replace: true });
+  if (sessionState() === "open") throw redirect({ href: internalPath(search.redirect) ?? "/", replace: true });
 }
 
 /** "Check your mailbox" names the address the link went to: opened without it, the registration starts again. */

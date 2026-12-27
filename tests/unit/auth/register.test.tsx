@@ -299,3 +299,14 @@ test("“Create my account” cannot send the used link again while the app open
 
   expect(button).toBeDisabled();
 });
+
+test.each(["/register", "/register/sent"])(
+  "a link to %s cannot send a logged-in user to another site",
+  async (path) => {
+    await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
+
+    const router = openApp(`${path}?redirect=${encodeURIComponent("https://evil.example/")}`);
+
+    await waitFor(() => expect(router.state.location.href).toBe("/"));
+  },
+);
