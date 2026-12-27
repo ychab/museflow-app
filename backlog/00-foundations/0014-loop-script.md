@@ -24,8 +24,10 @@ usage limit; adaptive parallelism in worktrees; blocking decisions; desktop noti
 From the backend's `.claude/` (ychab/museflow@bd431dbe): one `gates.sh` that runs every gate the same way and stops
 at the first failure; a guard that refuses a merge from a HEAD the gates and reviewers did not validate (its
 `pre-pr-gate.sh` hook, a marker holding the validated SHA); a `SessionEnd` hook that logs the weighted tokens of the
-session and its subagents (`usage.py`), here per ticket; a post-merge step that cleans the branch (here `scripts/post-merge.sh`, 0033) and names the next
+session and its subagents (`usage.py`), here per ticket; a post-merge step that cleans the branch and names the next
 ticket. Here the loop script, not a skill a person calls, chains them.
+`scripts/post-merge.sh` (0033) covers a pull request the owner merged, not the loop's own merges into the wave nor its
+worktrees: those need their own cleanup.
 
 ## Done when
 - The loop ran a trivial ticket end to end inside its container, and resumed after being killed mid-ticket.

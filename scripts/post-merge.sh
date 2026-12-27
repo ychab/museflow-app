@@ -22,7 +22,7 @@ git fetch --quiet --prune origin
 # The branch is deleted by force below: a commit made after the last push would be lost
 git merge-base --is-ancestor HEAD "$head" || refuse "$branch has commits that PR #$number does not"
 
-git switch --quiet "$base"
+git switch --quiet --no-overwrite-ignore "$base"
 git pull --quiet --ff-only
 # Merged by squash or rebase, its commits have new IDs: git can't see it merged, hence -D
 git branch --quiet -D "$branch"

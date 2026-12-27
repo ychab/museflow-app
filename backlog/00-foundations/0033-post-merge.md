@@ -14,7 +14,7 @@ are no issues to close, and GitHub deletes the remote branch itself (the reposit
 turned on 2026-12-27 at the owner's request).
 
 ## Plan
-1. `scripts/post-merge.sh`: back on the base, up to date, the merged branch deleted. The loop can call it (0014).
+1. `scripts/post-merge.sh`: back on the base, up to date, the merged branch deleted.
 2. A `/post-merge` skill that runs it, then handles the ticket's status.
 
 ## Done when
