@@ -55,7 +55,7 @@ never from Playwright: its coverage would be lost, and so would the check that n
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `pnpm dev` first.
 
 ## The loop's box (ADR 0021)
-The loop works in a micro-VM, `pnpm box`, never on the host. A host it needs goes in `scripts/loop-hosts.txt` with its reason, as narrow
+The sessions, gates and git commands of the loop run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in `scripts/loop-hosts.txt` with its reason, as narrow
 as possible; `pnpm box check` must pass after any change to the box. No secret goes in it.
 
 ## Docs
