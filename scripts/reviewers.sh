@@ -16,6 +16,8 @@ while IFS= read -r file; do
         src/*) for reviewer in architecture security test docs; do files[$reviewer]+=" $file"; done ;;
         tests/*) files[test]+=" $file" ;;
         *.md) files[docs]+=" $file" ;;
+        # The menu of the site is in it
+        website/astro.config.mjs) for reviewer in architecture security docs; do files[$reviewer]+=" $file"; done ;;
         # The tools, the dependencies, the workflows, the headers, the page
         *) for reviewer in architecture security; do files[$reviewer]+=" $file"; done ;;
     esac

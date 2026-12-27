@@ -24,7 +24,7 @@ and a broken anchor both fail the build, a Mermaid diagram renders.
 - `sharp`'s build script stays blocked, the build does without.
 - Astro caches the rendered pages: after a change of plugin, remove `.astro` and `node_modules/.astro`.
 
-Not tried: the live reload of the dev server through the symbolic link.
+The live reload of the dev server works through the symbolic link (checked during the ticket).
 
 ## Plan
 1. The site in its own folder and pnpm workspace package (`website/`): Astro's `src/` must not meet the app's.
