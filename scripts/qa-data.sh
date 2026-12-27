@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The data to try the app by hand, on a stack already started (`pnpm try:up`): an account that is ready. A feature that
+# The data to try the app by hand, on a stack already started (`pnpm qa:up`): an account that is ready. A feature that
 # needs more data adds it here.
 set -euo pipefail
 

@@ -29,9 +29,9 @@ messages, tickets, decisions, ADRs and docs. The UI itself speaks French, Englis
 user-facing text is ever written in a component.
 
 ## Commands (ADR 0020)
-`pnpm install`, `pnpm dev`, `pnpm try`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
+`pnpm install`, `pnpm dev`, `pnpm qa`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
 them all, and they are the `scripts` of `package.json`. Always these, never the raw tools. The one exception, once on a new
-clone: `pnpm exec playwright install chromium`, the browser of the tests. Never run `pnpm demo`: it is the owner's, on real data, and paid. `pnpm dev` alone calls the same backend: use `pnpm try`. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
+clone: `pnpm exec playwright install chromium`, the browser of the tests. Never run `pnpm demo`: it is the owner's, on real data, and paid. `pnpm dev` alone calls the same backend: use `pnpm qa`. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
 ## Layers (ADR 0017)
@@ -48,7 +48,7 @@ nobody answers fails the test.
 
 ## E2E (ADR 0005)
 `pnpm test:e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.e2e/`, and stops it. While you
-work, `KEEP_STACK=1 pnpm test:e2e` leaves it running, `pnpm try:down` stops it.
+work, `KEEP_STACK=1 pnpm test:e2e` leaves it running, `pnpm qa:down` stops it.
 `./scripts/backend.sh e2e-enrich` tags the tracks of the fictional history once a test has imported it. A test that needs an account calls `createAccount()`: the API sends 5 emails an hour, so only the registration journey
 registers, and a stack kept running takes it twice. A test imports `test` from `tests/e2e/test.ts`,
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
@@ -74,8 +74,8 @@ only a reader can check goes in the reviewer that holds it; one a tool can check
 ## Manual tests
 The owner judges by using the app. Each pull request ends with a **How to test by hand** section, and so does the message that
 announces it: the command that starts the app, the account and the data to use, then numbered steps, each with what he should
-see. The stack is the e2e one, whose data is thrown away: `pnpm try` starts it. Add the data the feature needs to `scripts/try-data.sh`, and say where the emails (Mailpit,
-`http://127.0.0.1:8035`) and the logs are (`pnpm try:logs`). It covers what this pull request changes and nothing else; "nothing to try" when the user sees no change.
+see. The stack is the e2e one, whose data is thrown away: `pnpm qa` starts it. Add the data the feature needs to `scripts/qa-data.sh`, and say where the emails (Mailpit,
+`http://127.0.0.1:8035`) and the logs are (`pnpm qa:logs`). It covers what this pull request changes and nothing else; "nothing to try" when the user sees no change.
 
 ## Workflow (ADR 0009)
 

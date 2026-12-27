@@ -4,29 +4,29 @@ title: "Try the app"
 
 There are two ways, each with its own backend:
 
-| | `pnpm try` | `pnpm demo` |
+| | `pnpm qa` | `pnpm demo` |
 |---|---|---|
 | For | a feature, before its merge | the whole app, now and then, on `main` |
 | Backend | a throwaway stack, at the commit the app targets | your development stack, at the branch checked out there |
-| Data | fictional, dropped by `pnpm try:down` | yours, it stays |
+| Data | fictional, dropped by `pnpm qa:down` | yours, it stays |
 | Paid | no | yes: Spotify and OpenRouter are the real ones |
 
 ## The throwaway stack
 
 ```
-pnpm try             # starts the stack, loads the data, then the app on http://127.0.0.1:3000
-pnpm try:down        # at the end: stops the stack and drops its data
+pnpm qa             # starts the stack, loads the data, then the app on http://127.0.0.1:3000
+pnpm qa:down        # at the end: stops the stack and drops its data
 ```
 
-`pnpm try` runs `pnpm try:up`, then `pnpm try:data`, then the app. The commands of the stack each run alone too, the logs
+`pnpm qa` runs `pnpm qa:up`, then `pnpm qa:data`, then the app. The commands of the stack each run alone too, the logs
 and the list from another terminal while the app runs:
 
 | Command | What it does |
 |---|---|
-| `pnpm try:up` | starts the stack |
-| `pnpm try:data` | creates the account `ada@example.com`, password `fictional-password` |
-| `pnpm try:logs` | follows the logs, all of them or one service: `pnpm try:logs s=app` |
-| `pnpm try:ps` | lists the containers |
+| `pnpm qa:up` | starts the stack |
+| `pnpm qa:data` | creates the account `ada@example.com`, password `fictional-password` |
+| `pnpm qa:logs` | follows the logs, all of them or one service: `pnpm qa:logs s=app` |
+| `pnpm qa:ps` | lists the containers |
 
 ```mermaid
 flowchart LR
@@ -39,7 +39,7 @@ It is the backend's own code, with a database that starts empty. Your MuseFlow a
 no email leaves the machine.
 
 You can also register any `@example.com` address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
-hour; `pnpm try:down` resets the count.
+hour; `pnpm qa:down` resets the count.
 
 `pnpm test` and `pnpm test:e2e` use the same stack and stop it at the end: its data goes with them.
 
@@ -61,7 +61,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
   MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS='["http://127.0.0.1:3000"]'
   ```
 
-- Log out before switching between `pnpm try` and `pnpm demo`: both open on the same address, so the browser keeps one
+- Log out before switching between `pnpm qa` and `pnpm demo`: both open on the same address, so the browser keeps one
   session for the two.
 - Its emails are in its own Mailpit, `http://127.0.0.1:8025`, unless its `.env` names a real relay.
 - Its logs and containers: `make logs` and `make ps`, in the backend.
