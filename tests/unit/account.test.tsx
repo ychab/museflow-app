@@ -26,6 +26,19 @@ test("an account that cannot load says so, and can be asked again", async () => 
   expect(await screen.findByText("ada@example.com")).toBeVisible();
 });
 
+test.each([
+  { language: "en", text: "This account is disabled. Please contact the team." },
+  { language: "fr", text: "Ce compte est désactivé. Veuillez contacter l'équipe." },
+  { language: "es", text: "Esta cuenta está desactivada. Ponte en contacto con el equipo." },
+])("a disabled account says to contact the team, in $language", async ({ language, text }) => {
+  await i18n.changeLanguage(language);
+  serve(defineFixture("userMeGet", respond(403, problem(403, "account_inactive"))));
+
+  openApp("/account");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(text);
+});
+
 test("a logout the API does not hear still leaves this device", async () => {
   serve(defineFixture("userMeGet", { email: "ada@example.com" }));
   server.use(mock.post("http://api.test/api/v1/users/logout", () => HttpResponse.error()));
