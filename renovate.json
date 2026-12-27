@@ -26,6 +26,7 @@
       "matchDepNames": [
         "@faker-js/faker",
         "@playwright/test",
+        "@axe-core/playwright",
         "@testing-library/**",
         "@types/istanbul-lib-instrument",
         "istanbul-lib-instrument",

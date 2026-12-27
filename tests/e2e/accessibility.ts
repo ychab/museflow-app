@@ -20,7 +20,12 @@ export function accessibilityCheck(found: string[]) {
     // axe takes a placeholder for a name, but it leaves the screen at the first letter typed.
     const unlabelled = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLInputElement>("input:not([type=hidden]), select, textarea")]
-        .filter((field) => !field.labels?.length && !field.ariaLabel && !field.hasAttribute("aria-labelledby"))
+        .filter(
+          (field) =>
+            ![...(field.labels ?? [])].some((label) => label.textContent?.trim()) &&
+            !field.ariaLabel &&
+            !field.hasAttribute("aria-labelledby"),
+        )
         .map((field) => field.outerHTML),
     );
     found.push(...unlabelled.map((field) => `${new URL(page.url()).pathname}: no label ${field}`));

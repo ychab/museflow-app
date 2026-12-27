@@ -6,12 +6,19 @@ A screen reader turns the page into speech or braille, for someone who does not 
 browser builds a second tree from the HTML, the **accessibility tree**, where each element has a role (button, heading,
 field), a name (its text, its label) and a state (disabled, refused). The reader walks that tree.
 
+```mermaid
+flowchart LR
+  html["The HTML of the page"] --> pixels["Pixels"] --> eyes["Eyes"]
+  html --> tree["Accessibility tree"] --> reader["Screen reader"] --> speech["Speech or braille"]
+```
+
 The backend analogy: the screen is one representation of a resource, this tree is another, for another client. As with an
 API, nobody notices it is wrong by looking at the other one. The analogy stops there: nothing generates the tree from a
 schema, it is only as good as the HTML.
 
 Its user does not read from top to bottom. They jump from heading to heading, from field to field, and hear what changes
-only if the page announces it.
+only if the page announces it. They are always somewhere on the page: the **focus** is the control the keyboard acts on,
+which `Tab` moves.
 
 ## What the tools check
 
@@ -30,6 +37,7 @@ element (`tests/e2e/accessibility.ts`).
 - Whether a change is announced, and when.
 - Where the focus goes after an action, and whether the order of the keyboard is logical.
 - A screen no journey goes through, and a state no test looks at.
+- A screen a test reaches by an assertion and leaves at once by another address, if it was still loading when checked.
 - What axe leaves to a human, such as a text of the very colour of its background.
 
 A green check means "no known mistake", not "usable". Only a trial with a screen reader tells that.
@@ -45,7 +53,10 @@ On Ubuntu, the screen reader is **Orca**. About ten minutes, with headphones.
 | `H`, `Shift`+`H` | the next and previous heading |
 | `F`, `Shift`+`F` | the next and previous form field |
 | `Alt`+`Shift`+`H` | the list of the headings |
-| `Insert`+`A` (`CapsLock`+`A` on a laptop layout) | back to browse mode, where the letters above work |
+| `Insert`+`A` (`CapsLock`+`A` on a laptop layout) | switch between typing in a field (focus mode) and jumping with the letters above (browse mode) |
+
+The app speaks the language of the browser: in a French Firefox, "Account" is "Compte" and "One moment…" is
+"Un instant…".
 
 1. `pnpm qa`, then open `http://127.0.0.1:3000` in Firefox and start Orca.
 2. Without the mouse, and if you can with your eyes closed: log in as `ada@example.com`, password `fictional-password`.
