@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start the backend's offline stack, run the browser tests against it, and stop it whatever happens.
-# KEEP_STACK=1 leaves it running, to run the tests again at once: `pnpm try:down` stops it.
+# KEEP_STACK=1 leaves it running, to run the tests again at once: `pnpm qa:down` stops it.
 set -euo pipefail
 
 stop() {
