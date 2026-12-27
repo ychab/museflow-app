@@ -24,5 +24,5 @@ GitHub, able to start the backend's e2e stack.
 A micro-VM instead of a container, chosen by the owner on 2026-12-27: ADR 0021 says why, `docs/concepts/loop-box.md` how to use it.
 
 - `pnpm box up` builds it from nothing in under 2 minutes; `pnpm test` passes in it, images of the backend built there included.
-- `pnpm box check` makes 15 attempts to get out, all refused. Walls taken down on purpose were each noticed; the first version
-  missed one, the connectors, since an empty answer passed for a refusal.
+- `pnpm box check` makes 22 attempts to get out, all refused. Walls taken down on purpose were each noticed, after two
+  corrections: an empty answer passed for a refusal, and Docker's MCP gateway was not looked at (found by the reviewers).

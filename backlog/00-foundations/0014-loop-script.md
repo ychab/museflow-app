@@ -18,7 +18,9 @@ used of the quota. A cap ("stop once the week has lost 10%") comes next, if a sc
 The box (0012, ADR 0021): the script runs on the host, where the notifications are, and starts each session, each gate and
 each git command by `pnpm box run`: a hook or a script the agent changed must never run on the host. The script itself runs
 from the owner's clone, for the same reason. A branch reaches the box by `git fetch origin` there (the owner's clone,
-read-only), and leaves it by `git fetch sandbox-museflow-loop` here.
+read-only), and leaves it by `pnpm box fetch` here.
+The box stops by itself when its last command ends, the e2e stack with it. A start can fail for a few seconds (Docker's
+sign-in): try again before calling it an error. No `pnpm box up` while a ticket runs.
 
 ## Plan
 1. Pick the ready tickets (status `todo`, dependencies done, epic accepted, not `owner_only`).

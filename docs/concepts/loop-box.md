@@ -24,27 +24,29 @@ flowchart LR
       agent["Claude, pnpm, Chromium"] --> docker["Its own Docker:<br/>the e2e stack"]
     end
     clone -- "read-only" --> box
-    box -- "git fetch" --> clone
+    box -- "pnpm box fetch" --> clone
     box --> proxy["The proxy of sbx<br/>+ your Claude session"]
   end
   proxy -- "in the list" --> internet["npm, GitHub, Claude…"]
   proxy -. "anything else" .-x refused["Refused"]
 ```
 
-The proxy is outside the box: even root inside cannot change its list. It also adds your Claude session to the requests, so
+The **proxy** is a gateway for what goes out, as nginx is one for what comes in: every request passes through it, and it
+reads the name of the host. It is outside the box, so even the administrator account inside cannot change its list. It adds your Claude session to the requests, so
 the box never holds it.
 
 ## Use it
 
-Once: `sudo apt install docker-sbx`, then `sbx login` with a Docker account.
+Once: `sudo apt install docker-sbx`, then `sbx login` with a Docker account. It needs Ubuntu 24.04 or later, a processor with
+virtualisation (KVM) and [Docker's apt repository](https://docs.docker.com/engine/install/ubuntu/).
 
 | Command | What it does |
 |---|---|
 | `pnpm box up` | creates the box, or starts it, and applies the list of hosts |
 | `pnpm box claude` | opens Claude in it; the first time, `/login` with your subscription |
-| `pnpm box check` | tries to get out of it, and fails if one way works |
+| `pnpm box check` | tries to get out of it, and fails if one way works. Run it again after the `/login`, and after an update of `sbx` |
 | `pnpm box run pnpm test` | runs a command in it |
-| `git fetch sandbox-museflow-loop` | brings its branches to your clone |
+| `pnpm box fetch` | brings its branches to your clone, as `sandbox-museflow-loop/<branch>` |
 | `pnpm box down` | stops it; the next `up` finds everything back |
 | `pnpm box destroy` | deletes it, with the commits you have not fetched |
 
@@ -59,8 +61,10 @@ opened on one path only.
 ## What it does not protect
 
 - **What comes out of it.** The branch of an agent is code: once checked out, `pnpm install` or a commit runs it on your
-  laptop. Read the diff of `package.json`, `scripts/` and `.githooks/` first.
-- **What it may read.** A hostile package could send the code to GitHub, which is in the list. The repository is public, so it
-  holds no secret, and must not start to.
+  laptop. Read first the diff of everything outside `src/` and `docs/`: scripts, hooks, tool configurations, dependencies.
+- **What it may read.** The box sees your whole folder, what git ignores included (`.logs/`, a `.env`), and a hostile package
+  could send it to GitHub, which is in the list. Keep no secret and no real data there.
+- **The neighbours of an allowed host.** The proxy believes the name a connection gives. A site on the same servers as an
+  allowed one can be reached under that name.
 
 The decision and what was turned down: [ADR 0021](../adr/0021-loop-micro-vm.md).
