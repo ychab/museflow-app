@@ -69,7 +69,7 @@ JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
 - **Nothing in the app is secret.** Everyone can read its code. A check in the app is a courtesy to the user; the API's is
   the one that protects.
 - **The app may be older than the API.** A tab left open for a week runs last week's code: an API change must not break it.
-- **Reloading the page empties the memory.** What must survive goes in the URL, in the browser's storage, or to the API.
+- **Reloading the page empties the memory.** What must survive goes in the URL, in the browser's storage, or to the API. The address shown by "Check your mailbox" is in `sessionStorage`, a store of one tab: it survives a reload, and a link to the screen opened elsewhere does not have it.
 - **The app and the API have two different addresses**, so the browser asks the API whether this page may read its answers:
   that is CORS ([ADR 0006](../adr/0006-hosting-and-domains.md)).
 

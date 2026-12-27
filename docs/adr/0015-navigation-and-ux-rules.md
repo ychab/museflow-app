@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-26
 - **Decided by:** owner
+- **Amended:** 2026-12-27 by the owner (ticket 0024): the URL `/register/sent`, and the text of a button that waits
 
 ## Context
 The clickable mockup (ticket 0003, https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU, private) settled the screens of
@@ -47,7 +48,8 @@ flowchart TD
 ```
 
 - The paths are in English, whatever the language of the interface. `/email/confirm` opens logged in or not (ADR 0007).
-- Every screen has a URL that survives a reload and a shared link; the sort and the filters of a list are in it too.
+- Every screen has a URL that survives a reload and a shared link; the sort and the filters of a list are in it too. One
+  exception: `/register/sent` opened elsewhere leads to `/register`, as the email address stays out of the URL.
 - A logged-out user who opens a screen logs in, then lands on that screen.
 - A screen below an entry has a back link that names where it goes, and keeps its entry selected in the bar.
 - The history is imported again from a line of the Account, "My history"; the first time, Discover leads to it.

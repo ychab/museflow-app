@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
@@ -163,9 +163,30 @@ test("a login that waits says so, to a screen reader too", async () => {
   server.use(mock.post("http://api.test/api/v1/users/login", () => new Promise<never>(() => undefined)));
   openApp("/login");
 
+  // The label is there before the wait: a live region that arrives with its text is not announced.
+  const label = await screen.findByText("Log in", { selector: "button span" });
+  expect(label).toHaveAttribute("aria-live", "polite");
+
   await logIn();
 
-  const label = await screen.findByText("One moment…");
-  expect(label).toHaveAttribute("aria-live", "polite");
+  await waitFor(() => expect(label).toHaveTextContent("One moment…"));
   expect(screen.getByRole("button", { name: "One moment…" })).toBeDisabled();
+});
+
+test("“Log in” cannot be pressed again while the app opens", async () => {
+  server.use(
+    mock.post("http://api.test/api/v1/users/login", () =>
+      HttpResponse.json({ access_token: "a", refresh_token: "r", expires_in: 900 }),
+    ),
+  );
+  const router = openApp("/login");
+  const button = await screen.findByRole("button", { name: "Log in" });
+  // Keeps the screen in place once logged in, as a slow loading of the next one would: the guards are not asked again.
+  vi.spyOn(router, "invalidate").mockResolvedValue();
+
+  await logIn();
+  await waitFor(() => expect(localStorage.getItem("museflow.refreshToken")).toBe("r"));
+  await new Promise((done) => setTimeout(done, 100));
+
+  expect(button).toBeDisabled();
 });

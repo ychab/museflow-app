@@ -36,6 +36,8 @@ address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
 | Go from one screen to another | the title of the tab follows |
 | Change the language on the registration screen | every text changes, and the email comes in that language |
 | Open two tabs, log out in one | the other one goes back to the login |
+| Slow the network down (F12, Network), then log in | the button says "One moment…" and cannot be pressed again |
+| Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
 There is no music yet: the screens that connect Spotify and import a history come with wave 1. The history to import will
 be the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`.

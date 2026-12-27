@@ -5,7 +5,7 @@ Account. Behind the login, the app is still an empty shell. The first journey, f
 wave 1. [Try it](try-it.md) on your machine.
 
 - **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.
-- **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others.
+- **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others. A session the API ends says so in every tab, then leads back to the screen.
 - **The link of the email** is forgotten when its page is closed or reloaded: open it again from the email.
 - **A forgotten password** cannot be reset from the app yet: it comes with the account epic.
 

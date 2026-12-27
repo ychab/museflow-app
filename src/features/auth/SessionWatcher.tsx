@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { forgetSentAddress } from "./data/sentAddress.ts";
 import { onSessionChange, sessionState } from "./data/session.ts";
 
 /**
@@ -15,6 +16,7 @@ export function SessionWatcher() {
   useEffect(
     () =>
       onSessionChange(() => {
+        forgetSentAddress();
         // Another user: a screen already open must ask again, which a mere removal does not tell it. Nobody: it has nothing
         // left to ask, and the guards close it.
         if (sessionState() === "open") void queryClient.resetQueries();

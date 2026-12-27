@@ -15,16 +15,18 @@ that data changes.
 The consequence that surprises: **the code never changes the page.** It changes a state, and the page follows.
 
 ```tsx
-export function RegisterScreen() {
-  const [address, setAddress] = useState("");                    // the state, and the function that changes it
-  const [isSent, setIsSent] = useState(false);
+export function Form(...) {
+  const [invalid, setInvalid] = useState<string[]>([]);       // the state, and the function that changes it
 
-  if (isSent) return <MailboxScreen email={address} />;           // the email left: another screen
-  return <Form onSubmit={... setIsSent(true) ...} />;            // otherwise, the form
+  function submit(...) {
+    setInvalid(...);                                           // the names of the fields to correct
+  }
+
+  return <form onSubmit={submit}>{children(invalid)}</form>;   // each field shows its error if it is named
 }
 ```
 
-Nothing says "hide the form, show the mailbox". `setIsSent` changes the state, React calls the function again, and it
+Nothing says "show the error under the field". `setInvalid` changes the state, React calls the function again, and it
 returns something else.
 
 ## Hooks
@@ -52,5 +54,5 @@ TanStack Query brings two hooks, which the app wraps in each feature's `data/`:
 | `useQuery` | reading: it fetches, keeps the answer under a key, gives it to every screen that asks | a repository behind a Redis cache |
 | `useMutation` | acting: a login, a creation | a use case, plus "is it running?" and "did it fail?" |
 
-`useMutation` gives `isPending` and `error`. The button greys out and the error block shows because the component reads
+`useMutation` gives `isPending` and `error`. The button greys out and says it waits, and the error block shows because the component reads
 them, with no other code.

@@ -1,6 +1,7 @@
 import { redirect } from "@tanstack/react-router";
 
 import { readLinkToken, takeLinkToken } from "./data/linkToken.ts";
+import { readSentAddress } from "./data/sentAddress.ts";
 import { sessionState } from "./data/session.ts";
 
 // Called before a screen opens, and again each time a session opens or ends (SessionWatcher.tsx). They are a courtesy to
@@ -24,9 +25,9 @@ export function requireNoSession({ search }: { search: { redirect?: string | und
 }
 
 /** "Check your mailbox" names the address the link went to: opened without it, the registration starts again. */
-export function requireAddress({ location }: { location: { state: { email?: string | undefined } } }) {
+export function requireAddress() {
   // oxlint-disable-next-line typescript/only-throw-error -- how TanStack Router redirects
-  if (location.state.email === undefined) throw redirect({ to: "/register", replace: true });
+  if (readSentAddress() === null) throw redirect({ to: "/register", replace: true });
 }
 
 /** The page of the email's link: its secret leaves the address, and the history, before anything shows. */
