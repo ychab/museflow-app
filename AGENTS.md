@@ -31,7 +31,7 @@ user-facing text is ever written in a component.
 ## Commands (ADR 0020)
 `pnpm install`, `pnpm dev`, `pnpm try`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
 them all, and they are the `scripts` of `package.json`. Always these, never the raw tools. The one exception, once on a new
-clone: `pnpm exec playwright install chromium`, the browser of the tests. Never run `pnpm demo`: it is the owner's, on real data, and paid. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
+clone: `pnpm exec playwright install chromium`, the browser of the tests. Never run `pnpm demo`: it is the owner's, on real data, and paid. `pnpm dev` alone calls the same backend: use `pnpm try`. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
 ## Layers (ADR 0017)
