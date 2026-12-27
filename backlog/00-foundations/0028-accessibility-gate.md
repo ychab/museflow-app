@@ -27,5 +27,5 @@ names, order of the headings.
 ## Result
 Every screen of the journeys is checked, light and dark, and none had a violation. axe accepts a placeholder as the name of
 a field and every field of the app has one: a rule of ours refuses a field without its label. The trial with a screen reader
-(point 3) is the owner's, with the steps of `docs/concepts/accessibility.md`.
-The ticket stays in `review` until then.
+(point 3) was the owner's, with the steps of `docs/concepts/accessibility.md`.
+It did not work on their machine: it moved to ticket 0035.
