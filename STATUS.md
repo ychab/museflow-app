@@ -12,9 +12,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0007, the generated API client; 0008, the e2e harness;
   0010, the CSP and the security headers; 0011, the documentation site;
   0017, the protection of `main`; 0019, the continuous integration
-- **Backend:** every request up to entry 28 is shipped or answered; 29 and 30 have
-  their issues
+- **Backend:** every request is shipped or answered but 29, open as ychab/museflow#638
   (`backlog/backend-requests.md`)
-- **Next:** the backend fixed ychab/museflow#637 (ychab/museflow@75fb9a37): move `api/BACKEND_SHA` there and drop the
-  workaround, `tests/e2e/compose.yml`. Then 0009, the canonical login, on the owner's go; it also drops the `^src/api/` exception of the `dead-code` rule
+- **Next:** 0009, the canonical login, on the owner's go; it also drops the `^src/api/` exception of the `dead-code` rule
   (`.dependency-cruiser.mjs`)
