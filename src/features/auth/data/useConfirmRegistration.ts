@@ -3,11 +3,11 @@ import { useMutation } from "@tanstack/react-query";
 import { toFailure } from "../../../api/failure.ts";
 import { userRegisterConfirm } from "../../../api/generated/museflow.ts";
 import { openSession } from "../../../api/session.ts";
-import { forgetLinkToken } from "./linkToken.ts";
+import { forgetLinkToken, readLinkToken } from "./linkToken.ts";
 
 /** Creates the account and opens its session. The guard of the route then leaves the screen (guards.ts). */
 export function useConfirmRegistration() {
-  const { mutate, isPending, error } = useMutation({
+  const { mutate, isPending, error, variables } = useMutation({
     mutationFn: async (confirmation: { token: string; password: string }) => {
       const tokens = await userRegisterConfirm(confirmation);
       forgetLinkToken();
@@ -15,11 +15,14 @@ export function useConfirmRegistration() {
     },
   });
 
+  // Forgotten once used, before the app has left this screen: the one just sent keeps the form in place until then.
+  const token = readLinkToken() ?? variables?.token ?? null;
+
   const failure = error && toFailure(error);
   // A damaged link, too long to be a secret: for the user, a link that no longer works.
   if (failure?.fields.includes("token")) {
-    return { confirm: mutate, isPending, failure: { ...failure, code: "link_invalid", fields: [] } };
+    return { token, confirm: mutate, isPending, failure: { ...failure, code: "link_invalid", fields: [] } };
   }
 
-  return { confirm: mutate, isPending, failure };
+  return { token, confirm: mutate, isPending, failure };
 }

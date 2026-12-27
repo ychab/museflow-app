@@ -11,4 +11,8 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }
+  /** Kept with the history entry: it survives a reload, and never shows in the address. */
+  interface HistoryState {
+    email?: string | undefined;
+  }
 }

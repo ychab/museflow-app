@@ -5,7 +5,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** not built yet
 - **Running:** nothing
-- **Waiting for the owner:** the answer to `decisions/pending/0003-demo-with-real-data.md`, which blocks 0026
+- **Waiting for the owner:** the review of 0024
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -16,5 +16,6 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0021, 0022 (`make demo`) and 0023, the login after its review
 - **Backend:** every request is shipped or answered but 29, open as ychab/museflow#638
   (`backlog/backend-requests.md`)
-- **Next:** 0024 and 0025, the rest of the login's review; 0026, two ways to try the app; 0028, the accessibility check; then
+- **In review:** 0024, the rest of the login's review
+- **Next:** 0025, the login's two open questions, once 0024 is merged; 0026, two ways to try the app; 0028, the accessibility check; then
   0012, the container of the loop

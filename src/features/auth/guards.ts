@@ -23,6 +23,12 @@ export function requireNoSession({ search }: { search: { redirect?: string | und
   if (sessionState() === "open") throw redirect({ href: search.redirect ?? "/", replace: true });
 }
 
+/** "Check your mailbox" names the address the link went to: opened without it, the registration starts again. */
+export function requireAddress({ location }: { location: { state: { email?: string | undefined } } }) {
+  // oxlint-disable-next-line typescript/only-throw-error -- how TanStack Router redirects
+  if (location.state.email === undefined) throw redirect({ to: "/register", replace: true });
+}
+
 /** The page of the email's link: its secret leaves the address, and the history, before anything shows. */
 export function requireLink({ location }: { location: { hash: string } }) {
   // oxlint-disable-next-line typescript/only-throw-error -- how TanStack Router redirects

@@ -12,7 +12,7 @@ import { serve, server } from "../api/server.ts";
 import { openApp } from "../app.tsx";
 
 beforeEach(async () => {
-  await closeSession();
+  closeSession();
   await i18n.changeLanguage("en");
 });
 
@@ -158,3 +158,14 @@ test.each(["https://evil.example/", "//evil.example", "/\\evil.example", "/.//ev
     expect(router.state.location.href).toBe("/");
   },
 );
+
+test("a login that waits says so, to a screen reader too", async () => {
+  server.use(mock.post("http://api.test/api/v1/users/login", () => new Promise<never>(() => undefined)));
+  openApp("/login");
+
+  await logIn();
+
+  const label = await screen.findByText("One moment…");
+  expect(label).toHaveAttribute("aria-live", "polite");
+  expect(screen.getByRole("button", { name: "One moment…" })).toBeDisabled();
+});

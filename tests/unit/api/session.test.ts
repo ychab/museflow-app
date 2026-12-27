@@ -4,6 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { userMeGet } from "../../../src/api/generated/museflow.ts";
 import type { TokenResponse } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, getAccessToken, onSessionChange, openSession, sessionState } from "../../../src/api/session.ts";
+import { deferred } from "../deferred.ts";
 import { problem } from "./problem.ts";
 import { server } from "./server.ts";
 
@@ -172,6 +173,42 @@ test("a call that gets no answer fails as such", async () => {
   server.use(mock.get(ME, () => HttpResponse.error()));
 
   await expect(userMeGet()).rejects.toThrow(TypeError);
+});
+
+test("a session the API ends tells the other tabs why", async () => {
+  await openSession(tokens(1));
+  server.use(mock.get(ME, () => HttpResponse.json(problem(401, "user_session_ended"), { status: 401 })));
+
+  await expect(userMeGet()).rejects.toMatchObject({ code: "user_session_ended" });
+
+  expect(localStorage.getItem("museflow.loggedOutBecause")).toBe("ended");
+});
+
+test.each([
+  { answer: "new tokens", reply: () => HttpResponse.json(tokens(2)) },
+  { answer: "a refusal", reply: () => HttpResponse.json(problem(401, "refresh_token_invalid"), { status: 401 }) },
+])("$answer arriving after a logout change nothing", async ({ reply }) => {
+  await openSession(tokens(1, 0));
+  const answer = deferred();
+  let asked = false;
+  server.use(
+    mock.post(REFRESH, async () => {
+      asked = true;
+      await answer.promise;
+      return reply();
+    }),
+  );
+  const renewal = getAccessToken();
+  await vi.waitFor(() => expect(asked).toBe(true));
+
+  closeSession();
+  // Forgotten at once, without waiting for the renewal.
+  expect(localStorage.getItem(STORED)).toBeNull();
+  answer.resolve();
+
+  await expect(renewal).resolves.toBeNull();
+  expect(localStorage.getItem(STORED)).toBeNull();
+  expect(sessionState()).toBe("closed");
 });
 
 test("a renewal by another tab changes nothing here", async () => {

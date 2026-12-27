@@ -21,7 +21,8 @@ flowchart TD
   subgraph out["Logged out"]
     login["/login"] --> register["/register"]
     login --> reset["/password/reset"]
-    register -. email .-> rc["/register/confirm"]
+    register --> sent["/register/sent"]
+    sent -. email .-> rc["/register/confirm"]
     reset -. email .-> prc["/password/reset/confirm"]
   end
   rc --> connect["/connect (Spotify, forced)"]
@@ -54,6 +55,7 @@ flowchart TD
 
 ### Actions
 - The action that validates a screen is pinned at the bottom on the phone; it never moves from one step to the next.
+- A button that waits for an answer cannot be pressed again, and says "One moment…" in place of its verb.
 - A paid action says "uses your AI budget" on its button, with no figure and no extra confirmation.
 - **Budget used up:** the paid buttons stay in sight, disabled, with the reason and the renewal day under them. Rating,
   listening, reading the profile and the stats go on.

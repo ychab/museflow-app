@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
 import { Heading } from "../../ui/Heading.tsx";
+import { PendingButton } from "../../ui/PendingButton.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { useLogout } from "./data/useLogout.ts";
 import { useMe } from "./data/useMe.ts";
@@ -32,9 +33,9 @@ export function AccountScreen() {
           </dd>
         </dl>
       )}
-      <button type="button" disabled={isPending} onClick={() => logOut()} className={`mt-auto ${buttonStyle("ghost")}`}>
+      <PendingButton kind="ghost" isPending={isPending} onClick={() => logOut()} className="mt-auto">
         {t("account.logout")}
-      </button>
+      </PendingButton>
     </Screen>
   );
 }
