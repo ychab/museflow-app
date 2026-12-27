@@ -60,7 +60,7 @@ The screen never decides what an error says.
 ## Copy it for a new feature
 
 1. `features/<name>/data/use<Action>.ts`: one hook per call, which gives `isPending` and `failure`.
-2. `features/<name>/<Name>Screen.tsx`: `Screen`, `Heading`, `Form`, `TextField`, `ErrorBlock` from `ui/`.
+2. `features/<name>/<Name>Screen.tsx`: `Screen`, `Heading`, `Form`, `TextField`, `ErrorBlock` from `ui/`, and `PendingButton` for an action outside a form.
 3. `routes/<path>.tsx`, with `beforeLoad: requireSession`.
 4. The texts, in the three languages.
 5. An e2e test of the journey, then unit tests of the errors only.

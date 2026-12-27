@@ -6,8 +6,8 @@ import { ApiError, request } from "./request.ts";
  * in the memory of each one.
  *
  * The API takes a refresh token sent twice for a stolen copy, and ends the session. Hence the one rule of this file: the
- * stored token is read and replaced under a lock that every tab shares. Forgetting it alone does not wait for the lock: a
- * logout must not wait for a renewal, which checks that its token is still there before it writes anything.
+ * stored token is read and replaced under a lock that every tab shares. Only a logout does without it: it must not wait
+ * for a renewal, which checks that its token is still there before it writes anything.
  *
  * Accepted risk: a refresh cut after the API answered loses the new token. The next one sends the former token, and the
  * user logs in again.
@@ -85,7 +85,9 @@ export async function getAccessToken(refused?: string): Promise<string | null> {
 /** Logs in with the tokens the API gave, in place of the session in progress if there is one. */
 export async function openSession(tokens: TokenResponse): Promise<void> {
   await navigator.locks.request(LOCK, () => {
-    // Removed first, so that the other tabs see one session end before another opens, not a mere renewal.
+    // Removed first, so that the other tabs see one session end before another opens, not a mere renewal. No older
+    // reason must be read for it.
+    localStorage.setItem(LOGGED_OUT_BECAUSE, "closed");
     localStorage.removeItem(REFRESH_TOKEN);
     store(tokens);
     notify();
@@ -95,6 +97,8 @@ export async function openSession(tokens: TokenResponse): Promise<void> {
 /** Forgets the session on this device. The API is told apart, by a logout. */
 export function closeSession(): void {
   drop("closed");
+  // A renewal of another tab may have checked the token just before it left, and written after: removed once it is done.
+  void navigator.locks.request(LOCK, () => localStorage.removeItem(REFRESH_TOKEN));
 }
 
 /** Forgets the session the API said is over, unless another one replaced it since. */

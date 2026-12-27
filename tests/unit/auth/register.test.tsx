@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
@@ -185,8 +185,8 @@ test("“Check your mailbox” has its own URL, without the address", async () =
 
   await askForTheLink();
 
-  await waitFor(() => expect(router.state.location.href).toBe("/register/sent"));
-  expect(screen.getByText("ada@example.com")).toBeVisible();
+  expect(await screen.findByText("ada@example.com")).toBeVisible();
+  expect(router.state.location.href).toBe("/register/sent");
 });
 
 test("the browser's Back leads to the form, the address kept", async () => {
@@ -234,4 +234,68 @@ test("the confirmation page keeps its form while the app opens", async () => {
   held.resolve();
   await lock;
   await waitFor(() => expect(router.state.location.href).toBe("/"));
+});
+
+test("a logged-in user has nothing to do on “Check your mailbox”", async () => {
+  // A tab reloaded after another one opened a session: the address is still there.
+  sessionStorage.setItem("museflow.sentAddress", "ada@example.com");
+  await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
+
+  const router = openApp("/register/sent");
+
+  await waitFor(() => expect(router.state.location.href).toBe("/"));
+});
+
+test("the address typed is forgotten once someone logs in", async () => {
+  serve(defineFixture("userRegister", {}));
+  const router = openApp("/register");
+  await askForTheLink();
+  await screen.findByRole("heading", { name: "Check your mailbox" });
+  await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
+  await waitFor(() => expect(router.state.location.href).toBe("/"));
+  closeSession();
+  await waitFor(() => expect(router.state.location.href).toBe("/login"));
+
+  // The next user of the device goes back in the history.
+  router.history.back();
+
+  await waitFor(() => expect(router.state.location.href).toBe("/register"));
+  expect(await screen.findByLabelText("Email")).toHaveValue("");
+});
+
+test("“Get the link” cannot be pressed again while the next screen opens", async () => {
+  serve(defineFixture("userRegister", {}));
+  const router = openApp("/register");
+  await screen.findByRole("heading", { name: "Create an account" });
+  // Keeps the screen in place once the API has answered, as a slow loading of the next one would.
+  const unblock = router.history.block({ blockerFn: () => true });
+  const button = screen.getByRole("button", { name: "Get the link" });
+  const answered = deferred();
+  server.events.on("response:mocked", () => answered.resolve());
+
+  await askForTheLink();
+  await answered.promise;
+  await new Promise((done) => setTimeout(done, 100));
+
+  expect(button).toBeDisabled();
+  unblock();
+});
+
+test("“Create my account” cannot send the used link again while the app opens", async () => {
+  server.use(
+    mock.post(CONFIRM, () =>
+      HttpResponse.json({ access_token: "new", refresh_token: "new", expires_in: 900 }, { status: 201 }),
+    ),
+  );
+  const router = openApp("/register/confirm#token=a-secret");
+  await screen.findByRole("heading", { name: "Choose a password" });
+  const button = screen.getByRole("button", { name: "Create my account" });
+  // Keeps the screen in place once the account is created, as a slow loading of the next one would: the guards are not asked again.
+  vi.spyOn(router, "invalidate").mockResolvedValue();
+
+  await chooseAPassword();
+  await waitFor(() => expect(localStorage.getItem("museflow.refreshToken")).toBe("new"));
+  await new Promise((done) => setTimeout(done, 100));
+
+  expect(button).toBeDisabled();
 });

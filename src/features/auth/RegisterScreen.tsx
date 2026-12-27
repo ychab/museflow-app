@@ -1,4 +1,5 @@
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLanguage } from "../../i18n/useLanguage.ts";
@@ -7,22 +8,22 @@ import { Form } from "../../ui/Form.tsx";
 import { Heading } from "../../ui/Heading.tsx";
 import { LanguagePicker } from "../../ui/LanguagePicker.tsx";
 import { Screen } from "../../ui/Screen.tsx";
+import { keepSentAddress, readSentAddress } from "./data/sentAddress.ts";
 import { useRegister } from "./data/useRegister.ts";
 import { EmailField } from "./EmailField.tsx";
 
 export function RegisterScreen() {
   const { t } = useTranslation();
   const locale = useLanguage();
-  const { register, isPending, failure } = useRegister();
+  const { register, isPending, isSent, failure } = useRegister();
   const navigate = useNavigate();
-  const address = useLocation({ select: ({ state }) => state.email });
+  // Typed before: the user came back to correct it.
+  const [address] = useState(readSentAddress);
 
-  async function showMailbox(email: string) {
-    // Left in this entry too: the browser's Back finds the address typed.
-    await navigate({ to: "/register", state: { email }, replace: true });
-    await navigate({ to: "/register/sent", state: { email } });
+  function showMailbox(email: string) {
+    keepSentAddress(email);
+    void navigate({ to: "/register/sent" });
   }
-
   return (
     <Screen back={<Link to="/login">{t("register.back")}</Link>}>
       <Heading title={t("register.title")}>
@@ -32,14 +33,15 @@ export function RegisterScreen() {
         submitLabel={t("register.submit")}
         onSubmit={(values) => {
           const email = text(values, "email");
-          register({ email, locale }, { onSuccess: () => void showMailbox(email) });
+          register({ email, locale }, { onSuccess: () => showMailbox(email) });
         }}
-        isPending={isPending}
+        // Sent, but the next screen may still be loading: a second press would send a second email.
+        isPending={isPending || isSent}
         failure={failure}
       >
         {(refused) => (
           <>
-            <EmailField refused={refused} defaultValue={address} />
+            <EmailField refused={refused} defaultValue={address ?? undefined} />
             <LanguagePicker />
           </>
         )}

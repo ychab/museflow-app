@@ -184,6 +184,28 @@ test("a session the API ends tells the other tabs why", async () => {
   expect(localStorage.getItem("museflow.loggedOutBecause")).toBe("ended");
 });
 
+test("a session that replaces another does not leave the reason of an older one", async () => {
+  localStorage.setItem("museflow.loggedOutBecause", "ended");
+
+  await openSession(tokens(1));
+
+  expect(localStorage.getItem("museflow.loggedOutBecause")).toBe("closed");
+});
+
+test("a token another tab writes as this one logs out does not stay", async () => {
+  await openSession(tokens(1));
+  const renewal = deferred();
+  // The other tab holds the lock: it has checked its token, and has yet to write the new one.
+  const held = navigator.locks.request("museflow.session", () => renewal.promise);
+
+  closeSession();
+  localStorage.setItem(STORED, "refresh-2");
+  renewal.resolve();
+  await held;
+
+  await vi.waitFor(() => expect(localStorage.getItem(STORED)).toBeNull());
+});
+
 test.each([
   { answer: "new tokens", reply: () => HttpResponse.json(tokens(2)) },
   { answer: "a refusal", reply: () => HttpResponse.json(problem(401, "refresh_token_invalid"), { status: 401 }) },

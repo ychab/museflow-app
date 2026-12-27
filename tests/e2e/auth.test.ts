@@ -105,3 +105,24 @@ test("a logout in one tab logs out the other, and a login logs it in", async ({ 
   await logIn(page, account);
   await expect(other).toHaveURL("/");
 });
+
+test("a session the API ends in one tab says why in the other", async ({ page, context }) => {
+  const account = await createAccount();
+  await page.goto("/account");
+  await logIn(page, account);
+  await expect(page.getByText(account.email)).toBeVisible();
+  const other = await context.newPage();
+  await other.route("**/users/me", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/problem+json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ status: 401, code: "user_session_ended" }),
+    }),
+  );
+
+  await other.goto("/account");
+
+  await expect(page.getByText("Your session has ended. Log in again to go on.")).toBeVisible();
+  await expect(page).toHaveURL("/login?redirect=%2Faccount&ended=true");
+});
