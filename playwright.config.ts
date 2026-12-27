@@ -5,11 +5,11 @@ const app = "http://127.0.0.1:3000";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  outputDir: ".cache/e2e-results",
+  outputDir: ".e2e/results",
   forbidOnly: true,
   // A test that passes at the second try hides a bug.
   retries: 0,
-  reporter: [["list"], ["html", { open: "never", outputFolder: ".cache/e2e-report" }]],
+  reporter: [["list"], ["html", { open: "never", outputFolder: ".e2e/report" }]],
   use: { baseURL: app, locale: "en-US", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

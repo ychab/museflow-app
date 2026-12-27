@@ -7,7 +7,7 @@
 set -euo pipefail
 
 sha=$(<api/BACKEND_SHA)
-backend=.cache/museflow
+backend=.e2e/museflow
 
 if [[ $(git -C "$backend" rev-parse --verify --quiet HEAD 2>/dev/null) != "$sha" || ! -e $backend/.git ]]; then
     rm -rf "$backend"

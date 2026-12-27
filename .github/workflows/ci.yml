@@ -82,8 +82,8 @@ jobs:
         with:
           name: e2e-report
           path: |
-            .cache/e2e-report
-            .cache/e2e-results
+            .e2e/report
+            .e2e/results
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

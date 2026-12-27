@@ -46,7 +46,7 @@ translate its `code` with `ui/ErrorBlock`. In a unit test, `serve(defineFixture(
 nobody answers fails the test.
 
 ## E2E (ADR 0005)
-`make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.cache/`, and stops it. While you
+`make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.e2e/`, and stops it. While you
 work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it.
 `./scripts/backend.sh e2e-enrich` tags the tracks of the fictional history once a test has imported it. A test that needs an account calls `createAccount()`: the API sends 5 emails an hour, so only the registration journey
 registers, and a stack kept running takes it twice. A test imports `test` from `tests/e2e/test.ts`,
