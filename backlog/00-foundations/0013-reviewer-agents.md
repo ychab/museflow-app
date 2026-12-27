@@ -2,7 +2,7 @@
 id: "0013"
 title: "Reviewer agents"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0009"]
 decisions: []
