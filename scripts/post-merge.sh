@@ -19,11 +19,16 @@ read -r number state base head <<<"$pr"
 [[ -z $(git status --porcelain) ]] || refuse "Uncommitted changes on $branch"
 
 git fetch --quiet --prune origin
+# GitHub keeps this ref once the branch is deleted: the head may have moved there, by its "Update branch" button
+git fetch --quiet origin "refs/pull/$number/head"
 # The branch is deleted by force below: a commit made after the last push would be lost
 git merge-base --is-ancestor HEAD "$head" || refuse "$branch has commits that PR #$number does not"
 
 git switch --quiet --no-overwrite-ignore "$base"
-git pull --quiet --ff-only
+git pull --quiet --ff-only || {
+    echo "$base was not updated, $branch is kept: fix $base, then \`git switch $branch\` and run this again" >&2
+    exit 1
+}
 # Merged by squash or rebase, its commits have new IDs: git can't see it merged, hence -D
 git branch --quiet -D "$branch"
 echo "On $base at $(git log --oneline -1), $branch deleted"
