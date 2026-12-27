@@ -82,7 +82,7 @@ test("the password is forgotten with the login screen", async () => {
 
 test.each([
   { status: 401, code: ProblemCode.credentials_invalid, text: "The email or the password is wrong." },
-  { status: 403, code: ProblemCode.account_inactive, text: "This account is disabled." },
+  { status: 403, code: ProblemCode.account_inactive, text: "This account is disabled. Please contact the team." },
   {
     status: 503,
     code: ProblemCode.authentication_unavailable,
