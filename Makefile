@@ -33,10 +33,13 @@ outdated:  ## List outdated dependencies
 # App
 #####
 
-.PHONY: run build preview
+.PHONY: run demo build preview
 
 run:  ## Run the app with live reload: http://127.0.0.1:3000
 	pnpm exec vite
+
+demo:  ## Try the app by hand: starts an offline backend, with an account that is ready
+	./scripts/demo.sh
 
 build:  ## Build the static files into dist/
 	pnpm exec vite build
@@ -105,8 +108,8 @@ coverage:  ## Add up the coverage of the last runs, in coverage/index.html, and 
 
 .PHONY: docs-serve docs-build
 
-docs-serve:  ## Serve the documentation with live reload
-	uv run zensical serve
+docs-serve:  ## Serve the documentation with live reload: http://127.0.0.1:3002
+	uv run zensical serve --dev-addr 127.0.0.1:3002
 
 docs-build:  ## Build the documentation, a broken link fails it
 	uv run zensical build --clean --strict

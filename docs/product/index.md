@@ -2,7 +2,7 @@
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, and logs out from the
 Account. Behind the login, the app is still an empty shell. The first journey, from Spotify to a first playlist, comes with
-wave 1.
+wave 1. [Try it](try-it.md) on your machine.
 
 - **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.
 - **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others.

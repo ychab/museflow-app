@@ -25,4 +25,5 @@ session), `/users/login`, `/users/token/refresh`, `/users/logout`, `GET /users/m
 4. Docs: the concept pages this feature introduces.
 
 ## Done when
-- The journeys above pass end to end; coverage at 100%; the owner reviewed the code walk-through in the docs.
+- The journeys above pass end to end; coverage at 100%; the owner tried the journeys by hand (`docs/product/try-it.md`; on
+  2026-12-27 he chose this over reading the code walk-through, which stays for the agents).

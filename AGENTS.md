@@ -29,7 +29,7 @@ messages, tickets, decisions, ADRs and docs. The UI itself speaks French, Englis
 user-facing text is ever written in a component.
 
 ## Commands (ADR 0016)
-`make install`, `make run`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
+`make install`, `make run`, `make demo`, `make build`, `make lint`, `make format`, `make test`; `make` lists them all. Always these,
 never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
@@ -119,7 +119,7 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 
 ## Documentation (ADR 0012)
 A ticket is done only with its docs: a new concept a backend developer would not know gets its page under
-`docs/concepts/`, a structural choice its ADR, a user-visible change its product page. Docs say why; they never
+`docs/concepts/`, a structural choice its ADR, a user-visible change its product page and its line in `docs/product/try-it.md`, which the owner follows to test by hand. Docs say why; they never
 paraphrase the code.
 
 ## Dead End Protocol
