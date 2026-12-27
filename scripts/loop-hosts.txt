@@ -1,0 +1,44 @@
+# Every host the loop's box may reach (ADR 0021): anything else is refused. `pnpm box up` applies it, `pnpm box check`
+# fails when the box may reach more than this.
+#
+#   allow  a host and its port
+#   read   a host, its port and a path: GET and HEAD only
+#   kit    opened by Docker's Claude kit, not by us: listed so that a new one gets noticed
+#   deny   opened by the kit too, and closed again
+
+# Claude: the model, then the renewal of the session
+kit    api.anthropic.com:443
+kit    platform.claude.com:443
+# Sign-in page, and Claude Code's own updates
+kit    claude.com:443
+kit    downloads.claude.ai:443
+# The owner's claude.ai connectors: his Google Drive and Docs
+deny   mcp-proxy.anthropic.com:443
+# Claude in Chrome: the owner's browser
+deny   bridge.claudeusercontent.com:443
+
+# The dependencies, then the Node.js of `devEngines`
+allow  registry.npmjs.org:443
+allow  nodejs.org:443
+
+# The backend at its pinned commit, then its schema (`pnpm api:sync`)
+allow  github.com:443
+allow  raw.githubusercontent.com:443
+
+# Playwright's Chromium: its CDN redirects to a bucket of Google. Only that bucket: the host serves everybody's.
+# Its installer also tries a mirror of Microsoft, which is refused, then succeeds without
+allow  cdn.playwright.dev:443
+read   storage.googleapis.com:443/chrome-for-testing-public/**
+
+# The images of the e2e stack: Docker Hub, then GitHub's registry for uv
+allow  registry-1.docker.io:443
+allow  auth.docker.io:443
+allow  production.cloudfront.docker.com:443
+allow  ghcr.io:443
+allow  pkg-containers.githubusercontent.com:443
+
+# The build of the backend's image, and the system libraries of the box. `dhi.io` is Docker's own Debian
+kit    deb.debian.org:80
+kit    dhi.io:80
+allow  pypi.org:443
+allow  files.pythonhosted.org:443

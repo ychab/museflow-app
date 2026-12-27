@@ -2,7 +2,7 @@
 id: "0012"
 title: "The loop's container"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0008"]
 decisions: []
@@ -15,7 +15,14 @@ GitHub, able to start the backend's e2e stack.
 ## Plan
 1. The container and its firewall; Docker socket or Docker-in-Docker, weighed in the ticket and noted in ADR 0010's
    consequences by a new ADR if it changes them.
-2. Check: a request to a host outside the list fails; `make test` passes inside.
+2. Check: a request to a host outside the list fails; `pnpm test` passes inside.
 
 ## Done when
-- `make test` passes inside the container, and an outbound call to an unlisted host is refused.
+- `pnpm test` passes inside the container, and an outbound call to an unlisted host is refused.
+
+## Result
+A micro-VM instead of a container, chosen by the owner on 2026-12-27: ADR 0021 says why, `docs/concepts/loop-box.md` how to use it.
+
+- `pnpm box up` builds it from nothing in under 2 minutes; `pnpm test` passes in it, images of the backend built there included.
+- `pnpm box check` makes 15 attempts to get out, all refused. Walls taken down on purpose were each noticed; the first version
+  missed one, the connectors, since an empty answer passed for a refusal.

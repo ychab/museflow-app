@@ -50,6 +50,7 @@ export default defineConfig({
             { label: "A screen is a function", slug: "concepts/screens" },
             { label: "A session in the browser", slug: "concepts/browser-session" },
             { label: "Accessibility and screen readers", slug: "concepts/accessibility" },
+            { label: "The box of the loop", slug: "concepts/loop-box" },
           ],
         },
         { label: "Method", items: [{ label: "Overview", slug: "method" }] },
