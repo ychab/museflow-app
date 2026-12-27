@@ -1,1 +1,75 @@
-{ "shell": { "tagline": "Your listening leads you to new artists." } }
+{
+  "shell": {
+    "tagline": "Your listening leads you to new artists."
+  },
+  "field": {
+    "email": {
+      "label": "Email",
+      "placeholder": "you@example.com",
+      "error": "Enter an email address, such as you@example.com."
+    },
+    "password": {
+      "label": "Password",
+      "error": "Enter your password.",
+      "rule": "At least 8 characters",
+      "tooShort": "Choose a password of at least 8 characters."
+    }
+  },
+  "language": {
+    "label": "Language",
+    "hint": "For the app, the emails and your profile"
+  },
+  "login": {
+    "submit": "Log in",
+    "register": "Create an account",
+    "ended": "Your session has ended. Log in again to go on."
+  },
+  "register": {
+    "back": "Log in",
+    "title": "Create an account",
+    "intro": "Give your email: we send you a link to choose your password.",
+    "submit": "Get the link"
+  },
+  "mailbox": {
+    "back": "Back",
+    "title": "Check your mailbox",
+    "sent": "A message is on its way to <strong>{{email}}</strong>. Open its link to choose your password: it works for 24 hours.",
+    "nothing": "Nothing came? Look in your spam, or send it again.",
+    "resend": "Send the email again",
+    "resent": "Sent again. Only the latest link works.",
+    "change": "Change the address"
+  },
+  "confirm": {
+    "title": "Choose a password",
+    "intro": "This is the last step. You will stay logged in on this device.",
+    "submit": "Create my account",
+    "noLink": {
+      "title": "Open the link again",
+      "text": "For your safety, this page forgets the link once it is closed or reloaded. Open it again from the email."
+    },
+    "newLink": "Get a new link"
+  },
+  "account": {
+    "title": "Account",
+    "back": "Discover",
+    "email": "Email",
+    "logout": "Log out"
+  },
+  "loading": "Loading",
+  "error": {
+    "retry": "Try again",
+    "wait_one": "Try again in {{count}} minute.",
+    "wait_other": "Try again in {{count}} minutes.",
+    "code": {
+      "unknown": "Something went wrong on our side. Try again.",
+      "network": "We cannot reach MuseFlow. Check your connection, then try again.",
+      "credentials_invalid": "The email or the password is wrong.",
+      "account_inactive": "This account is disabled.",
+      "too_many_attempts": "Too many attempts.",
+      "authentication_unavailable": "This is not possible right now. Try again in a moment.",
+      "email_unavailable": "The email could not be sent. Try again in a moment.",
+      "email_taken": "This address already has an account. Log in.",
+      "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one."
+    }
+  }
+}

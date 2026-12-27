@@ -12,6 +12,10 @@ export const resources = {
   es: { translation: es },
 };
 
+export type Language = keyof typeof resources;
+
+const CHOSEN = "museflow.language";
+
 export const i18n = createInstance();
 
 // Screen readers pick their voice from the page's language.
@@ -30,7 +34,10 @@ void i18n
     load: "languageOnly",
     nonExplicitSupportedLngs: true,
     detection: {
-      order: ["navigator"],
+      // The user's choice on this device, or else the browser's language. Only a choice is stored: a detected language
+      // would stay after the browser changes its own.
+      order: ["localStorage", "navigator"],
+      lookupLocalStorage: CHOSEN,
       caches: [],
       convertDetectedLanguage: (language) => language.slice(0, 2),
     },
@@ -39,3 +46,13 @@ void i18n
     // React already escapes every text it renders.
     interpolation: { escapeValue: false },
   });
+
+export function isLanguage(value: string | undefined): value is Language {
+  return value !== undefined && Object.hasOwn(resources, value);
+}
+
+/** Changes the app's language, and keeps it on this device. */
+export async function chooseLanguage(language: string) {
+  localStorage.setItem(CHOSEN, language);
+  await i18n.changeLanguage(language);
+}

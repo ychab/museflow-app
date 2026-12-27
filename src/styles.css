@@ -6,6 +6,11 @@
   --font-sans: "Figtree Variable", system-ui, sans-serif;
   --color-ground: light-dark(#f7f4ef, #141210);
   --color-ink: light-dark(#141210, #f7f4ef);
+  --color-soft: light-dark(#5c554d, #c3bdb4);
+  --color-card: light-dark(#ffffff, #1e1b18);
+  --color-line: light-dark(#ddd6cc, #2e2a26);
+  --color-edge: light-dark(#857c72, #7d756b);
+  --color-alert: light-dark(#a8431c, #e58a5f);
 }
 
 @layer base {
@@ -16,5 +21,62 @@
   body {
     background-color: var(--color-ground);
     color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  button,
+  select {
+    cursor: pointer;
+  }
+}
+
+/* A link or a button that leads back: 44 px to touch, and its arrow. */
+@layer components {
+  .back > * {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      width: 9px;
+      height: 9px;
+      border: solid currentColor;
+      border-width: 0 0 2px 2px;
+      content: "";
+      rotate: 45deg;
+    }
+  }
+}
+
+/* The wall of covers of the login screen: imaginary ones, no artist's work shows before the login. */
+@layer components {
+  .cover:nth-child(1) {
+    background: radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%);
+  }
+  .cover:nth-child(2) {
+    background: linear-gradient(140deg, #3aa39b, #0e2f3a 70%);
+  }
+  .cover:nth-child(3) {
+    background: linear-gradient(160deg, #e0577f, #2a1240 75%);
+  }
+  .cover:nth-child(4) {
+    background: linear-gradient(200deg, #d8c9a3, #6b5a3a 80%);
+  }
+  .cover:nth-child(5) {
+    background: linear-gradient(160deg, #8fa3c7, #2b3550 75%);
+  }
+  .cover:nth-child(6) {
+    background: linear-gradient(140deg, #6a4c93, #1d1530);
+  }
+  .cover:nth-child(7) {
+    background: linear-gradient(140deg, #c9b37a, #4a3d22);
+  }
+  .cover:nth-child(8) {
+    background: linear-gradient(140deg, #2d8a6e, #0f2b22);
   }
 }

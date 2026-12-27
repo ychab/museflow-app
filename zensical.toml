@@ -14,10 +14,16 @@ nav = [
   { "Product" = [{ "Overview" = "product/index.md" }] },
   { "Technical" = [
     { "Overview" = "technical/index.md" },
+    { "The canonical feature" = "technical/canonical-feature.md" },
     { "Quality and tests" = "technical/quality.md" },
     { "Decisions (ADR)" = "adr/README.md" },
   ] },
-  { "Concepts" = [{ "Overview" = "concepts/index.md" }, { "A single-page app" = "concepts/single-page-app.md" }] },
+  { "Concepts" = [
+    { "Overview" = "concepts/index.md" },
+    { "A single-page app" = "concepts/single-page-app.md" },
+    { "A screen is a function" = "concepts/screens.md" },
+    { "A session in the browser" = "concepts/browser-session.md" },
+  ] },
   { "Method" = [{ "Overview" = "method/index.md" }] },
 ]
 

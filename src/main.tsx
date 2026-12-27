@@ -1,8 +1,9 @@
-import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { App } from "./App.tsx";
 import "./i18n/i18n.ts";
+import { createQueryClient } from "./queryClient.ts";
 import { createAppRouter } from "./router.ts";
 import "./styles.css";
 
@@ -11,6 +12,6 @@ document.body.append(root);
 
 createRoot(root).render(
   <StrictMode>
-    <RouterProvider router={createAppRouter()} />
+    <App router={createAppRouter()} queryClient={createQueryClient()} />
   </StrictMode>,
 );

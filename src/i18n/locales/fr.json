@@ -1,1 +1,76 @@
-{ "shell": { "tagline": "Vos écoutes vous mènent à de nouveaux artistes." } }
+{
+  "shell": {
+    "tagline": "Vos écoutes vous mènent à de nouveaux artistes."
+  },
+  "field": {
+    "email": {
+      "label": "Email",
+      "placeholder": "vous@exemple.fr",
+      "error": "Écrivez une adresse email, comme vous@exemple.fr."
+    },
+    "password": {
+      "label": "Mot de passe",
+      "error": "Écrivez votre mot de passe.",
+      "rule": "8 caractères au moins",
+      "tooShort": "Choisissez un mot de passe de 8 caractères au moins."
+    }
+  },
+  "language": {
+    "label": "Langue",
+    "hint": "Celle de l'app, des emails et de votre profil"
+  },
+  "login": {
+    "submit": "Se connecter",
+    "register": "Créer un compte",
+    "ended": "Votre session est terminée. Reconnectez-vous pour continuer."
+  },
+  "register": {
+    "back": "Connexion",
+    "title": "Créer un compte",
+    "intro": "Donnez votre email : on vous envoie un lien pour choisir votre mot de passe.",
+    "submit": "Recevoir le lien"
+  },
+  "mailbox": {
+    "back": "Retour",
+    "title": "Regardez vos emails",
+    "sent": "Un message vient de partir vers <strong>{{email}}</strong>. Ouvrez son lien pour choisir votre mot de passe : il marche pendant 24 heures.",
+    "nothing": "Rien reçu ? Regardez dans les indésirables, ou renvoyez-le.",
+    "resend": "Renvoyer l'email",
+    "resent": "Email renvoyé. Seul le dernier lien marche.",
+    "change": "Changer d'adresse"
+  },
+  "confirm": {
+    "title": "Choisissez un mot de passe",
+    "intro": "C'est la dernière étape. Votre session restera ouverte sur cet appareil.",
+    "submit": "Créer mon compte",
+    "noLink": {
+      "title": "Rouvrez le lien de l'email",
+      "text": "Par sécurité, cette page oublie le lien dès qu'elle est fermée ou rechargée. Ouvrez-le à nouveau depuis l'email."
+    },
+    "newLink": "Recevoir un nouveau lien"
+  },
+  "account": {
+    "title": "Compte",
+    "back": "Découvrir",
+    "email": "Email",
+    "logout": "Se déconnecter"
+  },
+  "loading": "Chargement",
+  "error": {
+    "retry": "Réessayer",
+    "wait_one": "Réessayez dans {{count}} minute.",
+    "wait_other": "Réessayez dans {{count}} minutes.",
+    "wait_many": "Réessayez dans {{count}} de minutes.",
+    "code": {
+      "unknown": "Un problème est survenu de notre côté. Réessayez.",
+      "network": "Impossible de joindre MuseFlow. Vérifiez votre connexion, puis réessayez.",
+      "credentials_invalid": "L'email ou le mot de passe est incorrect.",
+      "account_inactive": "Ce compte est désactivé.",
+      "too_many_attempts": "Trop de tentatives.",
+      "authentication_unavailable": "Ce n'est pas possible pour le moment. Réessayez dans un instant.",
+      "email_unavailable": "L'email n'a pas pu partir. Réessayez dans un instant.",
+      "email_taken": "Cette adresse a déjà un compte. Connectez-vous.",
+      "link_invalid": "Ce lien ne marche plus : il est trop ancien ou a déjà servi. Demandez-en un nouveau."
+    }
+  }
+}

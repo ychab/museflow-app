@@ -37,16 +37,19 @@ never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A d
 `routes/` → `features/<name>/` → its `data/` → `api/`; `ui/`, `i18n/` and `lib/` serve them. A screen never calls the
 API, a feature never imports another, only `api/` uses the network. `make lint` refuses the rest: read its message.
 
+`features/auth/` is the reference: a new feature follows [its walk-through](docs/technical/canonical-feature.md).
+
 ## API (ADR 0004)
 `api/BACKEND_SHA` names the backend commit; `make api-sync` writes `api/openapi.json`, the client
 (`src/api/generated/`) and the mocks (`tests/unit/api/generated/`). An answer that is not a success throws `ApiError`:
-translate its `code`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
+translate its `code` with `ui/ErrorBlock`. In a unit test, `serve(defineFixture("playlistGet", { title: "…" }))` answers a call; a call
 nobody answers fails the test.
 
 ## E2E (ADR 0005)
 `make e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.cache/`, and stops it. While you
 work, `KEEP_STACK=1 make e2e` leaves it running, `make e2e-down` stops it.
-`./scripts/backend.sh e2e-enrich` tags the tracks of the fictional history once a test has imported it. A test imports `test` from `tests/e2e/test.ts`,
+`./scripts/backend.sh e2e-enrich` tags the tracks of the fictional history once a test has imported it. A test that needs an account calls `createAccount()`: the API sends 5 emails an hour, so only the registration journey
+registers, and a stack kept running takes it twice. A test imports `test` from `tests/e2e/test.ts`,
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
 
@@ -111,7 +114,8 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 - Tokens and passwords are never logged, never put in a URL, never shown in an error.
 - No HTML built from strings, no `dangerouslySetInnerHTML`-like escape hatch: track and artist names come from users
   and providers, and are untrusted. The Content-Security-Policy (ADR 0006) is a backstop, not a licence.
-- The access and refresh tokens follow ADR 0007: one refresh at a time, the latest refresh token only.
+- The access and refresh tokens follow ADR 0007: one refresh at a time, the latest refresh token only. Only
+  `src/api/session.ts` touches them.
 
 ## Documentation (ADR 0012)
 A ticket is done only with its docs: a new concept a backend developer would not know gets its page under

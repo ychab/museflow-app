@@ -1,0 +1,49 @@
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { HttpResponse, http as mock } from "msw";
+import { beforeEach, expect, test } from "vitest";
+
+import { openSession } from "../../src/api/session.ts";
+import { i18n } from "../../src/i18n/i18n.ts";
+import { defineFixture, respond } from "./api/generated/index.fixtures.ts";
+import { problem } from "./api/problem.ts";
+import { serve, server } from "./api/server.ts";
+import { openApp } from "./app.tsx";
+
+beforeEach(async () => {
+  await i18n.changeLanguage("en");
+  await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
+});
+
+test("an account that cannot load says so, and can be asked again", async () => {
+  serve(defineFixture("userMeGet", respond(403, problem(403, "account_inactive"))));
+  openApp("/account");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This account is disabled.");
+
+  serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByText("ada@example.com")).toBeVisible();
+});
+
+test("a logout the API does not hear still leaves this device", async () => {
+  serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  server.use(mock.post("http://api.test/api/v1/users/logout", () => HttpResponse.error()));
+  const router = openApp("/account");
+
+  fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+
+  await waitFor(() => expect(router.state.location.href).toBe("/login"));
+  expect(localStorage.getItem("museflow.refreshToken")).toBeNull();
+});
+
+test("another user who logs in never sees the data of the former one", async () => {
+  serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  openApp("/account");
+  expect(await screen.findByText("ada@example.com")).toBeVisible();
+
+  serve(defineFixture("userMeGet", { email: "grace@example.com" }));
+  await openSession({ access_token: "b", refresh_token: "s", expires_in: 900 });
+
+  expect(await screen.findByText("grace@example.com")).toBeVisible();
+  expect(screen.queryByText("ada@example.com")).not.toBeInTheDocument();
+});

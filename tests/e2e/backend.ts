@@ -1,7 +1,25 @@
+import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { promisify } from "node:util";
+
 import { expect } from "./test.ts";
 
-export const API_URL = "http://127.0.0.1:8010/api/v1";
 const MAILPIT_URL = "http://127.0.0.1:8035/api/v1";
+
+export type Account = { email: string; password: string };
+
+export const newAddress = () => `ada-${randomUUID()}@example.com`;
+
+/**
+ * Creates an account with the backend's own command, not by email: the API sends 5 emails an hour at most to one client,
+ * whichever test asks for them.
+ */
+export async function createAccount(): Promise<Account> {
+  const account = { email: newAddress(), password: "fictional-password" };
+  const command = ["museflow", "users", "create", "--email", account.email, "--password", account.password];
+  await promisify(execFile)("docker", ["exec", "museflow-e2e-app-1", ...command]);
+  return account;
+}
 
 /** Gives the link of the last email sent to an address, as the user would click it. Waits for the email. */
 export async function lastEmailLink(address: string): Promise<string> {

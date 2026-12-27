@@ -1,3 +1,12 @@
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createRootRoute({ component: Outlet });
+import { SessionWatcher } from "../features/auth/SessionWatcher.tsx";
+
+export const Route = createRootRoute({
+  component: () => (
+    <>
+      <SessionWatcher />
+      <Outlet />
+    </>
+  ),
+});
