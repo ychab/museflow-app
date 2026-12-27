@@ -1,9 +1,23 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
+const APP_NAME = "MuseFlow";
+
+/** The title of a screen, which is also the page's. A new screen starts here for a keyboard and a screen reader. */
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The button that led here is gone, and the focus with it. Once per screen: a new language must not move it.
+  useEffect(() => heading.current?.focus(), []);
+
+  useEffect(() => {
+    document.title = title === APP_NAME ? title : `${title} · ${APP_NAME}`;
+  }, [title]);
+
   return (
     <header className="flex flex-col gap-2.5 text-center">
-      <h1 className="text-3xl font-extrabold text-balance">{title}</h1>
+      <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
+        {title}
+      </h1>
       {children && <div className="flex flex-col gap-2.5 text-pretty text-soft">{children}</div>}
     </header>
   );

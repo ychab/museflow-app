@@ -30,6 +30,8 @@ address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
 | Open `/account` logged out, then log in | the account, not the home page |
 | Register an address, open the link of its email, choose a password | logged in at once |
 | Open that link a second time | an error that says what to do |
+| Register an address, then "Change the address" | the address still in its field |
+| Go through the login with the Tab key alone | a visible outline on each field and each button |
 | Change the language on the registration screen | every text changes, and the email comes in that language |
 | Open two tabs, log out in one | the other one goes back to the login |
 

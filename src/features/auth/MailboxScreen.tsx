@@ -23,7 +23,11 @@ export function MailboxScreen({ email, onLeave }: { email: string; onLeave: () =
     >
       <Heading title={t("mailbox.title")}>
         <p>
-          <Trans i18nKey="mailbox.sent" values={{ email }} components={{ strong: <strong className="text-ink" /> }} />
+          <Trans
+            i18nKey="mailbox.sent"
+            values={{ email }}
+            components={{ strong: <strong className="wrap-anywhere text-ink" /> }}
+          />
         </p>
         <p>{t("mailbox.nothing")}</p>
       </Heading>

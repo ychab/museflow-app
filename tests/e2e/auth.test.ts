@@ -25,6 +25,7 @@ test("a visitor registers through the link of the email, logs out, and logs in a
 
   const link = await lastEmailLink(account.email);
   expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3000\/register\/confirm#token=\S+$/);
+  const visited = await page.evaluate(() => history.length);
   await page.goto(link);
 
   // The secret has left the address, and the browser keeps it nowhere.
@@ -32,6 +33,8 @@ test("a visitor registers through the link of the email, logs out, and logs in a
   await expect(page).toHaveURL("/register/confirm");
   const kept = await page.evaluate(() => JSON.stringify([history.state, localStorage, sessionStorage]));
   expect(kept).not.toContain(new URL(link).hash.replace("#token=", ""));
+  // One page more, not two: the address with the secret was replaced, not left behind.
+  expect(await page.evaluate(() => history.length)).toBe(visited + 1);
 
   await page.getByLabel("Password").fill(account.password);
   await page.getByRole("button", { name: "Create my account" }).click();

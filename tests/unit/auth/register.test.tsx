@@ -4,6 +4,7 @@ import { beforeEach, expect, test } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
+import { forgetLinkToken } from "../../../src/features/auth/data/linkToken.ts";
 import { i18n } from "../../../src/i18n/i18n.ts";
 import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
@@ -14,6 +15,7 @@ const CONFIRM = "http://api.test/api/v1/users/register/confirm";
 
 beforeEach(async () => {
   await closeSession();
+  forgetLinkToken();
   await i18n.changeLanguage("en");
 });
 
@@ -39,7 +41,7 @@ test("an address the API refuses is said under the field", async () => {
   await askForTheLink();
 
   await waitFor(() => expect(screen.getByLabelText("Email")).toBeInvalid());
-  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter an email address");
 });
 
 test("the language chosen is the app's, the account's, and stays on this device", async () => {
@@ -93,14 +95,16 @@ test("the email can be sent again, until the API refuses", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("The email could not be sent.");
 });
 
-test.each(["Back", "Change the address"])("%s leads back to the form", async (name) => {
+test.each(["Back", "Change the address"])("%s leads back to the form, the address kept", async (name) => {
   serve(defineFixture("userRegister", {}));
   openApp("/register");
   await askForTheLink();
 
   fireEvent.click(await screen.findByRole("button", { name }));
 
-  expect(screen.getByRole("heading", { name: "Create an account" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Create an account" })).toHaveFocus();
+  expect(document.title).toBe("Create an account · MuseFlow");
+  expect(screen.getByLabelText("Email")).toHaveValue("ada@example.com");
 });
 
 test("the confirmation page without its link says to open it again", async () => {
@@ -120,6 +124,17 @@ test.each([
 
   expect(await screen.findByRole("alert")).toHaveTextContent(text);
   expect(screen.getByRole("link", { name: next })).toBeVisible();
+});
+
+test("a refused value the form does not show is said above the button", async () => {
+  serve(
+    defineFixture("userRegisterConfirm", respond(422, problem(422, "validation_error", [{ loc: ["body", "token"] }]))),
+  );
+  openApp("/register/confirm#token=a-secret");
+
+  await chooseAPassword();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on our side.");
 });
 
 test("a link opened while logged in replaces the session", async () => {

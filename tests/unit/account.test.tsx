@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 import { openSession } from "../../src/api/session.ts";
 import { i18n } from "../../src/i18n/i18n.ts";
@@ -31,6 +31,36 @@ test("a logout the API does not hear still leaves this device", async () => {
   const router = openApp("/account");
 
   fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+
+  await waitFor(() => expect(router.state.location.href).toBe("/login"));
+  expect(localStorage.getItem("museflow.refreshToken")).toBeNull();
+});
+
+test("a logout ends the session on the server too", async () => {
+  serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  const sent: (string | null)[] = [];
+  server.use(
+    mock.post("http://api.test/api/v1/users/logout", ({ request }) => {
+      sent.push(request.headers.get("Authorization"));
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const router = openApp("/account");
+
+  fireEvent.click(await screen.findByRole("button", { name: "Log out" }));
+
+  await waitFor(() => expect(router.state.location.href).toBe("/login"));
+  expect(sent).toEqual(["Bearer a"]);
+});
+
+test("a logout does not wait for an API that never answers", async () => {
+  serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  server.use(mock.post("http://api.test/api/v1/users/logout", () => new Promise<never>(() => undefined)));
+  const router = openApp("/account");
+  const button = await screen.findByRole("button", { name: "Log out" });
+  vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+
+  fireEvent.click(button);
 
   await waitFor(() => expect(router.state.location.href).toBe("/login"));
   expect(localStorage.getItem("museflow.refreshToken")).toBeNull();

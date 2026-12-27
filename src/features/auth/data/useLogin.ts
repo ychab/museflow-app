@@ -11,5 +11,9 @@ export function useLogin() {
       openSession(await userLogin({ username: credentials.email, password: credentials.password })),
   });
 
-  return { logIn: mutate, isPending, failure: error && toFailure(error) };
+  const failure = error && toFailure(error);
+  // The API calls `username` what the screen calls `email`.
+  const fields = failure?.fields.map((field) => (field === "username" ? "email" : field)) ?? [];
+
+  return { logIn: mutate, isPending, failure: failure && { ...failure, fields } };
 }

@@ -27,7 +27,7 @@ export function AccountScreen() {
       ) : (
         <dl className="flex min-h-13 items-center justify-between gap-4 border-y border-line">
           <dt className="font-semibold">{t("account.email")}</dt>
-          <dd className="min-w-0 truncate text-soft">
+          <dd className="min-w-0 py-3 wrap-anywhere text-soft">
             {me ? me.email : <output aria-label={t("loading")} className="block h-4 w-40 rounded bg-line" />}
           </dd>
         </dl>

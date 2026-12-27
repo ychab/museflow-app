@@ -3,13 +3,16 @@ import { useMutation } from "@tanstack/react-query";
 import { userLogout } from "../../../api/generated/museflow.ts";
 import { closeSession } from "../../../api/session.ts";
 
+/** Past this, the API is taken for silent: the next user of the device must not find the session open. */
+const TIMEOUT_MS = 5000;
+
 export function useLogout() {
   const { mutate, isPending } = useMutation({
     mutationFn: async () => {
       try {
-        await userLogout();
+        await userLogout({ signal: AbortSignal.timeout(TIMEOUT_MS) });
       } catch {
-        // Offline, or a session already over: a user who logs out leaves this device whatever the API says. Accepted
+        // Offline, too slow, or a session already over: a user who logs out leaves this device whatever the API says. Accepted
         // risk: the session, whose tokens are now forgotten, may live on the server until it expires.
       }
       await closeSession();

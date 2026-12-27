@@ -28,7 +28,11 @@ export function TextField({ label, hint, error, refused, ...input }: Props) {
         className="h-13 rounded-full border border-edge bg-card px-5 placeholder:text-soft aria-invalid:border-alert"
       />
       {note && (
-        <p id={`${id}-note`} className={isRefused ? "font-semibold text-alert" : "text-sm text-soft"}>
+        <p
+          id={`${id}-note`}
+          role={isRefused ? "alert" : undefined}
+          className={isRefused ? "font-semibold text-alert" : "text-sm text-soft"}
+        >
           {note}
         </p>
       )}
