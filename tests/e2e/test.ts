@@ -29,8 +29,8 @@ export const test = base.extend<Fixtures>({
 
   context: async ({ context, violations, inaccessible }, use) => {
     const check = accessibilityCheck(inaccessible);
-    // Playwright runs this before each action and each auto-waiting assertion on a locator: on every screen a test
-    // uses, once it shows what the test looks for, with no line in the test.
+    // Playwright runs this before each action and each try of an assertion on a locator, so on the screens a test uses,
+    // with no line in the test. It may see a screen still loading: the next one, or the end of the test, sees it loaded.
     context.on(
       "page",
       (page) => void page.addLocatorHandler(page.locator("body"), () => check(page), { noWaitAfter: true }),

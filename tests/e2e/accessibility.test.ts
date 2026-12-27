@@ -21,6 +21,42 @@ test("a field without its label is refused", async ({ page, inaccessible }) => {
 
   await email.evaluate((input: HTMLInputElement) => input.labels?.[0]?.replaceWith(input));
 
-  await expect(page.locator("input[type=email]")).toBeVisible();
+  await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
   expect(inaccessible.splice(0)).toContainEqual(expect.stringMatching(/^\/login: no label <input[^>]*type="email"/));
+});
+
+test("a text too faint in the light theme alone is refused", async ({ page, inaccessible }) => {
+  await page.goto("/login");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+
+  await title.evaluate((heading) => (heading.style.color = "#c9c4bc"));
+
+  await expect(title).toBeVisible();
+  expect(inaccessible.splice(0)).toEqual(["/login light: color-contrast h1"]);
+});
+
+test("a heading that skips a level is refused", async ({ page, inaccessible }) => {
+  await page.goto("/login");
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+
+  await title.evaluate((heading) => {
+    const skipped = document.createElement("h3");
+    skipped.textContent = "Skipped";
+    heading.after(skipped);
+  });
+
+  await expect(title).toBeVisible();
+  expect(inaccessible.splice(0)).toContainEqual(expect.stringMatching(/^\/login light: heading-order /));
+});
+
+test("what the check refuses fails the test", async ({ page }) => {
+  // Playwright passes this test only if it fails: the list is left as it is.
+  test.fail();
+  await page.goto("/login");
+  const email = page.getByLabel("Email");
+  await expect(email).toBeVisible();
+
+  await email.evaluate((input: HTMLInputElement) => input.labels?.[0]?.replaceWith(input));
 });
