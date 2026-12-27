@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { useLanguage } from "../../i18n/useLanguage.ts";
@@ -10,16 +9,19 @@ import { LanguagePicker } from "../../ui/LanguagePicker.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { useRegister } from "./data/useRegister.ts";
 import { EmailField } from "./EmailField.tsx";
-import { MailboxScreen } from "./MailboxScreen.tsx";
 
 export function RegisterScreen() {
   const { t } = useTranslation();
   const locale = useLanguage();
   const { register, isPending, failure } = useRegister();
-  const [address, setAddress] = useState("");
-  const [isSent, setIsSent] = useState(false);
+  const navigate = useNavigate();
+  const address = useLocation({ select: ({ state }) => state.email });
 
-  if (isSent) return <MailboxScreen email={address} onLeave={() => setIsSent(false)} />;
+  async function showMailbox(email: string) {
+    // Left in this entry too: the browser's Back finds the address typed.
+    await navigate({ to: "/register", state: { email }, replace: true });
+    await navigate({ to: "/register/sent", state: { email } });
+  }
 
   return (
     <Screen back={<Link to="/login">{t("register.back")}</Link>}>
@@ -30,8 +32,7 @@ export function RegisterScreen() {
         submitLabel={t("register.submit")}
         onSubmit={(values) => {
           const email = text(values, "email");
-          setAddress(email);
-          register({ email, locale }, { onSuccess: () => setIsSent(true) });
+          register({ email, locale }, { onSuccess: () => void showMailbox(email) });
         }}
         isPending={isPending}
         failure={failure}

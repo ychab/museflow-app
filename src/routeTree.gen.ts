@@ -14,6 +14,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
+import { Route as RegisterSentRouteImport } from './routes/register.sent'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,12 +41,18 @@ const RegisterConfirmRoute = RegisterConfirmRouteImport.update({
   path: '/register/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterSentRoute = RegisterSentRouteImport.update({
+  id: '/register/sent',
+  path: '/register/sent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/login': typeof LoginRoute
   '/register/confirm': typeof RegisterConfirmRoute
+  '/register/sent': typeof RegisterSentRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/login': typeof LoginRoute
   '/register/confirm': typeof RegisterConfirmRoute
+  '/register/sent': typeof RegisterSentRoute
   '/register': typeof RegisterIndexRoute
 }
 export interface FileRoutesById {
@@ -61,19 +69,33 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/login': typeof LoginRoute
   '/register/confirm': typeof RegisterConfirmRoute
+  '/register/sent': typeof RegisterSentRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/login' | '/register/confirm' | '/register/'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/login'
+    | '/register/confirm'
+    | '/register/sent'
+    | '/register/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/login' | '/register/confirm' | '/register'
+  to:
+    | '/'
+    | '/account'
+    | '/login'
+    | '/register/confirm'
+    | '/register/sent'
+    | '/register'
   id:
     | '__root__'
     | '/'
     | '/account'
     | '/login'
     | '/register/confirm'
+    | '/register/sent'
     | '/register/'
   fileRoutesById: FileRoutesById
 }
@@ -82,6 +104,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   LoginRoute: typeof LoginRoute
   RegisterConfirmRoute: typeof RegisterConfirmRoute
+  RegisterSentRoute: typeof RegisterSentRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
 }
 
@@ -122,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register/sent': {
+      id: '/register/sent'
+      path: '/register/sent'
+      fullPath: '/register/sent'
+      preLoaderRoute: typeof RegisterSentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -130,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   LoginRoute: LoginRoute,
   RegisterConfirmRoute: RegisterConfirmRoute,
+  RegisterSentRoute: RegisterSentRoute,
   RegisterIndexRoute: RegisterIndexRoute,
 }
 export const routeTree = rootRouteImport

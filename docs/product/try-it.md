@@ -31,6 +31,7 @@ address: its email arrives on `http://127.0.0.1:8035`. The API sends 5 emails an
 | Register an address, open the link of its email, choose a password | logged in at once |
 | Open that link a second time | an error that says what to do |
 | Register an address, then "Change the address" | the address still in its field |
+| Reload "Check your mailbox" | the same screen, on `/register/sent`, with your address |
 | Go through the login with the Tab key alone | a visible outline on each field and each button |
 | Go from one screen to another | the title of the tab follows |
 | Change the language on the registration screen | every text changes, and the email comes in that language |

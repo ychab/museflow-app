@@ -1,8 +1,8 @@
 import { type ReactNode, type SubmitEvent, useState } from "react";
 
 import type { Failure } from "../lib/failure.ts";
-import { buttonStyle } from "./buttonStyle.ts";
 import { ErrorBlock } from "./ErrorBlock.tsx";
+import { PendingButton } from "./PendingButton.tsx";
 
 type Props = {
   /** The fields. They get the names of those refused, by the browser or by the API. */
@@ -41,9 +41,9 @@ export function Form({ children, submitLabel, onSubmit, isPending, failure }: Pr
       {children(refused)}
       <div className="mt-auto flex flex-col gap-4">
         {failure && refused.length === 0 && <ErrorBlock failure={failure} />}
-        <button type="submit" disabled={isPending} className={buttonStyle("main")}>
+        <PendingButton type="submit" kind="main" isPending={isPending}>
           {submitLabel}
-        </button>
+        </PendingButton>
       </div>
     </form>
   );

@@ -2,7 +2,7 @@
 id: "0024"
 title: "The rest of the login's review"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0023"]
 decisions: []
@@ -22,3 +22,6 @@ What the reviewers found in the login (ticket 0013) and ticket 0023 left out.
 
 ## Done when
 - Each point is fixed, with a test that fails without it.
+
+## Result
+All five fixed. The owner chose the URL `/register/sent` and the text "One moment…" (ADR 0015).

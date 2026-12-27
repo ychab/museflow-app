@@ -22,6 +22,9 @@ test("a visitor registers through the link of the email, logs out, and logs in a
   await page.getByLabel("Email").fill(account.email);
   await page.getByRole("button", { name: "Get the link" }).click();
   await expect(page.getByRole("heading", { name: "Check your mailbox" })).toBeVisible();
+  await expect(page).toHaveURL("/register/sent");
+  await page.reload();
+  await expect(page.getByText(account.email)).toBeVisible();
 
   const link = await lastEmailLink(account.email);
   expect(link).toMatch(/^http:\/\/127\.0\.0\.1:3000\/register\/confirm#token=\S+$/);

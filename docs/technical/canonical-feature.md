@@ -42,7 +42,7 @@ path serves a logout, a session the API ended, and what another tab did.
 | `features/auth/data/useLogin.ts` | one action, whether it runs, how it failed | a use case |
 | `api/generated/` | one function per route of the API | a generated client |
 | `api/http.ts`, `api/session.ts` | the token on each call, its renewal | an `httpx` client with its authentication |
-| `ui/` | the form, the field, the error block, for every feature | |
+| `ui/` | the form, the field, the error block, the button that waits, for every feature | |
 | `i18n/locales/` | the texts, in three languages | the `.po` files |
 
 ## Errors

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { TextField } from "../../ui/TextField.tsx";
 
-export function EmailField({ refused, defaultValue }: { refused: string[]; defaultValue?: string }) {
+export function EmailField({ refused, defaultValue }: { refused: string[]; defaultValue?: string | undefined }) {
   const { t } = useTranslation();
 
   return (

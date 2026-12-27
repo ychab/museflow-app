@@ -4,17 +4,18 @@ import { beforeEach, expect, test } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
-import { forgetLinkToken } from "../../../src/features/auth/data/linkToken.ts";
+import { forgetLinkToken, readLinkToken } from "../../../src/features/auth/data/linkToken.ts";
 import { i18n } from "../../../src/i18n/i18n.ts";
 import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
 import { serve, server } from "../api/server.ts";
 import { openApp } from "../app.tsx";
+import { deferred } from "../deferred.ts";
 
 const CONFIRM = "http://api.test/api/v1/users/register/confirm";
 
 beforeEach(async () => {
-  await closeSession();
+  closeSession();
   forgetLinkToken();
   await i18n.changeLanguage("en");
 });
@@ -106,7 +107,7 @@ test.each(["Back", "Change the address"])("%s leads back to the form, the addres
 
   fireEvent.click(await screen.findByRole("button", { name }));
 
-  expect(screen.getByRole("heading", { name: "Create an account" })).toHaveFocus();
+  expect(await screen.findByRole("heading", { name: "Create an account" })).toHaveFocus();
   expect(document.title).toBe("Create an account · MuseFlow");
   expect(screen.getByLabelText("Email")).toHaveValue("ada@example.com");
 });
@@ -164,4 +165,73 @@ test("a link opened while logged in replaces the session", async () => {
 
   await waitFor(() => expect(router.state.location.href).toBe("/"));
   expect(localStorage.getItem("museflow.refreshToken")).toBe("new");
+});
+
+test("sending the email again says it waits", async () => {
+  serve(defineFixture("userRegister", {}));
+  openApp("/register");
+  await askForTheLink();
+  const button = await screen.findByRole("button", { name: "Send the email again" });
+  server.use(mock.post("http://api.test/api/v1/users/register", () => new Promise<never>(() => undefined)));
+
+  fireEvent.click(button);
+
+  await waitFor(() => expect(button).toHaveAccessibleName("One moment…"));
+});
+
+test("“Check your mailbox” has its own URL, without the address", async () => {
+  serve(defineFixture("userRegister", {}));
+  const router = openApp("/register");
+
+  await askForTheLink();
+
+  await waitFor(() => expect(router.state.location.href).toBe("/register/sent"));
+  expect(screen.getByText("ada@example.com")).toBeVisible();
+});
+
+test("the browser's Back leads to the form, the address kept", async () => {
+  serve(defineFixture("userRegister", {}));
+  const router = openApp("/register");
+  await askForTheLink();
+  await screen.findByRole("heading", { name: "Check your mailbox" });
+
+  router.history.back();
+
+  await screen.findByRole("heading", { name: "Create an account" });
+  expect(screen.getByLabelText("Email")).toHaveValue("ada@example.com");
+});
+
+test("“Check your mailbox” without an address leads to the form", async () => {
+  const router = openApp("/register/sent");
+
+  expect(await screen.findByRole("heading", { name: "Create an account" })).toBeVisible();
+  expect(router.state.location.href).toBe("/register");
+});
+
+test("the confirmation page keeps its form while the app opens", async () => {
+  const held = deferred();
+  let lock: Promise<unknown> = Promise.resolve();
+  server.use(
+    mock.post(CONFIRM, async () => {
+      // Holds the session back once the account is created, as a renewal of another tab would.
+      await new Promise<void>((taken) => {
+        lock = navigator.locks.request("museflow.session", () => {
+          taken();
+          return held.promise;
+        });
+      });
+      return HttpResponse.json({ access_token: "new", refresh_token: "new", expires_in: 900 }, { status: 201 });
+    }),
+  );
+  const router = openApp("/register/confirm#token=a-secret");
+  await chooseAPassword();
+  await waitFor(() => expect(readLinkToken()).toBeNull());
+
+  // Draws the screen again.
+  await i18n.changeLanguage("fr");
+
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Choisissez un mot de passe");
+  held.resolve();
+  await lock;
+  await waitFor(() => expect(router.state.location.href).toBe("/"));
 });

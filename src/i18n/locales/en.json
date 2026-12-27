@@ -56,6 +56,7 @@
     "logout": "Log out"
   },
   "loading": "Loading",
+  "pending": "One moment…",
   "error": {
     "retry": "Try again",
     "wait_one": "Try again in {{count}} minute.",

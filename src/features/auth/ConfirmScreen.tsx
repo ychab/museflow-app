@@ -7,13 +7,11 @@ import { Form } from "../../ui/Form.tsx";
 import { Heading } from "../../ui/Heading.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { TextField } from "../../ui/TextField.tsx";
-import { readLinkToken } from "./data/linkToken.ts";
 import { useConfirmRegistration } from "./data/useConfirmRegistration.ts";
 
 export function ConfirmScreen() {
   const { t } = useTranslation();
-  const { confirm, isPending, failure } = useConfirmRegistration();
-  const token = readLinkToken();
+  const { token, confirm, isPending, failure } = useConfirmRegistration();
 
   const newLink = (
     <Link to="/register" className={buttonStyle("ghost")}>

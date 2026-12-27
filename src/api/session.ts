@@ -6,7 +6,8 @@ import { ApiError, request } from "./request.ts";
  * in the memory of each one.
  *
  * The API takes a refresh token sent twice for a stolen copy, and ends the session. Hence the one rule of this file: the
- * stored token is read and replaced under a lock that every tab shares, never outside it.
+ * stored token is read and replaced under a lock that every tab shares. Forgetting it alone does not wait for the lock: a
+ * logout must not wait for a renewal, which checks that its token is still there before it writes anything.
  *
  * Accepted risk: a refresh cut after the API answered loses the new token. The next one sends the former token, and the
  * user logs in again.
@@ -14,6 +15,8 @@ import { ApiError, request } from "./request.ts";
 
 const REFRESH_TOKEN = "museflow.refreshToken";
 const LOCK = "museflow.session";
+/** Tells the other tabs why the token left: the browser only tells them that it did. */
+const LOGGED_OUT_BECAUSE = "museflow.loggedOutBecause";
 /** Renewed a little early: a token must not expire on its way to the API. */
 const MARGIN_MS = 30_000;
 /** A refresh that never ends would hold the lock, and every tab with it. */
@@ -66,12 +69,13 @@ export async function getAccessToken(refused?: string): Promise<string | null> {
           body: JSON.stringify({ refresh_token: refreshToken } satisfies TokenRefreshRequest),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
+        if (localStorage.getItem(REFRESH_TOKEN) !== refreshToken) return null;
         store(tokens);
         return tokens.access_token;
       } catch (error) {
         // Anything else (no network, a restart of the API) says nothing of the session: it is kept.
         if (!(error instanceof ApiError && (error.status === 401 || error.status === 422))) throw error;
-        drop("ended");
+        if (localStorage.getItem(REFRESH_TOKEN) === refreshToken) drop("ended");
         return null;
       }
     })
@@ -89,8 +93,8 @@ export async function openSession(tokens: TokenResponse): Promise<void> {
 }
 
 /** Forgets the session on this device. The API is told apart, by a logout. */
-export async function closeSession(): Promise<void> {
-  await navigator.locks.request(LOCK, () => drop("closed"));
+export function closeSession(): void {
+  drop("closed");
 }
 
 /** Forgets the session the API said is over, unless another one replaced it since. */
@@ -113,6 +117,8 @@ function store(tokens: TokenResponse) {
 function drop(why: "closed" | "ended") {
   access = null;
   whyLoggedOut = why;
+  // Written first: the other tabs read it when they learn that the token left.
+  localStorage.setItem(LOGGED_OUT_BECAUSE, why);
   localStorage.removeItem(REFRESH_TOKEN);
   notify();
 }
@@ -130,7 +136,8 @@ addEventListener("storage", ({ key, oldValue, newValue }) => {
 
   if (newValue === null) {
     access = null;
-    whyLoggedOut = "closed";
+    // Nothing to read once the whole storage is emptied: a logout.
+    whyLoggedOut = localStorage.getItem(LOGGED_OUT_BECAUSE) === "ended" ? "ended" : "closed";
   }
   notify();
 });
