@@ -28,7 +28,7 @@ install:  ## Install Node.js, the dependencies exactly as locked, the test brows
 	git config core.hooksPath .githooks
 
 outdated:  ## List outdated dependencies
-	pnpm outdated
+	pnpm outdated -r
 
 
 #####
@@ -110,7 +110,7 @@ coverage:  ## Add up the coverage of the last runs, in coverage/index.html, and 
 
 .PHONY: docs-serve docs-build
 
-docs-serve:  ## Serve the documentation with live reload: http://127.0.0.1:3002
+docs-serve:  ## Serve the documentation with live reload: http://127.0.0.1:3002/museflow-app/
 	pnpm --filter museflow-docs dev
 
 docs-build:  ## Build the documentation, a broken link fails it

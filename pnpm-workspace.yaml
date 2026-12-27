@@ -12,5 +12,3 @@ skills:
 allowBuilds:
   # Its script only swaps a launcher for the native binary, to start faster. orval works without it.
   esbuild: false
-  # Its script builds libvips from source when no prebuilt binary fits. The docs site builds without it.
-  sharp: false
