@@ -2,7 +2,7 @@
 id: "0033"
 title: "Clean up after a merge"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: []
 decisions: []
