@@ -67,6 +67,8 @@ api-sync:  ## Fetch the API's schema at api/BACKEND_SHA and generate the client 
 .PHONY: lint format
 
 lint:  ## Check the types, the lint rules, the layers, what nothing uses, the format, the generated API client and the docs
+	# Astro writes the types of its virtual modules, which oxlint reads: a fresh clone has none
+	pnpm --filter museflow-docs exec astro sync
 	pnpm exec tsc -b
 	pnpm exec oxlint
 	pnpm exec depcruise src --output-type err-long
