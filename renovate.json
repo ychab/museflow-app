@@ -3,7 +3,6 @@
   "enabledManagers": ["npm", "github-actions"],
   "timezone": "Europe/Paris",
   "schedule": ["after 6pm on friday"],
-  "dependencyDashboard": { "enabled": true },
   "labels": ["dependencies", "chore"],
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
