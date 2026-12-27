@@ -10,4 +10,4 @@ Then:
 
 - The merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
   `STATUS.md`.
-- Name the next ticket in `STATUS.md`, and wait for the owner's go before designing it.
+- Tell the owner the next ticket, from `STATUS.md`, and wait for his go. Change no file on the base.
