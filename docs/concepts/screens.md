@@ -16,14 +16,15 @@ The consequence that surprises: **the code never changes the page.** It changes 
 
 ```tsx
 export function RegisterScreen() {
-  const [sentTo, setSentTo] = useState<string | null>(null);     // the state, and the function that changes it
+  const [address, setAddress] = useState("");                    // the state, and the function that changes it
+  const [isSent, setIsSent] = useState(false);
 
-  if (sentTo !== null) return <MailboxScreen email={sentTo} />;  // the email left: another screen
-  return <Form onSubmit={... setSentTo(email) ...} />;           // otherwise, the form
+  if (isSent) return <MailboxScreen email={address} />;           // the email left: another screen
+  return <Form onSubmit={... setIsSent(true) ...} />;            // otherwise, the form
 }
 ```
 
-Nothing says "hide the form, show the mailbox". `setSentTo` changes the state, React calls the function again, and it
+Nothing says "hide the form, show the mailbox". `setIsSent` changes the state, React calls the function again, and it
 returns something else.
 
 ## Hooks
@@ -31,6 +32,16 @@ returns something else.
 A function whose name starts with `use` is a **hook**: it plugs the component into something that lives longer than one
 call. `useState` keeps a value; `useTranslation` gives the texts and runs the component again when the language changes. A
 hook is called at the top of the component, never in an `if`: React tells them apart by their order.
+
+`useEffect` runs code after the page has changed, to act on what React does not hold: the title of the tab, the focus, the
+events of another tab. `useRef` gives it the element of the page.
+
+## What a new page used to do
+
+With a classic site, each page the server sends starts afresh: the browser takes its title, and a screen reader reads it from
+the top. Here no page is loaded, only a function called again: the button just pressed disappears, and with it the place where
+the keyboard was. `ui/Heading` does the browser's work: it names the tab and takes the focus. That is why each screen starts
+with it.
 
 ## Data from the API
 

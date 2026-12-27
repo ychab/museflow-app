@@ -58,11 +58,12 @@ test("a logout does not wait for an API that never answers", async () => {
   server.use(mock.post("http://api.test/api/v1/users/logout", () => new Promise<never>(() => undefined)));
   const router = openApp("/account");
   const button = await screen.findByRole("button", { name: "Log out" });
-  vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
 
   fireEvent.click(button);
 
   await waitFor(() => expect(router.state.location.href).toBe("/login"));
+  expect(timeout).toHaveBeenCalledWith(5000);
   expect(localStorage.getItem("museflow.refreshToken")).toBeNull();
 });
 

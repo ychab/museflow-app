@@ -15,5 +15,11 @@ export function useConfirmRegistration() {
     },
   });
 
-  return { confirm: mutate, isPending, failure: error && toFailure(error) };
+  const failure = error && toFailure(error);
+  // A damaged link, too long to be a secret: for the user, a link that no longer works.
+  if (failure?.fields.includes("token")) {
+    return { confirm: mutate, isPending, failure: { ...failure, code: "link_invalid", fields: [] } };
+  }
+
+  return { confirm: mutate, isPending, failure };
 }

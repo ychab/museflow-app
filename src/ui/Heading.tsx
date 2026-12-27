@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
-const APP_NAME = "MuseFlow";
+import { APP_NAME } from "../lib/appName.ts";
 
 /** The title of a screen, which is also the page's. A new screen starts here for a keyboard and a screen reader. */
 export function Heading({ title, children }: { title: string; children?: ReactNode }) {

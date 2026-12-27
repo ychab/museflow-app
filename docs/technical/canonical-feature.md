@@ -51,7 +51,8 @@ The screen never decides what an error says.
 
 1. `request.ts` throws an `ApiError`, with the API's `code`.
 2. `failure.ts` turns it into a `Failure`: the code, the time to wait, the refused fields. No answer at all gives `network`.
-3. `Form` puts it in its place: a refused field under it, anything else in a block above the button.
+3. `Form` puts it in its place: a refused field under it, anything else in a block above the button, a refused
+   field the form does not show included.
 4. `ErrorBlock` translates `error.code.<code>`. A code with no text shows "Something went wrong on our side".
 
 **To support a new code, add its text to the three language files.** Nothing else.
@@ -71,4 +72,6 @@ The screen never decides what an error says.
   and the router keeps the raw value.
 - **A screen that leaves is still there for an instant.** In an e2e test, wait for the next screen's title before filling a
   field that both have.
+- **The API names a field its own way.** The login's `username` is the screen's `email`: the hook of `data/` translates it, or
+  the error shows in the wrong place.
 - **Offline, TanStack Query waits without a word.** `queryClient.ts` turns this off: the call fails, and the user reads why.

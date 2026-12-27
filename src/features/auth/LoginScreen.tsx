@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
+import { APP_NAME } from "../../lib/appName.ts";
 import { text } from "../../lib/text.ts";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { Form } from "../../ui/Form.tsx";
@@ -10,8 +11,6 @@ import { TextField } from "../../ui/TextField.tsx";
 import { useLogin } from "./data/useLogin.ts";
 import { EmailField } from "./EmailField.tsx";
 
-// A name, the same in every language.
-const APP_NAME = "MuseFlow";
 const COVERS = ["orange", "teal", "pink", "sand", "blue", "violet", "gold", "green"];
 
 export function LoginScreen({ hasEnded }: { hasEnded: boolean }) {
