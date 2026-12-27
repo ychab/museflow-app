@@ -58,7 +58,7 @@ request is shipped or answered. Entry 29 came with the Profile screen; it blocks
 | 27 | P3 | The copy of a playlist at the provider made optional | dropped by the owner (2026-12-26), the copy stays: ychab/museflow#562, to close |
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
 | 29 | P3 | The dates of an era as fields | open: ychab/museflow#638 |
-| 30 | P1 | An allowed origin that a browser really sends | open: ychab/museflow#637, a workaround is in place |
+| 30 | P1 | An allowed origin that a browser really sends | done: ychab/museflow#637 |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -358,8 +358,8 @@ curl -i -X OPTIONS http://127.0.0.1:8010/api/v1/users/register \
 **Wanted:** the origins without their trailing slash (`str(origin).rstrip("/")`), and a test that sends a preflight from a
 listed origin.
 
-**Workaround:** `tests/e2e/compose.yml` allows `"*"` on the e2e stack. It goes away with the first pinned commit that has
-the fix: until then, the e2e tests do not prove that the API accepts the app's origin and no other.
+**Shipped** on 2026-12-27 in ychab/museflow@75fb9a37, now the pinned commit. The workaround (`"*"` on the e2e stack) is gone:
+the browser tests run with the app's origin listed by its URL, as in production.
 
 ### 18. Later, not now — P3
 Noted to avoid surprises, none needed for wave 1:

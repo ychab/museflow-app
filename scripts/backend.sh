@@ -22,5 +22,4 @@ if ! cmp --silent "$backend/openapi.json" api/openapi.json; then
     exit 1
 fi
 
-exec make --no-print-directory -C "$backend" "$@" \
-    E2E_COMPOSE="docker compose -p museflow-e2e -f docker-compose.yml -f e2e/compose.yml -f ../../tests/e2e/compose.yml"
+exec make --no-print-directory -C "$backend" "$@"
