@@ -70,7 +70,8 @@ only a reader can check goes in the reviewer that holds it; one a tool can check
 ## Manual tests
 The owner judges by using the app. Each pull request ends with a **How to test by hand** section, and so does the message that
 announces it: the command that starts the app, the account and the data to use, then numbered steps, each with what he should
-see. It covers what this pull request changes and nothing else; "nothing to try" when the user sees no change.
+see. The stack is the e2e one, whose data is thrown away: prepare the data the feature needs, and say where the emails (Mailpit,
+`http://127.0.0.1:8035`) and the logs are (`./scripts/backend.sh e2e-logs`). It covers what this pull request changes and nothing else; "nothing to try" when the user sees no change.
 
 ## Workflow (ADR 0009)
 
