@@ -4,8 +4,7 @@ coverage/
 dist-e2e/
 .cache/
 .e2e/
-site/
-.venv/
+.astro/
 .env
 .env.*
 !.env.example

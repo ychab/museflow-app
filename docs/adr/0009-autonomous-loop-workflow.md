@@ -1,4 +1,6 @@
-# 0009. The autonomous loop: local backlog, waves, blocking decisions
+---
+title: "0009. The autonomous loop: local backlog, waves, blocking decisions"
+---
 
 - **Status:** Accepted, amended by 0018 (the updates of the dependencies)
 - **Date:** 2026-12-03

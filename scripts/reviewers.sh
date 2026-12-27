@@ -15,7 +15,7 @@ while IFS= read -r file; do
         # Every source runs in the browser, beside the tokens. The tests are read against it, and the docs too
         src/*) for reviewer in architecture security test docs; do files[$reviewer]+=" $file"; done ;;
         tests/*) files[test]+=" $file" ;;
-        *.md | zensical.toml) files[docs]+=" $file" ;;
+        *.md) files[docs]+=" $file" ;;
         # The tools, the dependencies, the workflows, the headers, the page
         *) for reviewer in architecture security; do files[$reviewer]+=" $file"; done ;;
     esac

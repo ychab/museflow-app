@@ -3,6 +3,9 @@
 # The API the app calls, compiled into it. Another one: make run VITE_API_URL=http://127.0.0.1:8010
 export VITE_API_URL ?= http://127.0.0.1:8000
 
+# Astro, which builds the documentation, reports its use otherwise
+export ASTRO_TELEMETRY_DISABLED = 1
+
 
 ################
 # Help
@@ -19,10 +22,9 @@ help:
 
 .PHONY: install outdated
 
-install:  ## Install Node.js, the dependencies exactly as locked, the test browser, the docs tool and the git hooks
+install:  ## Install Node.js, the dependencies exactly as locked, the test browser and the git hooks
 	pnpm install --frozen-lockfile
 	pnpm exec playwright install chromium
-	uv sync --locked
 	git config core.hooksPath .githooks
 
 outdated:  ## List outdated dependencies
@@ -109,7 +111,7 @@ coverage:  ## Add up the coverage of the last runs, in coverage/index.html, and 
 .PHONY: docs-serve docs-build
 
 docs-serve:  ## Serve the documentation with live reload: http://127.0.0.1:3002
-	uv run zensical serve --dev-addr 127.0.0.1:3002
+	pnpm --filter museflow-docs dev
 
 docs-build:  ## Build the documentation, a broken link fails it
-	uv run zensical build --clean --strict
+	pnpm --filter museflow-docs build

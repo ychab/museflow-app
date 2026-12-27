@@ -1,4 +1,6 @@
-# 0006. Static hosting, `app.` and `api.` subdomains, a strict CSP
+---
+title: "0006. Static hosting, app. and api. subdomains, a strict CSP"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-04

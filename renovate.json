@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["npm", "pep621", "github-actions"],
+  "enabledManagers": ["npm", "github-actions"],
   "timezone": "Europe/Paris",
   "schedule": ["after 6pm on friday"],
   "dependencyDashboard": { "enabled": true },
@@ -56,9 +56,9 @@
       "groupName": "github-actions"
     },
     {
-      "description": "The Python versions the docs tool accepts are our choice",
-      "matchDepTypes": ["requires-python"],
-      "enabled": false
+      "description": "astro-mermaid, which draws the diagrams of the docs, does not take mermaid 13 yet",
+      "matchDepNames": ["mermaid"],
+      "allowedVersions": "<13"
     }
   ]
 }

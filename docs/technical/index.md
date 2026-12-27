@@ -1,4 +1,6 @@
-# Technical
+---
+title: "Technical"
+---
 
 ## The app in one picture
 
@@ -19,6 +21,7 @@ The host only gives files. Everything that has a state lives in the browser or b
 | Question | Page |
 |---|---|
 | Which tools, and why? | [ADR 0016, the stack](../adr/0016-stack.md) |
+| What builds these pages? | [ADR 0019, the documentation site](../adr/0019-documentation-site-starlight.md) |
 | Which folder does this code go in? | [ADR 0017, the layers](../adr/0017-code-layering.md) |
 | How does the app follow the API? | [ADR 0004, the pinned contract](../adr/0004-api-contract-pinned-openapi.md) |
 | What does a feature look like, from the screen to the API? | [The canonical feature](canonical-feature.md) |

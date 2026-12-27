@@ -1,4 +1,6 @@
-# 0008. Decision rights between the owner and the agents
+---
+title: "0008. Decision rights between the owner and the agents"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-03

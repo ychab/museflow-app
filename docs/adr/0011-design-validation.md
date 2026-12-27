@@ -1,4 +1,6 @@
-# 0011. Design: a direction first, wireframes per epic, a UX review per ticket
+---
+title: "0011. Design: a direction first, wireframes per epic, a UX review per ticket"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-03

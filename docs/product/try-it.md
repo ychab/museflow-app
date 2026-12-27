@@ -1,4 +1,6 @@
-# Try the app
+---
+title: "Try the app"
+---
 
 ```
 make demo        # the app, on http://127.0.0.1:3000

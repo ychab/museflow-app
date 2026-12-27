@@ -1,4 +1,6 @@
-# A single-page app
+---
+title: "A single-page app"
+---
 
 **In one sentence:** the server gives the same nearly empty page whatever the address, and a program inside the browser draws
 every screen.

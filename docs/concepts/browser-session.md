@@ -1,4 +1,6 @@
-# A session in the browser
+---
+title: "A session in the browser"
+---
 
 **In one sentence:** the app keeps two tokens, and the tabs take turns to renew them, because the API takes a refresh token
 sent twice for a theft.

@@ -1,4 +1,6 @@
-# 0005. Test strategy: e2e on the real stack, unit tests on a mocked API, 100% coverage
+---
+title: "0005. Test strategy: e2e on the real stack, unit tests on a mocked API, 100% coverage"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-04

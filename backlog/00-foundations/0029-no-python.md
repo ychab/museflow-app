@@ -2,7 +2,7 @@
 id: "0029"
 title: No Python in the repository
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: []
 decisions: []
@@ -33,13 +33,11 @@ Not tried: the live reload of the dev server through the symbolic link.
 4. `make docs-serve`, `docs-build` and `install`, `ci.yml`, `docs.yml`, `renovate.json`, `scripts/reviewers.sh`,
    `.gitignore`, `README.md` and `AGENTS.md` follow; `pyproject.toml`, `uv.lock` and `zensical.toml` go.
 5. An ADR records the tool.
-6. `gen.py` becomes `gen.mjs`, run by `pnpm exec node`; `render-rows.sh` takes its screenshots with Playwright, already
-   a dependency, instead of Python and Chrome. From the same canvas files, the old and the new `gen` write the same
-   screens and the same `canvas.json`.
+
+The mockup tools stay as they are, Python included, until ticket 0030 deletes them (the owner, 2026-12-27).
 
 ## Done when
-- The repository holds no `.py` file, no `pyproject.toml`, no `uv.lock`, and nothing calls `python` or `uv`.
+- No `pyproject.toml`, no `uv.lock`, and no command of the project calls `python` or `uv`.
 - `make install` then `make lint` pass on a machine without `uv`.
 - `make lint` fails on a broken link and on a broken anchor.
 - The published site has the same menu as before and shows its diagrams, and the pages still read well on GitHub.
-- `gen.mjs` writes the same files as `gen.py` did from the same inputs.

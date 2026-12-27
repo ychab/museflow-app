@@ -1,4 +1,6 @@
-# 0010. The loop runs in a dedicated container
+---
+title: "0010. The loop runs in a dedicated container"
+---
 
 - **Status:** Accepted
 - **Date:** 2026-12-03

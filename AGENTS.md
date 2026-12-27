@@ -54,7 +54,9 @@ never from Playwright: its coverage would be lost, and so would the check that n
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `make run` first.
 
 ## Docs
-`make docs-serve`; a new page goes in the `nav` of `zensical.toml`. `make lint` fails on a broken link.
+`make docs-serve`. The pages are in `docs/`, the site that shows them in `website/` (ADR 0019). A page starts with its `title`
+in a frontmatter, not with a `#` heading, and links to another by its relative `.md` path; a new one goes in the
+`sidebar` of `website/astro.config.mjs`. `make lint` fails on a broken link or anchor.
 `.github/workflows/docs.yml` publishes the site on each push to `main`.
 
 ## Gates
