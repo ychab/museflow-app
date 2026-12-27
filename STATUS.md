@@ -5,7 +5,7 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** not built yet
 - **Running:** nothing
-- **Waiting for the owner:** the review of 0031
+- **Waiting for the owner:** nothing
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -13,9 +13,10 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0010, the CSP and the security headers; 0011, the documentation site;
   0013, the reviewer agents;
   0017, the protection of `main`; 0019, the continuous integration;
-  0021, 0022 (the demo command), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project
+  0021, 0022 (the demo command), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project; 0030, the mockup tools dropped, the last Python;
+  0031, the commands in `package.json`
 - **Backend:** every request is shipped or answered but 29, open as ychab/museflow#638
   (`backlog/backend-requests.md`)
-- **In review:** 0031, the commands in `package.json`
+- **In review:** nothing
 - **Next:** 0032, the backend without `enrich import`; 0026, two ways to try the app; 0028, the accessibility check; then
-  0012, the container of the loop; 0030, dropping the mockup tools, when the owner says
+  0012, the container of the loop
