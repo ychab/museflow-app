@@ -35,7 +35,11 @@ The tests
 ## Result
 Fixed: 1, 2, 3, 5, 6, 9, 10, 13, and the errors of the fields (4). The outline (2) and the long address (6) are styles: no
 test measures them. Left to ticket 0024, as each one adds a text, a route or a message between the tabs: the button that
-waits (4), 7, 8, 11, 12.
+waits (4), 7, 11. Point 12 goes with them: read in the code, never seen, and its order with the guards needs care. Point 8
+waits for the owner (ticket 0025).
+
+The reviewers read these fixes too: 1 BLOCKER (a test that proved nothing) and 14 WARNING, some found twice. All fixed but
+one, moved to ticket 0024: a logout that must first renew its token still waits for that.
 
 ## Done when
 - Each point is fixed with a test that fails without it, or answered above with the reason why not.

@@ -52,6 +52,7 @@ The whole protection is in the order: **take the lock, then read**. A tab that r
 | The network is down | keeps the session, and says it cannot reach MuseFlow |
 | The API refuses the refresh token, or says the session has ended | forgets the tokens, shows the login with the reason, then comes back to the screen |
 | The user logs out in another tab | this tab goes to the login too: the browser tells it that `localStorage` changed |
+| The user logs out and the API does not hear it | the device forgets the tokens; on the server, the session may live until it expires: an accepted risk |
 | The connection is cut between the API's answer and its arrival | the new token is lost and the user logs in again: an accepted risk ([ADR 0007](../adr/0007-authentication-tokens.md)) |
 
 ## See it yourself

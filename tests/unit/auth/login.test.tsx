@@ -40,7 +40,11 @@ test("an empty field is refused under it, in the app's language, without a call"
   expect(email).toHaveAccessibleDescription("Enter an email address, such as you@example.com.");
   expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Enter your password.");
   expect(screen.getAllByRole("alert")).toHaveLength(2);
-  expect(calls).toBe(0);
+
+  // The one call is the form filled in: a call made by the first click would be here too by now.
+  await logIn();
+  expect(await screen.findByText(/We cannot reach MuseFlow/)).toBeVisible();
+  expect(calls).toBe(1);
 });
 
 test("the fields the API refuses are said under them, whatever the API calls them", async () => {
@@ -65,12 +69,15 @@ test("the password is forgotten with the login screen", async () => {
     ),
   );
   const queryClient = createQueryClient();
+  document.title = "The former page";
   const router = openApp("/login", queryClient);
+  await waitFor(() => expect(document.title).toBe("MuseFlow"));
 
   await logIn();
 
   await waitFor(() => expect(router.state.location.href).toBe("/"));
-  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]));
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveFocus();
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]), { timeout: 3000 });
 });
 
 test.each([

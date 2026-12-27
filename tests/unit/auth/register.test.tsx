@@ -54,8 +54,12 @@ test("the language chosen is the app's, the account's, and stays on this device"
   );
   openApp("/register");
 
-  fireEvent.change(await screen.findByLabelText("Language"), { target: { value: "fr" } });
+  const picker = await screen.findByLabelText("Language");
+  picker.focus();
+  fireEvent.change(picker, { target: { value: "fr" } });
   fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "ada@example.com" } });
+  await waitFor(() => expect(document.title).toBe("Créer un compte · MuseFlow"));
+  expect(picker).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "Recevoir le lien" }));
 
   expect(await screen.findByRole("heading", { name: "Regardez vos emails" })).toBeVisible();
@@ -126,13 +130,23 @@ test.each([
   expect(screen.getByRole("link", { name: next })).toBeVisible();
 });
 
-test("a refused value the form does not show is said above the button", async () => {
+test("a damaged link is a link that no longer works", async () => {
   serve(
     defineFixture("userRegisterConfirm", respond(422, problem(422, "validation_error", [{ loc: ["body", "token"] }]))),
   );
   openApp("/register/confirm#token=a-secret");
 
   await chooseAPassword();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("This link no longer works");
+  expect(screen.getByRole("link", { name: "Get a new link" })).toBeVisible();
+});
+
+test("a refused value the form does not show is said above the button", async () => {
+  serve(defineFixture("userRegister", respond(422, problem(422, "validation_error", [{ loc: ["body", "locale"] }]))));
+  openApp("/register");
+
+  await askForTheLink();
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on our side.");
 });

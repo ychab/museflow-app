@@ -17,10 +17,8 @@ What the reviewers found in the login (ticket 0013) and ticket 0023 left out.
 3. A session the API ended says why in every tab, and each one leads back to its screen. Today, only the tab that met the
    refusal does.
 4. The confirmation page never shows "open the link again" while the app opens after a success. Read in the code, not seen.
-5. "This account is disabled" says what to do. The owner gives the contact.
-6. After a logout, a screen asked for is not opened again after the next login: `guards.ts` chose it for a shared device,
-   ADR 0015 says the opposite without an exception. The owner decides.
+5. A logout that must first renew an expired token waits for it, up to 15 s if the API is silent. The device must forget the
+   session after 5 s in this case too.
 
 ## Done when
-- Points 1 to 4 are fixed, each with a test that fails without it.
-- Points 5 and 6 follow the owner's answers.
+- Each point is fixed, with a test that fails without it.
