@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Once the pull request of the current branch is merged: back on its base, up to date, the branch deleted. GitHub
+# deletes the remote branch by itself (a setting of the repository).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+refuse() {
+    echo "$1: nothing done" >&2
+    exit 1
+}
+
+branch=$(git branch --show-current)
+[[ -n $branch && $branch != main ]] || refuse "Check out the merged branch first"
+
+# On its own line: a branch without a pull request must stop the script
+pr=$(gh pr view "$branch" --json number,state,baseRefName,headRefOid -q '"\(.number) \(.state) \(.baseRefName) \(.headRefOid)"')
+read -r number state base head <<<"$pr"
+[[ $state == MERGED ]] || refuse "PR #$number of $branch is $state, not merged"
+[[ -z $(git status --porcelain) ]] || refuse "Uncommitted changes on $branch"
+
+git fetch --quiet --prune origin
+# The branch is deleted by force below: a commit made after the last push would be lost
+git merge-base --is-ancestor HEAD "$head" || refuse "$branch has commits that PR #$number does not"
+
+git switch --quiet "$base"
+git pull --quiet --ff-only
+# Merged by squash or rebase, its commits have new IDs: git can't see it merged, hence -D
+git branch --quiet -D "$branch"
+echo "On $base at $(git log --oneline -1), $branch deleted"

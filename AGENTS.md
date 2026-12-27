@@ -109,6 +109,7 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 ## Git
 - `main` only receives merged waves, by the owner, and the updates Renovate merges (ADR 0018). A wave builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`,
   branched from the wave branch and merged back by the loop when its gates and reviewers are green.
+- Once the owner has merged a pull request, `/post-merge` cleans up.
 - Conventional commits, scoped by theme: `feat(auth): …`, `fix(playlist): …`, `test(…)`, `docs(…)`, `chore(…)`,
   `refactor(…)`. A commit that closes a ticket ends with `Ticket: NNNN`.
 - Never commit secrets, real user data (listening history, taste profiles, emails), nor a `.env`. Fixtures are

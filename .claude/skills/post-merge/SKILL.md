@@ -1,0 +1,13 @@
+---
+name: post-merge
+description: Cleans up after the owner merged the pull request of the current branch - back on its base, pulled, the branch deleted. Use when the owner says a pull request is merged.
+---
+
+Run `./scripts/post-merge.sh` on the merged branch. It refuses when the pull request is not merged, the tree is not
+clean, or the branch has a commit the pull request does not: tell the owner why rather than forcing it.
+
+Then:
+
+- The merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
+  `STATUS.md`.
+- Name the next ticket in `STATUS.md`, and wait for the owner's go before designing it.
