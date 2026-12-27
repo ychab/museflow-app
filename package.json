@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "pnpm typecheck && pnpm lint && pnpm lint:layers && pnpm lint:unused && pnpm format:check && pnpm api:check && pnpm docs:build",
-    "typecheck": "pnpm docs:typegen && tsc -b",
+    "typecheck": "tsc -b",
     "lint": "pnpm docs:typegen && oxlint",
     "lint:fix": "pnpm lint --fix",
     "lint:layers": "depcruise src --output-type err-long",

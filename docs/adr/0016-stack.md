@@ -2,7 +2,7 @@
 title: "0016. The stack: React and TypeScript, built to static files by Vite"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by 0020 (the commands)
 - **Date:** 2026-12-26
 - **Decided by:** agent
 
