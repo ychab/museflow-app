@@ -24,4 +24,4 @@ A: it exists, and holds the data already. B only if the backend's development ge
 owner starts it himself: an agent never touches the development stack, nor makes a paid call.
 
 ## Answer
-<!-- The owner writes here. -->
+2026-12-27: A. The demo with real data runs on my default development stack of MuseFlow, with its data.
