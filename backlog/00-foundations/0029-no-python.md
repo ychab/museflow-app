@@ -2,7 +2,7 @@
 id: "0029"
 title: No Python in the repository
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: []
 decisions: []
