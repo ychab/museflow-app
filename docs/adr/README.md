@@ -28,7 +28,7 @@ history of the reasoning stays readable.
 | [0013](0013-three-languages-from-day-one.md) | French, English and Spanish from day one | owner | Accepted |
 | [0014](0014-installable-app-and-push.md) | An installable app, with push notifications when a job ends | owner | Accepted |
 | [0015](0015-navigation-and-ux-rules.md) | Five entries everywhere, and one way to show each state | owner | Accepted |
-| [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted |
+| [0016](0016-stack.md) | The stack: React and TypeScript, built to static files by Vite | agent | Accepted, amended by 0020 (the commands) |
 | [0017](0017-code-layering.md) | Six layers, checked on every import | agent | Accepted |
 | [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
 | [0019](0019-documentation-site-starlight.md) | Starlight builds the documentation site: no Python in the repository | owner | Accepted |

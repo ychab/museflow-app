@@ -18,9 +18,13 @@ const routes = underTest
   : tanstackRouter({ target: "react", autoCodeSplitting: true });
 
 // The API the app calls, compiled into it: a local one, unless the shell names another. Set on `process.env`, which Vite
-// gives to the app's code.
-process.env.VITE_API_URL ||= "http://127.0.0.1:8000";
+// gives to the app's code. Accepted risk (ADR 0020): a production build without it points at the local API too, so the
+// deployment must set it. `??=`, so that an empty value, a lost setting, still stops the build.
+process.env.VITE_API_URL ??= "http://127.0.0.1:8000";
 const apiUrl = underTest ? "http://api.test" : process.env.VITE_API_URL;
+if (!apiUrl) {
+  throw new Error("VITE_API_URL is empty: the app must know its API.");
+}
 
 export default defineConfig(({ mode }) => ({
   plugins: [

@@ -30,7 +30,8 @@ user-facing text is ever written in a component.
 
 ## Commands (ADR 0020)
 `pnpm install`, `pnpm dev`, `pnpm demo`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
-them all, and they are the `scripts` of `package.json`. Always these, never the raw tools. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
+them all, and they are the `scripts` of `package.json`. Always these, never the raw tools. The one exception, once on a new
+clone: `pnpm exec playwright install chromium`, the browser of the tests. Never edit a `*.gen.ts` file nor a `generated/` folder. A dependency's build script stays blocked unless
 `pnpm-workspace.yaml` allows it with its reason.
 
 ## Layers (ADR 0017)
@@ -60,7 +61,8 @@ in a frontmatter, not with a `#` heading, and links to another by its relative `
 `.github/workflows/docs.yml` publishes the site on each push to `main`.
 
 ## Gates
-`pnpm check` runs before each commit (`.githooks/`), and on each file Claude edits (`.claude/hooks/`). `pnpm test` fails
+`pnpm check` runs before each commit (`.githooks/`); each source file Claude edits is formatted and linted at once
+(`.claude/hooks/`). `pnpm test` fails
 under 100% coverage, unit and e2e added up; `pnpm test:unit` is the quick one while you work. GitHub runs `pnpm check`, `pnpm build` and `pnpm test` again on each
 pull request to `main` (`.github/workflows/ci.yml`): change a gate in `package.json`, never in the workflow. Never silence a rule nor exclude a file from the coverage to pass a gate: fix the code, or stop
 under the Dead End Protocol. A disabled rule needs a comment that says why it is wrong there.
