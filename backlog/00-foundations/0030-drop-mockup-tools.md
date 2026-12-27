@@ -16,4 +16,4 @@ for now, not for long: he says when they go. They are the last Python of the rep
 Delete the folder and fix what points to it.
 
 ## Done when
-- The folder is gone and `make lint` passes.
+- The folder is gone and `pnpm check` passes.
