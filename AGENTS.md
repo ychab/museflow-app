@@ -31,7 +31,8 @@ TypeScript, React, TanStack Router and Query, Tailwind CSS, built to static file
 - **No component library, no global state library:** the browser's own `<dialog>`, `<button>`, `<input>` first. A new
   dependency answers a need of the ticket that nothing here covers.
 - **Where a value lives:** what comes from the API in TanStack Query, what must survive a reload in the URL, the rest in its
-  component. Never a secret nor an email address in the URL.
+  component. Never a secret nor an email address in the URL: what must survive a reload without showing there goes in the
+  browser's storage, as `features/auth/data/sentAddress.ts` does.
 
 ## Commands (ADR 0020)
 `pnpm install`, `pnpm dev`, `pnpm qa`, `pnpm build`, `pnpm check` (every gate), `pnpm format`, `pnpm test`; `pnpm run` lists
@@ -48,7 +49,7 @@ Before a screen, read ADR 0015: the map of the URLs, and the one way to show an 
 empty or a loading screen. The wireframes of the epic say the rest. A state already shown elsewhere is a component of
 `src/ui/`, never done again by hand.
 
-## Style (held by the architecture reviewer)
+## Style ([the architecture reviewer](.claude/agents/architecture-reviewer.md) checks it)
 - **Less is more:** the simplest code that meets the ticket. Nothing for a need nobody has yet.
 - **A comment says why**, never how. A risk knowingly accepted has one on the code it concerns.
 

@@ -31,7 +31,7 @@ it covers and ask: **which bug would leave this test green?** 100% coverage says
   effect being asserted.
 - **A unit test that repeats** a happy path an e2e test already walks.
 - **Unreadable as a specification:** a name that does not say what the user lives; a helper that does more than one gesture of
-  the user, or hides a value the test checks; a technical trick without its comment.
+  the user, holds an assertion or a condition, or hides a value the test checks; a technical trick without its comment.
 - **Seen as a user:** elements found by role, label or text, never by a class nor a test id.
 - **Fragile:** a fixed wait, an action taken before the screen it needs has appeared, an order between tests, a shared
   account, an address that is not unique, a random value asserted without being set.
