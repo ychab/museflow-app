@@ -2,7 +2,8 @@
 title: "0009. The autonomous loop: local backlog, waves, blocking decisions"
 ---
 
-- **Status:** Accepted, amended by 0018 (the updates of the dependencies)
+- **Status:** Accepted, amended by 0018 (the updates of the dependencies) and [0022](0022-loop-one-ticket-at-a-time.md) (one ticket per
+  launch, the live state)
 - **Date:** 2026-12-03
 - **Decided by:** owner
 

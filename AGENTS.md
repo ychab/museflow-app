@@ -54,6 +54,11 @@ registers, and a stack kept running takes it twice. A test imports `test` from `
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `pnpm dev` first.
 
+## The loop (ADR 0022)
+`pnpm loop <NNNN>` is the owner's: it spends his quota, so never start it without his word for that ticket. `pnpm loop` and
+`pnpm loop status` are free. After a change to `scripts/loop.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the
+real box, for free.
+
 ## The loop's box (ADR 0021)
 The sessions, gates and git commands of the loop run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in `scripts/loop-hosts.txt` with its reason, as narrow
 as possible; `pnpm box check` must pass after any change to the box. No secret goes in it.
@@ -88,13 +93,14 @@ backlog/<NN-epic>/EPIC.md            the epic: goal, scope, wireframes, done whe
 backlog/<NN-epic>/<NNNN>-<slug>.md   one ticket
 decisions/pending/<NNNN>-<slug>.md   a question waiting for the owner
 decisions/answered/<NNNN>-<slug>.md  the same, answered: the loop moves it there
-STATUS.md                            what the loop is doing now, kept up to date by the loop
+STATUS.md                            what is done and what comes next (live: `pnpm loop status`)
 backlog/backend-requests.md          what the app would like changed in the API
 ```
 
 - **One ticket per session.** Read the ticket, its epic, the ADRs it names, then work. Formats: `backlog/README.md`.
 - **Statuses:** `todo` → `in_progress` → `review` → `done`; `blocked` when a pending decision or an unfinished
-  dependency stops it. The status changes in the same commit as the code that justifies it.
+  dependency stops it. The status changes in the same commit as the code that justifies it. In the loop, a ticket in `review` is already
+  counted as done in `STATUS.md`: both reach the wave together, or not at all.
 - **Done** means every item of **Done when** is true, the gates are green and the reviewers passed it. A ticket that
   meets a gap outside its scope writes it as a new `todo` ticket in the same epic instead of widening itself.
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to

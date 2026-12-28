@@ -2,7 +2,7 @@
 id: "0012"
 title: "The loop's container"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0008"]
 decisions: []

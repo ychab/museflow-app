@@ -2,7 +2,7 @@
 id: "0014"
 title: "The loop script"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0012", "0013"]
 decisions: []
@@ -39,5 +39,16 @@ ticket. Here the loop script, not a skill a person calls, chains them.
 `scripts/post-merge.sh` (0033) covers a pull request the owner merged, not the loop's own merges into the wave nor its
 worktrees: those need their own cleanup.
 
+## Split
+ADR 0022 keeps here one ticket per launch. Picking the tickets, the wait for the limit, the cap and the parallel runs are 0036.
+
 ## Done when
 - The loop ran a trivial ticket end to end inside its container, and resumed after being killed mid-ticket.
+
+## Result
+On 2026-12-28, `pnpm loop 0034` was killed (`kill -9`) while its first session was committing, started again, and merged the
+ticket into `wave/0`: 11 minutes, 0.42 M weighted tokens.
+
+`scripts/loop-trial.sh` covers the rest with a fake Claude, for free: the red gates, the dead end, the usage limit, the blocking
+question, a kill at each step, a wave that moves, a hostile box. What was corrected after 0034, on its figures and on the
+findings of the reviewers, ran in that trial only, not yet on a real ticket.

@@ -1,0 +1,58 @@
+---
+title: "The loop"
+---
+
+**In one sentence:** you name a ticket, and a script takes it to the wave alone, with Claude for the work and commands for the
+judgement.
+
+It is close to a CI pipeline, except that one of its steps writes the code. As in a pipeline, the script decides what comes
+next: Claude never merges, and never says by itself that the work is good.
+
+```mermaid
+flowchart LR
+  prepare["prepare<br/>the branch"] --> implement["implement<br/>session 1"]
+  implement --> gates["gates<br/>check, build, test"]
+  gates -- "red, 3 times at most" --> implement
+  gates -- green --> review["review<br/>session 2, fresh"]
+  review --> again["gates again"]
+  again -- "red, 3 times at most" --> review
+  again -- green --> merge["merge<br/>into the wave"]
+  implement -. "a question for you" .-> block["blocked"]
+  review -.-> block
+  gates -. "still red" .-> block
+  again -. "still red" .-> block
+```
+
+## Use it
+
+| Command | What it does |
+|---|---|
+| `pnpm loop` | lists the tickets that are left: ready, or why not |
+| `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
+| `pnpm loop status` | the step it is at, and what the last tickets used |
+
+Leave your clone on any branch but the wave: the script must be able to move it. A second `pnpm loop` waits for the first one to
+end. Ctrl+C stops the loop and its box.
+
+## How it ends
+
+- **Merged:** the ticket is in `wave/<N>`. Read the files it lists before you check that branch out: they may run on your
+  machine ([why](loop-box.md#what-it-does-not-protect)).
+- **Blocked by a question:** check out the wave, write under `## Answer` in the file it names, commit, go back to your branch,
+  then `pnpm loop` with the same number. The code already written waits on the branch of the ticket, in the box.
+- **Blocked by a dead end:** the ticket says what was tried, under `## Dead end`. Settle it, then the same steps:
+  check out the wave, set the status of the ticket to `todo`, commit, go back to your branch, `pnpm loop` with the same number.
+- **Stopped by your usage limit, a crash or a reboot:** the same command resumes it, the conversation of Claude included.
+- **Stopped by a conflict** between the ticket and the wave: `pnpm box claude`, ask it to merge `origin/wave/<N>` into the branch of the
+  ticket and to commit, leave it, then the same command.
+- **"Not in wave/N yet":** the ticket was written on `main` after the wave began. Merge `main` into the wave.
+- **"Refused: the box changed more…":** a blocked ticket may only bring its question. Do not check that branch out: something in the
+  box wrote where it should not. Look at the files with `git diff`.
+
+## What it used
+
+The figures are millions of **weighted tokens**: a token read again from the cache counts for 0.1, one put in it for 1.25, one
+written by Claude for 5, as the prices of a model do. The price of the model itself is left out: the reviewers, on Opus, cost
+more than their figure says. The share of your quota, before and after, is the one Claude gives: it counts your own sessions too.
+
+The logs of a ticket are in `.logs/loop/<NNNN>/`. The decision: [ADR 0022](../adr/0022-loop-one-ticket-at-a-time.md).
