@@ -78,7 +78,8 @@ up() {
             -e ENABLE_CLAUDEAI_MCP_SERVERS=false -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 claude .
     fi
     apply_hosts
-    sbx exec -i -w "$PWD" "$box" bash -s -- "$(git config user.name)" "$(git config user.email)" <scripts/loop-box-setup.sh
+    sbx exec -i -w "$PWD" "$box" bash -s -- "$(git config user.name)" "$(git config user.email)" \
+        "$(git remote get-url origin)" <scripts/loop-box-setup.sh
 }
 
 check() {
@@ -111,11 +112,19 @@ check() {
 # sbx offers this remote only while the box runs
 fetch() {
     sbx exec "$box" true
-    git fetch "sandbox-$box"
+    # A branch deleted there is a merged one: it goes from here too
+    git fetch --prune "sandbox-$box"
+}
+
+# Its box can't change nor stop under a ticket. The loop holds the lock while it runs, and passes
+refuse_while_ticket_runs() {
+    [[ -z ${IN_LOOP:-} && -f .logs/loop/lock ]] || return 0
+    flock --nonblock .logs/loop/lock true || { echo "A ticket runs in the box (\`pnpm loop status\`): stop it first" >&2 && exit 1; }
 }
 
 command=${1:-}
 shift || true
+[[ ! $command =~ ^(up|down|destroy)$ ]] || refuse_while_ticket_runs
 case $command in
     up | check | fetch) "$command" ;;
     run) sbx exec -w "$PWD" "$box" "$@" ;;

@@ -4,8 +4,9 @@ set -euo pipefail
 
 git config --global user.name "$1"
 git config --global user.email "$2"
-# The owner's clone, mounted read-only: his branches arrive without the network, and nothing is pushed from here
-git remote set-url origin /run/sandbox/source
+# The owner's clone, mounted read-only: his branches arrive without the network, and nothing is pushed from here. A
+# rewriting rule, not the address of `origin`: sbx puts that of GitHub back at each start
+git config --global url./run/sandbox/source.insteadOf "$3"
 
 # pnpm as a single binary: the box has no Node.js, which pnpm then installs at the version of package.json
 version=$(jq -r '.packageManager | sub("^pnpm@"; "")' package.json)
