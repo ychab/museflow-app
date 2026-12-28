@@ -2,7 +2,7 @@
 id: "0034"
 title: "A broken security policy fails a test, proved"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0010"]
 decisions: []
