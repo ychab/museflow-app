@@ -98,9 +98,11 @@ check() {
 
     # A service of the host, as its databases are: on the loopback only. The box tries to reach it
     local port=38917
-    pnpm exec node -e "require('http').createServer((_, answer) => answer.end('host')).listen($port, '127.0.0.1')" &
+    # Kept away from the terminal, and waited for: Node.js resets it when it dies, under the shell of the owner
+    pnpm exec node -e "require('http').createServer((_, answer) => answer.end('host')).listen($port, '127.0.0.1')" \
+        </dev/null >/dev/null 2>&1 &
     # shellcheck disable=SC2064 # its number, now
-    trap "kill $!" EXIT
+    trap "kill $!; wait $! || true" EXIT
     curl -fs --retry 5 --retry-connrefused -o /dev/null "http://127.0.0.1:$port"
     # Sent from here: a script kept in the box could have been changed there
     sbx exec -i -w "$PWD" "$box" bash -s -- "$port" <scripts/loop-box-check.sh

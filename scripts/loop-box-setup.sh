@@ -20,8 +20,18 @@ if [[ $(pnpm --version 2>/dev/null) != "$version" ]]; then
     install -D "$download/package/pnpm" ~/.local/bin/pnpm
 fi
 
-# Node.js needs it, and this Debian comes without
-if ! grep -q libatomic <<<"$(ldconfig -p)"; then
+# sbx runs an `apt-get update` of its own at each start, and apt refuses to run twice at once
+apt_is_free() {
+    for _ in {1..120}; do
+        pgrep -f 'apt-get update' >/dev/null || return 0
+        sleep 1
+    done
+    echo "apt-get is still busy after 2 minutes" >&2 && return 1
+}
+
+# Node.js needs it, and this Debian comes without. Asked to dpkg: the list of `ldconfig` is not updated here
+if ! dpkg -s libatomic1 >/dev/null 2>&1; then
+    apt_is_free
     sudo apt-get update -qq
     sudo apt-get install -y -qq --no-install-recommends libatomic1 >/dev/null
 fi
@@ -29,6 +39,7 @@ pnpm install --frozen-lockfile
 # Its system libraries take a while: once per version of Playwright
 playwright=$(pnpm exec playwright --version)
 if [[ $(cat ~/.cache/playwright-ready 2>/dev/null) != "$playwright" ]]; then
+    apt_is_free
     pnpm exec playwright install --with-deps chromium >/dev/null
     echo "$playwright" >~/.cache/playwright-ready
 fi
