@@ -12,6 +12,7 @@ const REFRESH = "http://api.test/api/v1/users/token/refresh";
 const ME = "http://api.test/api/v1/users/me";
 const STORED = "museflow.refreshToken";
 
+/** What a login or a renewal gives. `expiresIn` is in seconds: with 0, the access token has already expired. */
 const tokens = (version: number, expiresIn = 900): TokenResponse => ({
   access_token: `access-${version}`,
   refresh_token: `refresh-${version}`,
@@ -64,7 +65,6 @@ test("a renewal sends the token another tab just stored, not the one known befor
 
   await navigator.locks.request("museflow.session", async () => {
     void getAccessToken();
-    await Promise.resolve();
     anotherTabStores("refresh-2");
   });
   await getAccessToken();

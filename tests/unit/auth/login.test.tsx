@@ -16,9 +16,9 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
 });
 
-async function logIn() {
-  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "ada@example.com" } });
-  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "a-password" } });
+async function logIn({ email, password }: { email: string; password: string }) {
+  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 }
 
@@ -42,7 +42,7 @@ test("an empty field is refused under it, in the app's language, without a call"
   expect(screen.getAllByRole("alert")).toHaveLength(2);
 
   // The one call is the form filled in: a call made by the first click would be here too by now.
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
   expect(await screen.findByText(/We cannot reach MuseFlow/)).toBeVisible();
   expect(calls).toBe(1);
 });
@@ -56,7 +56,7 @@ test("the fields the API refuses are said under them, whatever the API calls the
   );
   openApp("/login");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   await waitFor(() => expect(screen.getByLabelText("Email")).toBeInvalid());
   expect(screen.getByLabelText("Password")).toBeInvalid();
@@ -69,14 +69,16 @@ test("the password is forgotten with the login screen", async () => {
     ),
   );
   const queryClient = createQueryClient();
+  // A title the app has to replace: once it reads "MuseFlow", the login screen is there.
   document.title = "The former page";
   const router = openApp("/login", queryClient);
   await waitFor(() => expect(document.title).toBe("MuseFlow"));
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   await waitFor(() => expect(router.state.location.href).toBe("/"));
   expect(await screen.findByRole("heading", { level: 1 })).toHaveFocus();
+  // What was sent, the password included, is dropped one second after the screen: more than `waitFor` waits by default.
   await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]), { timeout: 3000 });
 });
 
@@ -96,7 +98,7 @@ test.each([
   );
   openApp("/login");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent(text);
   expect(screen.getByLabelText("Email")).toHaveValue("ada@example.com");
@@ -106,7 +108,7 @@ test("too many attempts say how long to wait", async () => {
   serve(defineFixture("userLogin", respond(429, problem(429, "too_many_attempts"), { "Retry-After": "61" })));
   openApp("/login");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts.Try again in 2 minutes.");
 });
@@ -115,7 +117,7 @@ test("an API out of reach says to check the connection", async () => {
   server.use(mock.post("http://api.test/api/v1/users/login", () => HttpResponse.error()));
   openApp("/login");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("We cannot reach MuseFlow.");
 });
@@ -124,7 +126,7 @@ test("an error page that is not the API's shows the general text", async () => {
   server.use(mock.post("http://api.test/api/v1/users/login", () => new HttpResponse(null, { status: 502 })));
   openApp("/login");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on our side.");
 });
@@ -160,6 +162,7 @@ test.each(["https://evil.example/", "//evil.example", "/\\evil.example", "/.//ev
 );
 
 test("a login that waits says so, to a screen reader too", async () => {
+  // An API that never answers, so that the wait stays on the screen.
   server.use(mock.post("http://api.test/api/v1/users/login", () => new Promise<never>(() => undefined)));
   openApp("/login");
 
@@ -167,7 +170,7 @@ test("a login that waits says so, to a screen reader too", async () => {
   const label = await screen.findByText("Log in", { selector: "button span" });
   expect(label).toHaveAttribute("aria-live", "polite");
 
-  await logIn();
+  await logIn({ email: "ada@example.com", password: "a-password" });
 
   await waitFor(() => expect(label).toHaveTextContent("One moment…"));
   expect(screen.getByRole("button", { name: "One moment…" })).toBeDisabled();
@@ -179,14 +182,17 @@ test("“Log in” cannot be pressed again while the app opens", async () => {
       HttpResponse.json({ access_token: "a", refresh_token: "r", expires_in: 900 }),
     ),
   );
-  const router = openApp("/login");
+  const queryClient = createQueryClient();
+  const router = openApp("/login", queryClient);
   const button = await screen.findByRole("button", { name: "Log in" });
   // Keeps the screen in place once logged in, as a slow loading of the next one would: the guards are not asked again.
   vi.spyOn(router, "invalidate").mockResolvedValue();
 
-  await logIn();
-  await waitFor(() => expect(localStorage.getItem("museflow.refreshToken")).toBe("r"));
-  await new Promise((done) => setTimeout(done, 100));
+  await logIn({ email: "ada@example.com", password: "a-password" });
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();
+  expect(localStorage.getItem("museflow.refreshToken")).toBe("r");
 });

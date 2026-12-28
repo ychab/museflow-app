@@ -6,6 +6,7 @@ import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
 import { forgetLinkToken, readLinkToken } from "../../../src/features/auth/data/linkToken.ts";
 import { i18n } from "../../../src/i18n/i18n.ts";
+import { createQueryClient } from "../../../src/queryClient.ts";
 import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
 import { serve, server } from "../api/server.ts";
@@ -20,13 +21,13 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
 });
 
-async function askForTheLink() {
-  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "ada@example.com" } });
+async function askForTheLink({ email }: { email: string }) {
+  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: email } });
   fireEvent.click(screen.getByRole("button", { name: "Get the link" }));
 }
 
-async function chooseAPassword() {
-  fireEvent.change(await screen.findByLabelText("Password"), { target: { value: "a-password" } });
+async function chooseAPassword({ password }: { password: string }) {
+  fireEvent.change(await screen.findByLabelText("Password"), { target: { value: password } });
   fireEvent.click(screen.getByRole("button", { name: "Create my account" }));
 }
 
@@ -39,7 +40,7 @@ test("an address the API refuses is said under the field", async () => {
   );
   openApp("/register");
 
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
 
   await waitFor(() => expect(screen.getByLabelText("Email")).toBeInvalid());
   expect(screen.getByRole("alert")).toHaveTextContent("Enter an email address");
@@ -65,6 +66,7 @@ test("the language chosen is the app's, the account's, and stays on this device"
 
   expect(await screen.findByRole("heading", { name: "Regardez vos emails" })).toBeVisible();
   expect(sent).toEqual({ email: "ada@example.com", locale: "fr" });
+  // As at the next visit: the app looks again for the language to speak.
   await i18n.changeLanguage();
   expect(i18n.resolvedLanguage).toBe("fr");
 });
@@ -90,7 +92,7 @@ test("an app whose language is not loaded registers in English", async () => {
 test("the email can be sent again, until the API refuses", async () => {
   serve(defineFixture("userRegister", {}));
   openApp("/register");
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
 
   fireEvent.click(await screen.findByRole("button", { name: "Send the email again" }));
   expect(await screen.findByText("Sent again. Only the latest link works.")).toBeVisible();
@@ -103,7 +105,7 @@ test("the email can be sent again, until the API refuses", async () => {
 test.each(["Back", "Change the address"])("%s leads back to the form, the address kept", async (name) => {
   serve(defineFixture("userRegister", {}));
   openApp("/register");
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
 
   fireEvent.click(await screen.findByRole("button", { name }));
 
@@ -125,7 +127,7 @@ test.each([
   server.use(mock.post(CONFIRM, () => HttpResponse.json(problem(status, code), { status })));
   openApp("/register/confirm#token=a-secret");
 
-  await chooseAPassword();
+  await chooseAPassword({ password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent(text);
   expect(screen.getByRole("link", { name: next })).toBeVisible();
@@ -137,7 +139,7 @@ test("a damaged link is a link that no longer works", async () => {
   );
   openApp("/register/confirm#token=a-secret");
 
-  await chooseAPassword();
+  await chooseAPassword({ password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("This link no longer works");
   expect(screen.getByRole("link", { name: "Get a new link" })).toBeVisible();
@@ -147,7 +149,7 @@ test("a refused value the form does not show is said above the button", async ()
   serve(defineFixture("userRegister", respond(422, problem(422, "validation_error", [{ loc: ["body", "locale"] }]))));
   openApp("/register");
 
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on our side.");
 });
@@ -161,7 +163,7 @@ test("a link opened while logged in replaces the session", async () => {
   );
   const router = openApp("/register/confirm#token=a-secret");
 
-  await chooseAPassword();
+  await chooseAPassword({ password: "a-password" });
 
   await waitFor(() => expect(router.state.location.href).toBe("/"));
   expect(localStorage.getItem("museflow.refreshToken")).toBe("new");
@@ -170,8 +172,9 @@ test("a link opened while logged in replaces the session", async () => {
 test("sending the email again says it waits", async () => {
   serve(defineFixture("userRegister", {}));
   openApp("/register");
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
   const button = await screen.findByRole("button", { name: "Send the email again" });
+  // From now on the API never answers, so that the wait stays on the screen.
   server.use(mock.post("http://api.test/api/v1/users/register", () => new Promise<never>(() => undefined)));
 
   fireEvent.click(button);
@@ -183,7 +186,7 @@ test("“Check your mailbox” has its own URL, without the address", async () =
   serve(defineFixture("userRegister", {}));
   const router = openApp("/register");
 
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
 
   expect(await screen.findByText("ada@example.com")).toBeVisible();
   expect(router.state.location.href).toBe("/register/sent");
@@ -192,7 +195,7 @@ test("“Check your mailbox” has its own URL, without the address", async () =
 test("the browser's Back leads to the form, the address kept", async () => {
   serve(defineFixture("userRegister", {}));
   const router = openApp("/register");
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
   await screen.findByRole("heading", { name: "Check your mailbox" });
 
   router.history.back();
@@ -224,7 +227,7 @@ test("the confirmation page keeps its form while the app opens", async () => {
     }),
   );
   const router = openApp("/register/confirm#token=a-secret");
-  await chooseAPassword();
+  await chooseAPassword({ password: "a-password" });
   await waitFor(() => expect(readLinkToken()).toBeNull());
 
   // Draws the screen again.
@@ -249,7 +252,7 @@ test("a logged-in user has nothing to do on “Check your mailbox”", async () 
 test("the address typed is forgotten once someone logs in", async () => {
   serve(defineFixture("userRegister", {}));
   const router = openApp("/register");
-  await askForTheLink();
+  await askForTheLink({ email: "ada@example.com" });
   await screen.findByRole("heading", { name: "Check your mailbox" });
   await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
   await waitFor(() => expect(router.state.location.href).toBe("/"));
@@ -265,17 +268,17 @@ test("the address typed is forgotten once someone logs in", async () => {
 
 test("“Get the link” cannot be pressed again while the next screen opens", async () => {
   serve(defineFixture("userRegister", {}));
-  const router = openApp("/register");
+  const queryClient = createQueryClient();
+  const router = openApp("/register", queryClient);
   await screen.findByRole("heading", { name: "Create an account" });
   // Keeps the screen in place once the API has answered, as a slow loading of the next one would.
   const unblock = router.history.block({ blockerFn: () => true });
   const button = screen.getByRole("button", { name: "Get the link" });
-  const answered = deferred();
-  server.events.on("response:mocked", () => answered.resolve());
 
-  await askForTheLink();
-  await answered.promise;
-  await new Promise((done) => setTimeout(done, 100));
+  await askForTheLink({ email: "ada@example.com" });
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();
   unblock();
@@ -287,17 +290,20 @@ test("“Create my account” cannot send the used link again while the app open
       HttpResponse.json({ access_token: "new", refresh_token: "new", expires_in: 900 }, { status: 201 }),
     ),
   );
-  const router = openApp("/register/confirm#token=a-secret");
+  const queryClient = createQueryClient();
+  const router = openApp("/register/confirm#token=a-secret", queryClient);
   await screen.findByRole("heading", { name: "Choose a password" });
   const button = screen.getByRole("button", { name: "Create my account" });
   // Keeps the screen in place once the account is created, as a slow loading of the next one would: the guards are not asked again.
   vi.spyOn(router, "invalidate").mockResolvedValue();
 
-  await chooseAPassword();
-  await waitFor(() => expect(localStorage.getItem("museflow.refreshToken")).toBe("new"));
-  await new Promise((done) => setTimeout(done, 100));
+  await chooseAPassword({ password: "a-password" });
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();
+  expect(localStorage.getItem("museflow.refreshToken")).toBe("new");
 });
 
 test.each(["/register", "/register/sent"])(

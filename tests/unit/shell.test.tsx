@@ -10,6 +10,7 @@ test.each([
   { browser: ["es-MX"], lang: "es", tagline: "Tus escuchas te llevan a nuevos artistas." },
   { browser: ["de-DE"], lang: "en", tagline: "Your listening leads you to new artists." },
 ])("a browser in $browser reads the shell in $lang", async ({ browser, lang, tagline }) => {
+  // The languages the browser says it speaks. The app is then asked to choose again, as when it starts.
   vi.spyOn(navigator, "languages", "get").mockReturnValue(browser);
   await i18n.changeLanguage();
 
