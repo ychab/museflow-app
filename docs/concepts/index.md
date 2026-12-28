@@ -10,3 +10,4 @@ it, with the analogy to the backend where one exists, and where the analogy stop
 - [A session in the browser](browser-session.md): where the tokens live, and why the tabs must take turns.
 - [Accessibility and screen readers](accessibility.md): what a blind user hears, what the checks miss, and how to try it.
 - [The box of the loop](loop-box.md): why the agents that work alone need more than a container.
+- [The loop](loop.md): how a ticket goes from its file to the wave, and how to start, resume and answer it.

@@ -1,0 +1,485 @@
+#!/usr/bin/env bash
+# The loop: takes one ticket from `todo` to merged into its wave, alone (ADR 0009, 0022). It runs on the host; the sessions
+# of Claude, the gates and git all run in the box (ADR 0021).
+#
+#   pnpm loop             the tickets that are ready, and why the others are not
+#   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
+#   pnpm loop status      where it is, and what the last ones used
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+main=main
+model=sonnet
+remote=sandbox-museflow-loop
+logs=.logs/loop
+# Written while a ticket runs: found at the start, the last run was killed
+running=$logs/running
+# After as many failed corrections, the Dead End Protocol
+max_fixes=3
+
+mkdir -p "$logs"
+
+# --- The backlog, read from the wave, or from main as long as the wave brings nothing more ---
+
+value() { awk -v key="$1:" '/^---$/ && ++fence == 2 { exit } $1 == key { sub(/^[^:]*: */, ""); print; exit }' <<<"$2" | tr -d '"'; }
+
+ids() { grep -oE '[0-9]{4}' <<<"$1" || true; }
+
+# <ref> <folder> <id>: the path of a ticket or of a decision
+path_of() {
+    local paths
+    paths=$(git ls-tree -r --name-only "$1" "$2")
+    grep -m1 -E "/$3-[a-z0-9-]+\.md$" <<<"$paths" || true
+}
+
+ref_of() {
+    if git rev-parse --verify --quiet "refs/heads/$1" >/dev/null && ! git merge-base --is-ancestor "$1" "$main"; then
+        echo "$1"
+    else
+        echo "$main"
+    fi
+}
+
+answered() {
+    local path text answer
+    path=$(path_of "$1" decisions "$2")
+    [[ -n $path ]] || return 1
+    text=$(git show "$1:$path")
+    # What the owner wrote: neither the comment of the template nor blank lines
+    answer=$(awk '/^## Answer/ { found = 1; next } found && !/^<!--.*-->$/' <<<"$text")
+    [[ $answer =~ [^[:space:]] ]]
+}
+
+# Sets `ticket` (its path), `title`, `wave`, `ref`, `recorded` (its status there), then `refusal`: why it can't start, or nothing
+look_at() {
+    local text epic other path
+    refusal='' title='' recorded='' ref=$main
+    ticket=$(path_of "$main" backlog "$1")
+    if [[ -z $ticket ]]; then
+        # Written during a wave, main does not know it yet
+        for ref in $(git for-each-ref --format='%(refname:short)' 'refs/heads/wave/*'); do
+            ticket=$(path_of "$ref" backlog "$1")
+            [[ -z $ticket ]] || break
+        done
+    fi
+    [[ -n $ticket ]] || { refusal="no such ticket" && return; }
+
+    epic=$(git show "$ref:$(dirname "$ticket")/EPIC.md")
+    title=$(value title "$(git show "$ref:$ticket")")
+    wave=wave/$(value wave "$epic")
+    [[ $wave =~ ^wave/[0-9]+$ ]] || { refusal="its epic has no wave" && return; }
+    ref=$(ref_of "$wave")
+    [[ -n $(path_of "$ref" backlog "$1") ]] || { refusal="not in $wave yet: merge $main into it" && return; }
+    text=$(git show "$ref:$ticket")
+    epic=$(git show "$ref:$(dirname "$ticket")/EPIC.md")
+    title=$(value title "$text")
+    recorded=$(value status "$text")
+
+    [[ $recorded != "done" ]] || { refusal="done" && return; }
+    [[ $(value owner_only "$text") != true ]] || { refusal="for the owner" && return; }
+    [[ $(value status "$epic") =~ ^(accepted|running)$ ]] || { refusal="its epic is not accepted" && return; }
+    for other in $(ids "$(value depends_on "$text")"); do
+        path=$(path_of "$ref" backlog "$other")
+        [[ -n $path && $(value status "$(git show "$ref:$path")") == "done" ]] || { refusal="waits for $other" && return; }
+    done
+    case $recorded in
+        todo) ;;
+        blocked)
+            local decisions
+            decisions=$(ids "$(value decisions "$text")")
+            [[ -n $decisions ]] || { refusal="blocked: read it, then set it to todo" && return; }
+            for other in $decisions; do
+                answered "$ref" "$other" || { refusal="waits for your answer to decision $other" && return; }
+            done
+            ;;
+        *) refusal="$recorded, outside of the loop" ;;
+    esac
+}
+
+list() {
+    local id refs
+    refs=$(git for-each-ref --format='%(refname:short)' 'refs/heads/wave/*')
+    for id in $(for ref in $main $refs; do git ls-tree -r --name-only "$ref" backlog; done | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u); do
+        look_at "$id"
+        [[ $refusal == "done" ]] || printf '%s  %-48s %s\n' "$id" "$title" "${refusal:-READY}"
+    done
+}
+
+# --- The box ---
+
+# Descriptor 9 is the lock: a program that outlives this script must not keep it
+box() { IN_LOOP=1 ./scripts/loop-box.sh "$@" 9>&-; }
+
+# Docker's sign-in, needed to start, sometimes fails for a few seconds
+wake_box() {
+    for _ in 1 2 3; do
+        box run true && return
+        sleep 10
+    done
+    stop "The box does not start: try \`pnpm box run true\`"
+}
+
+# `finish` stops it: not under a session of the owner. It takes 30 seconds to stop once its last command ended
+wait_for_box() {
+    for _ in {1..30}; do
+        sbx ls --json | jq -e --arg box "${remote#sandbox-}" 'any(.. | objects | select(.name? == $box); .status == "running")' >/dev/null || return 0
+        sleep 2
+    done
+    echo "Somebody uses the box: leave it, or \`pnpm box down\`" >&2 && exit 1
+}
+
+# <argument>…: runs in the box the script given on stdin. Read whole first: a command in it could swallow the rest
+in_box() { box run bash -euo pipefail -c "$(cat)" in_box "$@" </dev/null; }
+
+# --- What the owner sees ---
+
+# What comes from the box is not trusted: it could hide an order to the terminal
+plain() { tr -d '\000-\010\013-\037\177'; }
+
+notify() {
+    printf '\n%s\n' "$1"
+    ! command -v notify-send >/dev/null || notify-send --app-name="MuseFlow loop" "$2" || true
+}
+
+stop() {
+    notify "$1" "${id:-The loop} stopped"
+    exit 1
+}
+
+# The last figures of the quota that Claude gave, if it gave any: "week 43% / 5 hours 12%"
+quota() {
+    [[ -f $state/quota.json ]] || { echo unknown && return; }
+    jq -r '[
+        ("seven_day", "five_hour") as $window
+        | [.. | objects | .[$window]? | objects | .utilization? | numbers][0] // empty
+        | {seven_day: "week", five_hour: "5 hours"}[$window] + " \(if . <= 1 then . * 100 else . end | round)%"
+    ] | if . == [] then "unknown" else join(" / ") end' "$state/quota.json"
+}
+
+# Weighted tokens, as the backend counts them: cache read x0.1, cache write x1.25, output x5. Read from the transcripts, which
+# hold what a killed session used too. "<millions, the session> <millions, its subagents>"
+usage() {
+    in_box "$@" <<'BOX'
+weigh() {
+    # A message is written once per block: its last usage is the one that counts
+    cat "$@" /dev/null | jq -Rn '[inputs | fromjson? | .message? | objects | select(.id and .usage)] | INDEX(.id)
+        | [.[].usage | (.input_tokens // 0) + 0.1 * (.cache_read_input_tokens // 0)
+            + 1.25 * (.cache_creation_input_tokens // 0) + 5 * (.output_tokens // 0)]
+        | (add // 0) / 1e4 | round / 100'
+}
+shopt -s nullglob
+sessions=() subagents=()
+for session; do
+    sessions+=(~/.claude/projects/*/"$session.jsonl")
+    subagents+=(~/.claude/projects/*/"$session"/subagents/*.jsonl)
+done
+echo "$(weigh "${sessions[@]}") $(weigh "${subagents[@]}")"
+BOX
+}
+
+report_usage() {
+    local sessions used own subagents others
+    [[ -s $state/sessions ]] || return 0
+    mapfile -t sessions <"$state/sessions"
+    used=$(usage "${sessions[@]}") || return 0
+    read -r own subagents <<<"$(plain <<<"$used")"
+    # One line per ticket: the figures are those of all its sessions
+    touch "$logs/usage.csv"
+    others=$(grep -vE "^(date|[^,]*,$id)," "$logs/usage.csv" || true)
+    {
+        echo "date,ticket,outcome,sessions_m,subagents_m,quota"
+        [[ -z $others ]] || echo "$others"
+        echo "$(date +%F),$id,$outcome,$own,$subagents,$(quota)"
+    } >"$logs/usage.csv"
+    echo "Used: $own M weighted tokens, and $subagents M by the reviewers. Your quota now: $(quota)"
+}
+
+# --- The sessions ---
+
+# <name> <instruction>: starts the session, or resumes it if it has already started
+session() {
+    local uuid log=$state/$1.jsonl flag=--session-id result limit
+    [[ -s $state/$1.session ]] || uuidgen | tee -a "$state/sessions" >"$state/$1.session"
+    uuid=$(<"$state/$1.session")
+    # Noted before the start: a kill in between leaves a number without a conversation
+    # shellcheck disable=SC2016 # expanded in the box
+    if in_box "$uuid" <<<'compgen -G "$HOME/.claude/projects/*/$1.jsonl" >/dev/null'; then flag=--resume; fi
+
+    echo "$(date +%R)  $step: session $1 ($([[ $flag == --resume ]] && echo resumed || echo new))"
+    : >"$log.last"
+    # Its tests last longer than the 2 minutes a command gets by default. 3 hours: it hangs
+    box run env BASH_DEFAULT_TIMEOUT_MS=600000 timeout 3h claude -p "$2" "$flag" "$uuid" --model "$model" \
+        --append-system-prompt "$(<scripts/loop-prompt.md)" --dangerously-skip-permissions \
+        --output-format stream-json --verbose </dev/null >"$log.last" 2>"$log.err" || true
+    cat "$log.last" >>"$log"
+
+    limit=$(jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' "$log.last" | tail -n 1)
+    [[ -z $limit ]] || echo "$limit" >"$state/quota.json"
+    result=$(jq -Rc 'fromjson? | select(.type? == "result")' "$log.last" | tail -n 1)
+    [[ -n $result ]] || stop "The session ended without an answer (see $log.err). Resume: pnpm loop $id"
+    if [[ $(jq -r .is_error <<<"$result") == true ]]; then
+        # The limit of the subscription is said here, with the time it ends
+        stop "Claude stopped: $(jq -r '.result // .subtype' <<<"$result" | plain | head -c 400)"$'\n'"Then: pnpm loop $id"
+    fi
+}
+
+ticket_status() {
+    local text
+    # shellcheck disable=SC2016 # expanded in the box
+    text=$(in_box "$branch" "$ticket" <<<'git show "$1:$2"')
+    value status "$text"
+}
+
+# --- The steps: each one can be run again after a kill ---
+
+prepare() {
+    in_box "$branch" "origin/$wave" <<'BOX' || stop "The box could not prepare $branch: see above"
+git fetch --quiet --prune origin
+[[ -z $(git status --porcelain) ]] || { echo "Uncommitted work in the box, on $(git branch --show-current)" >&2 && exit 1; }
+if git rev-parse --verify --quiet "refs/heads/$1" >/dev/null; then
+    git switch --quiet "$1"
+    git merge --quiet --no-edit "$2" || { git merge --abort && exit 1; }
+else
+    git switch --quiet --no-track -c "$1" "$2"
+fi
+pnpm install --frozen-lockfile >/dev/null
+BOX
+    next=implement
+}
+
+implement() {
+    session implement "Do the ticket $ticket, on the branch $branch, already checked out. Its base is origin/$wave.
+If work is already there, carry on from it."
+    after_session implement gates
+}
+
+# <session> <step>: where to go once it has ended. One that ended too early is asked once to finish
+after_session() {
+    local reached
+    reached=$(ticket_status)
+    if [[ $reached != review && $reached != blocked ]]; then
+        session "$1" "The ticket $ticket is not finished: on $branch, its status is neither \`review\` nor \`blocked\`. Finish it, and commit."
+        reached=$(ticket_status)
+    fi
+    case $reached in
+        review) next=$2 ;;
+        blocked) next=block ;;
+        *) stop "The session ended twice without finishing: read $state/$1.jsonl. Then: pnpm loop $id" ;;
+    esac
+}
+
+# The last line it writes is the commit that passed
+run_gates() {
+    in_box "$branch" <<'BOX'
+[[ $(git branch --show-current) == "$1" ]] || { echo "FAIL: $1 is not checked out" && exit 1; }
+[[ -z $(git status --porcelain) ]] || { echo "FAIL: not committed" && git status --short && exit 1; }
+sha=$(git rev-parse HEAD)
+log=$(mktemp)
+for gate in "install --frozen-lockfile" check build test; do
+    # shellcheck disable=SC2086 # a command and its option
+    pnpm $gate >"$log" 2>&1 || { echo "FAIL: pnpm $gate, the end of its output:" && tail -n 60 "$log" && exit 1; }
+done
+[[ -z $(git status --porcelain) ]] || { echo "FAIL: the gates changed files" && git status --short && exit 1; }
+echo "$sha"
+BOX
+}
+
+# <session that fixes> <next step>
+pass_gates() {
+    local fixes output=$state/gates.log
+    while true; do
+        echo "$(date +%R)  $step: check, build, test"
+        if run_gates >"$output"; then
+            tail -n 1 "$output" >"$state/validated"
+            [[ $(<"$state/validated") =~ ^[0-9a-f]{40}$ ]] || stop "The gates gave no commit: read $output"
+            rm -f "${state:?}/fixes"
+            next=$2
+            return
+        fi
+        # Not a red gate: the box itself
+        grep -q '^FAIL: ' "$output" || stop "The gates did not run: read $output, then: pnpm loop $id"
+        echo "       $(sed -n 's/^FAIL: /red: /p' "$output" | plain | cut -d, -f1)"
+
+        touch "$state/fixes"
+        fixes=$(wc -l <"$state/fixes")
+        if ((fixes >= max_fixes)); then
+            session "$1" "The gates are still red after $max_fixes fixes. Stop there, under the Dead End Protocol of AGENTS.md: write the section, set the status to \`blocked\`, commit.
+
+$(<"$output")"
+            [[ $(ticket_status) == blocked ]] || stop "Still red after $max_fixes fixes: read $output"
+            next=block
+            return
+        fi
+        session "$1" "The gates of the loop are red. Fix the cause, commit, and leave the status as it is.
+
+$(<"$output")"
+        # Counted once it ended: a session that was killed is not a failed fix
+        echo fix >>"$state/fixes"
+        [[ $(ticket_status) != blocked ]] || { next=block && return; }
+    done
+}
+
+gates() { pass_gates implement review; }
+
+review() {
+    session review "The ticket $ticket is done and its gates are green, on the branch $branch, already checked out. Run the \`review\` skill with the
+base origin/$wave, up to its step 4. There is no pull request: write what its step 5 asks for in the ticket, under \`## Review\`, with the
+rejected findings and why. Commit, and leave the status at \`review\`, unless a finding needs a decision of the owner."
+    after_session review gates_again
+}
+
+gates_again() { pass_gates review merge; }
+
+# What was tested is what is merged: it starts from the validated commit, and tests again if the wave moved meanwhile
+merge() {
+    local answer
+    answer=$(in_box "$branch" "$wave" "$(<"$state/validated")" "$ticket" "$id" <<'BOX'
+{
+    git fetch --quiet --prune origin
+    git switch --quiet -C "$1" "$3"
+    if ! git merge-base --is-ancestor "origin/$2" "$3"; then
+        git merge --quiet --no-edit "origin/$2" || { git merge --abort && exit 1; }
+        moved=yes
+    else
+        sed -i '0,/^status: .*/s//status: done/' "$4"
+        git commit --quiet -m "docs(backlog): close $5" -m "Ticket: $5" -- "$4"
+        git switch --quiet --no-track -C "$2" "origin/$2"
+        git merge --quiet --no-ff -m "Merge $1 into $2" "$1"
+        git branch --quiet -d "$1"
+    fi
+} >&2
+echo "${moved:-merged}"
+BOX
+    ) || stop "The merge into $wave failed: see above"
+    if [[ $answer != merged ]]; then
+        echo "       $wave moved meanwhile: tested again with it"
+        next=gates_again
+        return
+    fi
+    publish
+    outcome=merged
+}
+
+# The question goes to the wave with the statuses, for the owner and the other tickets. The code stays on its branch
+block() {
+    in_box "$branch" "$wave" "$id" <<'BOX' || stop "The box could not write in $wave what blocks the ticket: see above"
+git fetch --quiet --prune origin
+git switch --quiet "$1"
+if [[ -n $(git status --porcelain) ]]; then
+    git add -A
+    git commit --quiet --no-verify -m "wip: $3, as it stopped"
+fi
+git merge --quiet --no-edit "origin/$2" || { git merge --abort && exit 1; }
+git switch --quiet --no-track -C "$2" "origin/$2"
+git restore --source="$1" --staged --worktree backlog decisions
+git diff --cached --quiet || git commit --quiet -m "docs(backlog): block $3" -m "Ticket: $3"
+git switch --quiet "$1"
+# So that the answer, written on the wave, comes back without a conflict
+git merge --quiet --no-edit "$2"
+BOX
+    publish
+    outcome=blocked
+}
+
+# Moves the wave here. Nothing is checked out: what comes from the box is not run
+publish() {
+    before=$(git rev-parse "$wave")
+    box fetch >/dev/null 2>&1 || stop "\`pnpm box fetch\` failed. Then: pnpm loop $id"
+    git fetch --quiet . "refs/remotes/$remote/$wave:refs/heads/$wave" ||
+        stop "$wave can't move here: is it checked out, or did it change? Then: pnpm loop $id"
+}
+
+# --- The commands ---
+
+finish() {
+    local code=$?
+    trap - EXIT
+    report_usage || true
+    # With everything a command left behind in it
+    box down >/dev/null 2>&1 || true
+    rm -f "${running:?}"
+    exit "$code"
+}
+
+forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}"/*.session; }
+
+run() {
+    local step next to_read questions
+    [[ $id =~ ^[0-9]{4}$ ]] || { echo "A ticket is 4 digits: pnpm loop 0042" >&2 && exit 1; }
+    state=$logs/$id
+    exec 9>"$logs/lock"
+    flock --nonblock 9 || { echo "Another ticket runs: this one waits for its turn" && flock 9; }
+
+    # A command of the box outlives its caller: an agent may still be at work in there
+    if [[ -f $running ]]; then
+        echo "The last run was killed: the box is restarted"
+        box down >/dev/null
+        rm -f "${running:?}"
+    else
+        wait_for_box
+    fi
+
+    look_at "$id"
+    # Its last run ended, whatever a kill left here
+    [[ $recorded != "done" && $recorded != blocked ]] || forget_steps
+    if [[ -n $refusal ]]; then
+        echo "$id can't run: $refusal" >&2 && exit 1
+    fi
+    [[ $(git branch --show-current) != "$wave" ]] || { echo "$wave is checked out here, and must move: \`git switch $main\`" >&2 && exit 1; }
+    branch=ticket/$(basename "$ticket" .md)
+    [[ $ref == "$wave" ]] || git branch --quiet --force --no-track "$wave" "$main"
+
+    mkdir -p "$state"
+    echo "$id" >"$running"
+    trap finish EXIT
+    trap 'exit 130' INT TERM HUP
+    wake_box
+    # Left by a git that was killed, it would refuse every other one. Nothing else runs in there
+    box run rm -f .git/index.lock
+    # It stops with its last command: kept awake between two steps. `finish` ends it
+    box run sleep infinity </dev/null >/dev/null 2>&1 9>&- &
+
+    step=$(cat "$state/step" 2>/dev/null || echo prepare)
+    [[ $step == prepare ]] || echo "Resumed at: $step"
+    while [[ -n $step ]]; do
+        # Before it runs: a kill makes it run again
+        echo "$step" >"$state/step"
+        next=''
+        "$step"
+        step=$next
+    done
+    forget_steps
+
+    if [[ $outcome == merged ]]; then
+        notify "$id is merged into $wave" "$id merged"
+        to_read=$(git diff --name-only "$before" "$wave" -- . ':!src' ':!docs' ':!backlog' ':!decisions')
+        [[ -z $to_read ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${before::9}" "$wave" "$to_read"
+    else
+        notify "$id is blocked: the reason is in $ticket, on $wave" "$id needs you"
+        questions=$(git diff --name-only --diff-filter=A "$before" "$wave" -- decisions/pending)
+        [[ -z $questions ]] || printf 'Answer on %s, commit, go back to your branch, then run "pnpm loop %s":\n%s\n' "$wave" "$id" "$questions"
+    fi
+}
+
+status() {
+    local file at
+    if [[ -f $running ]] && ! flock --nonblock "$logs/lock" true; then
+        echo "Running: $(<"$running")"
+    else
+        echo "Running: nothing"
+    fi
+    for file in "$logs"/*/step; do
+        [[ -f $file ]] || continue
+        at=$(dirname "$file")
+        echo "$(basename "$at"): at $(<"$file") since $(date -r "$file" +'%F %R')"
+    done
+    [[ ! -f $logs/usage.csv ]] || { echo && column -s, -t "$logs/usage.csv"; }
+}
+
+# Read by the steps and by `finish`, which runs once `run` has ended
+id='' before='' outcome=stopped
+case ${1:-} in
+    '') list ;;
+    status) status ;;
+    *) id=$1 && run ;;
+esac

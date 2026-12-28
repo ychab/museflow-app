@@ -1,10 +1,10 @@
 # Status
 
-Kept up to date by the loop (ADR 0009). Read this first to know where things stand.
+Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop status`.
 
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
-- **Loop:** not built yet
-- **Running:** nothing
+- **Loop:** `pnpm loop`, one ticket per launch (ADR 0022); tried with a fake Claude, not yet with a real one
+- **Running:** 0014, the loop script, with the owner
 - **Waiting for the owner:** the trial with a screen reader (0035), no hurry
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
@@ -17,4 +17,4 @@ Kept up to date by the loop (ADR 0009). Read this first to know where things sta
   0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge; 0032, the backend without `enrich import`;
   0028, the accessibility check; 0012, the box of the loop (ADR 0021)
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** 0014, the loop script, semi-automatic first
+- **Next:** the real trial of 0014, on 0034; then 0015 and 0016. 0036, the loop on several tickets, once a ticket is measured
