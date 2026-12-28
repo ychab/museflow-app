@@ -50,10 +50,11 @@ test("HTML built from a string is refused", async ({ page, violations }) => {
 });
 
 test("what the policy refuses fails the test", async ({ page }) => {
-  // Playwright passes this test only if it fails: the list is left as it is.
-  test.fail();
   await page.goto("/login");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Playwright passes this test only if it fails: the list is left as it is. Said once the screen is there, so that a
+  // screen that does not load is not taken for the expected failure.
+  test.fail();
 
   // Waits for the refusal in the page: the fixture's listener, added first, has then reported it.
   await page.evaluate(
