@@ -13,7 +13,7 @@ backlog/<NN-epic>/<NNNN>-<slug>.md   a ticket; NNNN is unique across the whole b
 ---
 epic: 01-walking-skeleton
 title: Walking skeleton of the whole journey
-status: planned | accepted | running | qa | done
+status: planned | accepted | running | done
 wave: 1
 ---
 
@@ -31,7 +31,7 @@ The demo the owner runs at the QA.
 ```
 
 An epic moves to `accepted` when the owner accepts it, its wireframes and its tickets: only then does the loop pick
-its tickets.
+its tickets. It stays `running` while the owner tests its wave: the fix-ups are tickets of the same epic (ADR 0023).
 
 ## Ticket
 

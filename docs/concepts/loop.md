@@ -38,6 +38,8 @@ end. Ctrl+C stops the loop and its box.
 
 ## How it ends
 
+The last lines are always the commands to type next: you have nothing to remember.
+
 - **Merged:** the ticket is in `wave/<N>`. Read the files it lists before you check that branch out: they may run on your
   machine ([why](loop-box.md#what-it-does-not-protect)).
 - **Blocked by a question:** check out the wave, write under `## Answer` in the file it names, commit, go back to your branch,
@@ -50,6 +52,22 @@ end. Ctrl+C stops the loop and its box.
 - **"Not in wave/N yet":** the ticket was written on `main` after the wave began. Merge `main` into the wave.
 - **"Refused: the box changed more…":** a blocked ticket may only bring its question. Do not check that branch out: something in the
   box wrote where it should not. Look at the files with `git diff`.
+
+## The end of a wave
+
+When no ticket of the wave is ready any more, the loop asks you to type `/wave <N>` in Claude. From there, each step ends with what
+you have to do.
+
+```mermaid
+flowchart LR
+  report["/wave 1<br/>the report, in the pull request"] --> test["you test<br/>pnpm qa"]
+  test -- "something to change" --> sort["/wave 1<br/>your notes become tickets"]
+  sort --> loop["pnpm loop 0043"] --> report
+  test -- "all good" --> close["/wave 1<br/>the epic is done"] --> merge["you merge"] --> clean["/post-merge"]
+```
+
+Your notes are in `waves/<N>/FEEDBACK.md`, one line each: write them there, or say them to Claude, in any language. Nothing is pushed
+and no ticket is written before your go. The decision: [ADR 0023](../adr/0023-wave-review-in-its-pull-request.md).
 
 ## What it used
 
