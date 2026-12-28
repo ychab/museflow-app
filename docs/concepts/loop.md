@@ -31,7 +31,9 @@ flowchart LR
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
 
-Leave your clone on any branch but the wave: the script must be able to move it. A second `pnpm loop` waits for the first one to
+Leave your clone on any branch but the wave: the script must be able to move it. You may change branch while a ticket
+runs, or waits for its turn, as the loop works on a copy of its scripts. `/post-merge` still refuses meanwhile: it may
+check out and pull the wave, which the loop could then no longer move. A second `pnpm loop` waits for the first one to
 end. Ctrl+C stops the loop and its box.
 
 ## How it ends

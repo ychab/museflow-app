@@ -13,6 +13,8 @@ main=refs/heads/main
 model=sonnet
 remote=sandbox-museflow-loop
 logs=.logs/loop
+# Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
+from=scripts
 # Written while a ticket runs: found at the start, the last run was killed
 running=$logs/running
 # After as many failed corrections, the Dead End Protocol
@@ -109,7 +111,7 @@ list() {
 # --- The box ---
 
 # Descriptor 9 is the lock: a program that outlives this script must not keep it
-box() { IN_LOOP=1 ./scripts/loop-box.sh "$@" 9>&-; }
+box() { IN_LOOP=1 "$copies/loop-box.sh" "$@" 9>&-; }
 
 # Docker's sign-in, needed to start, sometimes fails for a few seconds
 wake_box() {
@@ -213,7 +215,7 @@ session() {
     from=$(wc -l <"$log")
     # Its tests last longer than the 2 minutes a command gets by default. 3 hours: it hangs
     box run env BASH_DEFAULT_TIMEOUT_MS=600000 timeout 3h claude -p "$2" "$flag" "$uuid" --model "$model" \
-        --append-system-prompt "$(<scripts/loop-prompt.md)" --dangerously-skip-permissions \
+        --append-system-prompt "$(<"$copies/loop-prompt.md")" --dangerously-skip-permissions \
         --output-format stream-json --verbose </dev/null >>"$log" 2>"$log.err" || true
 
     # The first figure of the ticket, a killed session included, then the last one
@@ -448,6 +450,7 @@ finish() {
     # With everything a command left behind in it
     box down >/dev/null 2>&1 || true
     rm -f "${running:?}"
+    rm -rf "${copies:?}"
     exit "$code"
 }
 
@@ -457,6 +460,10 @@ run() {
     local next to_read questions
     [[ $id =~ ^[0-9]{4}$ ]] || { echo "A ticket is 4 digits: pnpm loop 0042" >&2 && exit 1; }
     state=$logs/$id
+    # A folder per launch: a waiting one must not write over the copies of the running one
+    copies=$(mktemp -d "$logs/run.XXXXXX")
+    trap 'rm -rf "${copies:?}"' EXIT
+    cp "$from/loop-box.sh" "$from/loop-prompt.md" "$copies/"
     exec 9>"$logs/lock"
     flock --nonblock 9 || { echo "Another ticket runs: this one waits for its turn" && flock 9; }
 
@@ -527,7 +534,7 @@ status() {
 }
 
 # Read by the steps and by `finish`, which runs once `run` has ended
-id='' step='' before='' outcome=stopped told=''
+id='' step='' before='' outcome=stopped told='' copies=''
 case ${1:-} in
     '') list ;;
     status) status ;;

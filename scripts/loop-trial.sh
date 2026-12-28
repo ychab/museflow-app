@@ -4,9 +4,17 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# It resets the box: not under a ticket
+[[ ! -f .logs/loop/lock ]] || flock --nonblock .logs/loop/lock true || { echo "A ticket runs: try later" >&2 && exit 1; }
+# The lock of the loop is free between two tickets: the trial holds its own until its cleanup ends. Descriptor 8 is that
+# lock: what may outlive this script must not keep it
+mkdir -p .logs
+exec 8>.logs/loop-trial.lock
+flock --nonblock 8 || { echo "A trial already runs" >&2 && exit 1; }
+
 trial=.logs/loop-trial
 wave=refs/heads/wave/99
-box() { ./scripts/loop-box.sh "$@"; }
+box() { "$trial/scripts/loop-box.sh" "$@" 8>&-; }
 
 clean() {
     box run bash -c 'git config --global --unset core.hooksPath; git config core.hooksPath .githooks; git switch -q --detach; git reset -q --hard; git clean -fdq
@@ -37,11 +45,11 @@ expect() {
     if [[ $3 == "$2" ]]; then echo "ok    $1"; else echo "FAIL  $1: expected '$2', found '$3'" && failed=yes; fi
 }
 
-loop() { "$trial/loop.sh" "$@" </dev/null >>"$trial/output.log" 2>&1; }
+loop() { "$trial/loop.sh" "$@" </dev/null >>"$trial/output.log" 2>&1 8>&-; }
 
 # <ticket> <step>: kills the loop there, without warning
 kill_at() {
-    "$trial/loop.sh" "$1" </dev/null >>"$trial/output.log" 2>&1 &
+    "$trial/loop.sh" "$1" </dev/null >>"$trial/output.log" 2>&1 8>&- &
     local pid=$!
     until [[ $(cat "$trial/state/$1/step" 2>/dev/null) == "$2" ]]; do
         kill -0 "$pid" 2>/dev/null || { echo "FAIL  $1 ended before $2" && failed=yes && return; }
@@ -54,9 +62,10 @@ kill_at() {
 
 failed=''
 rm -rf "$trial"
-mkdir -p "$trial/state"
+mkdir -p "$trial/state" "$trial/scripts"
+cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
 trap clean EXIT
-sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
+sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" -e "s#^from=.*#from=$trial/scripts#" \
     -e 's#timeout 3h claude -p#timeout 3h /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/loop.sh"
 chmod +x "$trial/loop.sh"
 
@@ -144,11 +153,14 @@ box run true >/dev/null
 loop 9905
 expect "a gate still red after 3 fixes blocks the ticket" "blocked" "$(ticket_state 9905)"
 
-"$trial/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 &
+"$trial/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
 until [[ $(cat "$trial/state/9906/step" 2>/dev/null) == review ]]; do sleep 0.2; done
+# As a change of branch would: the ticket goes on with its copies
+mv "$trial/scripts" "$trial/scripts-away"
 files() { echo moved | add moved.txt; }
 commit_on "$wave" "chore: the wave moves"
 wait $! || true
+mv "$trial/scripts-away" "$trial/scripts"
 expect "a wave that moved is tested again, then merged" "done" "$(ticket_state 9906)"
 
 loop 9907
