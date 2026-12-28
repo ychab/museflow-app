@@ -9,6 +9,11 @@ refuse() {
     exit 1
 }
 
+# It moves the checked out files, which the loop and its trial read
+for lock in .logs/loop/lock .logs/loop-trial.lock; do
+    [[ ! -f $lock ]] || flock --nonblock "$lock" true || refuse "A ticket or a trial of the loop runs"
+done
+
 branch=$(git branch --show-current)
 [[ -n $branch && $branch != main ]] || refuse "Check out the merged branch first"
 

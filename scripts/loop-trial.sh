@@ -4,6 +4,13 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# The lock of the loop is free between two tickets: the trial holds its own, from start to end. Its children don't get it
+if [[ -z ${TRIAL_LOCKED:-} ]]; then
+    mkdir -p .logs
+    flock --nonblock .logs/loop-trial.lock true || { echo "A trial already runs" >&2 && exit 1; }
+    TRIAL_LOCKED=1 exec flock --nonblock --close .logs/loop-trial.lock ./scripts/loop-trial.sh
+fi
+
 trial=.logs/loop-trial
 wave=refs/heads/wave/99
 box() { "$trial/scripts/loop-box.sh" "$@"; }
