@@ -39,4 +39,5 @@ The rest of ADR 0009 stands. Picking the tickets, running several and waiting fo
 - The owner starts each ticket: no night run yet.
 - What a ticket used is measured in `.logs/loop/usage.csv`, in weighted tokens, as the backend measures its own.
 - The agent could weaken the gates it is judged by, as they are files of the repository. The reviewers read that diff, and the
-  script lists for the owner every changed file that may run on his machine.
+  script lists for the owner every changed file that may run on his machine. A blocked ticket, whose wave he must check out to
+  answer, may change nothing but the tickets and the decisions: the script refuses the rest.

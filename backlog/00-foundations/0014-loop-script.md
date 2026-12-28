@@ -47,5 +47,8 @@ ADR 0022 keeps here one ticket per launch. Picking the tickets, the wait for the
 
 ## Result
 On 2026-12-28, `pnpm loop 0034` was killed (`kill -9`) while its first session was committing, started again, and merged the
-ticket into `wave/0`: 11 minutes, 0.42 M weighted tokens. Before that, a fake Claude covered the red gates, the dead end, the usage
-limit, the blocking question, a kill at five steps and a wave that moves.
+ticket into `wave/0`: 11 minutes, 0.42 M weighted tokens.
+
+`scripts/loop-trial.sh` covers the rest with a fake Claude, for free: the red gates, the dead end, the usage limit, the blocking
+question, a kill at each step, a wave that moves, a hostile box. What was corrected after 0034, on its figures and on the
+findings of the reviewers, ran in that trial only, not yet on a real ticket.

@@ -56,7 +56,8 @@ the Content-Security-Policy (`headers.config.ts`), which opens only for a need, 
 
 ## The loop (ADR 0022)
 `pnpm loop <NNNN>` is the owner's: it spends his quota, so never start it without his word for that ticket. `pnpm loop` and
-`pnpm loop status` are free. A change to `scripts/loop.sh` is tried with a fake `claude` first.
+`pnpm loop status` are free. After a change to `scripts/loop.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the
+real box, for free.
 
 ## The loop's box (ADR 0021)
 The sessions, gates and git commands of the loop run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in `scripts/loop-hosts.txt` with its reason, as narrow
