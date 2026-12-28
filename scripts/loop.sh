@@ -108,6 +108,38 @@ list() {
     done
 }
 
+# <wave>: what the owner types once a ticket of it is merged: he should not have to remember it
+after_merge() {
+    local other wanted=$1 ready=''
+    for other in $(git ls-tree -r --name-only "$(ref_of "$1")" backlog | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u); do
+        look_at "$other"
+        [[ $wave != "$wanted" || -n $refusal ]] || ready+="    pnpm loop $other    # $title"$'\n'
+    done
+    if [[ -n $ready ]]; then
+        printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
+    else
+        printf 'Your turn, no other ticket of %s is ready. In Claude, to review it:\n    /wave %s\n' "$wanted" "${wanted#wave/}"
+    fi
+}
+
+# <ticket>: the same, once it is blocked
+after_block() {
+    local other questions='' message
+    look_at "$1"
+    for other in $(ids "$(value decisions "$(git show "$ref:$ticket")")"); do
+        answered "$ref" "$other" || questions+="    #   $(path_of "$ref" decisions "$other")"$'\n'
+    done
+    printf 'Your turn:\n    git switch %s\n' "$wave"
+    if [[ -n $questions ]]; then
+        printf '    # write your answer under "## Answer" in:\n%s' "$questions"
+        message="docs(decisions): answer for $1"
+    else
+        printf '    # settle what stopped it, then set its status to "todo", in:\n    #   %s\n' "$ticket"
+        message="docs(backlog): unblock $1"
+    fi
+    printf '    git commit -am "%s"\n    git switch -\n    pnpm loop %s\n' "$message" "$1"
+}
+
 # --- The box ---
 
 # Descriptor 9 is the lock: a program that outlives this script must not keep it
@@ -447,6 +479,8 @@ finish() {
     trap - EXIT
     [[ $code == 0 || $code == 130 || -n $told ]] || notify "The loop failed at $step (exit code $code). Then: pnpm loop $id" "$id stopped"
     report_usage || true
+    # The last thing on the screen
+    [[ -z $your_turn ]] || printf '\n%s\n' "$your_turn"
     # With everything a command left behind in it
     box down >/dev/null 2>&1 || true
     rm -f "${running:?}"
@@ -457,7 +491,7 @@ finish() {
 forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}/review-from" "${state:?}"/*.session; }
 
 run() {
-    local next to_read questions
+    local next to_read
     [[ $id =~ ^[0-9]{4}$ ]] || { echo "A ticket is 4 digits: pnpm loop 0042" >&2 && exit 1; }
     state=$logs/$id
     # A folder per launch: a waiting one must not write over the copies of the running one
@@ -508,13 +542,13 @@ run() {
     done
 
     if [[ $outcome == merged ]]; then
-        notify "$id is merged into $wave" "$id merged"
+        your_turn=$(after_merge "$wave" | plain)
+        notify "$id is merged into $wave" "$id merged. $(sed -n '2s/^ *//p' <<<"$your_turn")"
         to_read=$(git diff --name-only "$before" "refs/heads/$wave" -- . ':!src' ':!docs' ':!backlog' ':!decisions')
         [[ -z $to_read ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${before::9}" "$wave" "$to_read"
     else
         notify "$id is blocked: the reason is in $ticket, on $wave" "$id needs you"
-        questions=$(git diff --name-only --diff-filter=A "$before" "refs/heads/$wave" -- decisions/pending)
-        [[ -z $questions ]] || printf 'Answer on %s, commit, go back to your branch, then run "pnpm loop %s":\n%s\n' "$wave" "$id" "$questions"
+        your_turn=$(after_block "$id" | plain)
     fi
 }
 
@@ -534,7 +568,7 @@ status() {
 }
 
 # Read by the steps and by `finish`, which runs once `run` has ended
-id='' step='' before='' outcome=stopped told='' copies=''
+id='' step='' before='' outcome=stopped told='' copies='' your_turn=''
 case ${1:-} in
     '') list ;;
     status) status ;;
