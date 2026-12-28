@@ -112,8 +112,9 @@ check() {
 # sbx offers this remote only while the box runs
 fetch() {
     sbx exec "$box" true
-    # A branch deleted there is a merged one: it goes from here too
-    git fetch --prune "sandbox-$box"
+    # A branch deleted there is a merged one: it goes from here too,
+    # and no tag comes: git would read `wave/0` as the tag of that name rather than the branch
+    git fetch --prune --no-tags "sandbox-$box"
 }
 
 # Its box can't change nor stop under a ticket. The loop holds the lock while it runs, and passes

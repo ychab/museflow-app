@@ -46,9 +46,11 @@ virtualisation (KVM) and [Docker's apt repository](https://docs.docker.com/engin
 | `pnpm box claude` | opens Claude in it; the first time, `/login` with your subscription |
 | `pnpm box check` | tries to get out of it, and fails if one way works. Run it again after the `/login`, and after an update of `sbx` |
 | `pnpm box run pnpm test` | runs a command in it |
-| `pnpm box fetch` | brings its branches to your clone, as `sandbox-museflow-loop/<branch>` |
+| `pnpm box fetch` | brings its branches to your clone, as `sandbox-museflow-loop/<branch>`, and forgets those deleted there |
 | `pnpm box down` | stops it; the next `up` finds everything back |
 | `pnpm box destroy` | deletes it, with the commits you have not fetched |
+
+`up`, `down` and `destroy` are refused while [the loop](loop.md) runs a ticket.
 
 Its ports are its own: `pnpm qa` runs on your laptop while the tests run in the box.
 
