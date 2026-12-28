@@ -146,14 +146,14 @@ stop() {
     exit 1
 }
 
-# The last figures of the quota that Claude gave, if it gave any: "week 43% / 5 hours 12%"
+# <file>: the figures of the quota that Claude gave then, if it gave any: "week 43% / 5 hours 12%"
 quota() {
-    [[ -f $state/quota.json ]] || { echo unknown && return; }
+    [[ -f $state/$1.json ]] || { echo unknown && return; }
     jq -r '[
         ("seven_day", "five_hour") as $window
         | [.. | objects | .[$window]? | objects | .utilization? | numbers][0] // empty
-        | {seven_day: "week", five_hour: "5 hours"}[$window] + " \(if . <= 1 then . * 100 else . end | round)%"
-    ] | if . == [] then "unknown" else join(" / ") end' "$state/quota.json"
+        | {seven_day: "week", five_hour: "5 hours"}[$window] + " \(. * 100 | round)%"
+    ] | if . == [] then "unknown" else join(" / ") end' "$state/$1.json"
 }
 
 # Weighted tokens, as the backend counts them: cache read x0.1, cache write x1.25, output x5. Read from the transcripts, which
@@ -187,18 +187,18 @@ report_usage() {
     touch "$logs/usage.csv"
     others=$(grep -vE "^(date|[^,]*,$id)," "$logs/usage.csv" || true)
     {
-        echo "date,ticket,outcome,sessions_m,subagents_m,quota"
+        echo "date,ticket,outcome,sessions_m,subagents_m,quota_before,quota_after"
         [[ -z $others ]] || echo "$others"
-        echo "$(date +%F),$id,$outcome,$own,$subagents,$(quota)"
+        echo "$(date +%F),$id,$outcome,$own,$subagents,$(quota quota-before),$(quota quota)"
     } >"$logs/usage.csv"
-    echo "Used: $own M weighted tokens, and $subagents M by the reviewers. Your quota now: $(quota)"
+    echo "Used: $own M weighted tokens, and $subagents M by the reviewers. Your quota: $(quota quota-before) at the start, $(quota quota) now"
 }
 
 # --- The sessions ---
 
 # <name> <instruction>: starts the session, or resumes it if it has already started
 session() {
-    local uuid log=$state/$1.jsonl flag=--session-id result limit
+    local uuid log=$state/$1.jsonl flag=--session-id from result limit
     [[ -s $state/$1.session ]] || uuidgen | tee -a "$state/sessions" >"$state/$1.session"
     uuid=$(<"$state/$1.session")
     # Noted before the start: a kill in between leaves a number without a conversation
@@ -206,16 +206,21 @@ session() {
     if in_box "$uuid" <<<'compgen -G "$HOME/.claude/projects/*/$1.jsonl" >/dev/null'; then flag=--resume; fi
 
     echo "$(date +%R)  $step: session $1 ($([[ $flag == --resume ]] && echo resumed || echo new))"
-    : >"$log.last"
+    # A new line first: a kill may have cut the last one
+    echo >>"$log"
+    from=$(wc -l <"$log")
     # Its tests last longer than the 2 minutes a command gets by default. 3 hours: it hangs
     box run env BASH_DEFAULT_TIMEOUT_MS=600000 timeout 3h claude -p "$2" "$flag" "$uuid" --model "$model" \
         --append-system-prompt "$(<scripts/loop-prompt.md)" --dangerously-skip-permissions \
-        --output-format stream-json --verbose </dev/null >"$log.last" 2>"$log.err" || true
-    cat "$log.last" >>"$log"
+        --output-format stream-json --verbose </dev/null >>"$log" 2>"$log.err" || true
 
-    limit=$(jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' "$log.last" | tail -n 1)
-    [[ -z $limit ]] || echo "$limit" >"$state/quota.json"
-    result=$(jq -Rc 'fromjson? | select(.type? == "result")' "$log.last" | tail -n 1)
+    # The first figure of the ticket, a killed session included, then the last one
+    limit=$(jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' "$log")
+    if [[ -n $limit ]]; then
+        [[ -f $state/quota-before.json ]] || head -n 1 <<<"$limit" >"$state/quota-before.json"
+        tail -n 1 <<<"$limit" >"$state/quota.json"
+    fi
+    result=$(jq -Rc 'fromjson? | select(.type? == "result")' < <(tail -n "+$((from + 1))" "$log") | tail -n 1)
     [[ -n $result ]] || stop "The session ended without an answer (see $log.err). Resume: pnpm loop $id"
     if [[ $(jq -r .is_error <<<"$result") == true ]]; then
         # The limit of the subscription is said here, with the time it ends
@@ -342,7 +347,8 @@ merge() {
         moved=yes
     else
         sed -i '0,/^status: .*/s//status: done/' "$4"
-        git commit --quiet -m "docs(backlog): close $5" -m "Ticket: $5" -- "$4"
+        # The commit hook runs `pnpm check`: its output only matters when it is red
+        output=$(git commit --quiet -m "docs(backlog): close $5" -m "Ticket: $5" -- "$4" 2>&1) || { echo "$output" && exit 1; }
         git switch --quiet --no-track -C "$2" "origin/$2"
         git merge --quiet --no-ff -m "Merge $1 into $2" "$1"
         git branch --quiet -d "$1"
@@ -372,7 +378,8 @@ fi
 git merge --quiet --no-edit "origin/$2" || { git merge --abort && exit 1; }
 git switch --quiet --no-track -C "$2" "origin/$2"
 git restore --source="$1" --staged --worktree backlog decisions
-git diff --cached --quiet || git commit --quiet -m "docs(backlog): block $3" -m "Ticket: $3"
+git diff --cached --quiet || output=$(git commit --quiet -m "docs(backlog): block $3" -m "Ticket: $3" 2>&1) ||
+    { echo "$output" >&2 && exit 1; }
 git switch --quiet "$1"
 # So that the answer, written on the wave, comes back without a conflict
 git merge --quiet --no-edit "$2"

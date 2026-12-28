@@ -44,6 +44,6 @@ end. Ctrl+C stops the loop and its box.
 ## What it used
 
 The figures are millions of **weighted tokens**: a token read again from the cache counts for 0.1, a token written by Claude for 5,
-as their prices do. The share of your quota is the last one Claude gave: it counts your own sessions too.
+as their prices do. The share of your quota, before and after, is the one Claude gives: it counts your own sessions too.
 
 The logs of a ticket are in `.logs/loop/<NNNN>/`. The decision: [ADR 0022](../adr/0022-loop-one-ticket-at-a-time.md).
