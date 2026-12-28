@@ -2,7 +2,7 @@
 id: "0016"
 title: "The wave review: report, demo, owner feedback"
 epic: 00-foundations
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0014"]
 decisions: []
