@@ -31,6 +31,7 @@ specification of the app. Write each one for a reader who knows no JavaScript. T
 
 ## Solid
 - **Never a fixed wait:** wait for what the user would see, or hold an answer with `deferred()` (`unit/deferred.ts`).
+  To prove that the screen does not change, wait for the end of the sending, as `unit/auth/login.test.tsx` does.
 - **In an e2e test, wait for the next screen's title** before filling a field that both screens have.
 - **Mock the API, never our own hooks nor components.** A spy is for what a test can't provoke (a clock, a slow router).
 - Each test stands alone: no order between them, no shared account.

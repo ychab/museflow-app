@@ -276,7 +276,8 @@ test("“Get the link” cannot be pressed again while the next screen opens", a
   const button = screen.getByRole("button", { name: "Get the link" });
 
   await askForTheLink({ email: "ada@example.com" });
-  // Waits until the app is done sending: a button that comes back too early would be back by now.
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
   await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();
@@ -297,7 +298,8 @@ test("“Create my account” cannot send the used link again while the app open
   vi.spyOn(router, "invalidate").mockResolvedValue();
 
   await chooseAPassword({ password: "a-password" });
-  // Waits until the app is done sending: a button that comes back too early would be back by now.
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
   await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();

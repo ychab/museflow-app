@@ -69,7 +69,7 @@ test("the password is forgotten with the login screen", async () => {
     ),
   );
   const queryClient = createQueryClient();
-  // The title changes once the login screen is there: not before, it would still be the one of the former page.
+  // A title the app has to replace: once it reads "MuseFlow", the login screen is there.
   document.title = "The former page";
   const router = openApp("/login", queryClient);
   await waitFor(() => expect(document.title).toBe("MuseFlow"));
@@ -189,7 +189,8 @@ test("“Log in” cannot be pressed again while the app opens", async () => {
   vi.spyOn(router, "invalidate").mockResolvedValue();
 
   await logIn({ email: "ada@example.com", password: "a-password" });
-  // Waits until the app is done sending: a button that comes back too early would be back by now.
+  // Waits until the app is done sending. `waitFor` then lets the screen be drawn once more before it returns: a button
+  // that comes back too early is back by now.
   await waitFor(() => expect(queryClient.getMutationCache().getAll()[0]?.state.status).toBe("success"));
 
   expect(button).toBeDisabled();

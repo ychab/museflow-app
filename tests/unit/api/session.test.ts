@@ -65,8 +65,6 @@ test("a renewal sends the token another tab just stored, not the one known befor
 
   await navigator.locks.request("museflow.session", async () => {
     void getAccessToken();
-    // Lets the renewal reach the lock, where it waits, before the other tab writes.
-    await Promise.resolve();
     anotherTabStores("refresh-2");
   });
   await getAccessToken();
