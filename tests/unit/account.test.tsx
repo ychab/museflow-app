@@ -72,6 +72,7 @@ test("a logout does not wait for an API that never answers", async () => {
   server.use(mock.post("http://api.test/api/v1/users/logout", () => new Promise<never>(() => undefined)));
   const router = openApp("/account");
   const button = await screen.findByRole("button", { name: "Log out" });
+  // The delay the app gives the API is over as soon as it starts, as if the user had waited it out.
   const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
 
   fireEvent.click(button);
@@ -95,6 +96,7 @@ test("another user who logs in never sees the data of the former one", async () 
 
 test("a logout that waits says so", async () => {
   serve(defineFixture("userMeGet", { email: "ada@example.com" }));
+  // An API that never answers, so that the wait stays on the screen.
   server.use(mock.post("http://api.test/api/v1/users/logout", () => new Promise<never>(() => undefined)));
   openApp("/account");
   const button = await screen.findByRole("button", { name: "Log out" });
@@ -106,6 +108,7 @@ test("a logout that waits says so", async () => {
 });
 
 test("a logout that must renew its token first still leaves this device after 5 s", async () => {
+  // Expires in 0 s: the access token has to be renewed before any call.
   await openSession({ access_token: "expired", refresh_token: "r", expires_in: 0 });
   const renewal = deferred();
   server.use(
@@ -117,6 +120,7 @@ test("a logout that must renew its token first still leaves this device after 5 
   );
   const router = openApp("/account");
   const button = await screen.findByRole("button", { name: "Log out" });
+  // The test says when the 5 s of the logout are over. The other delays of the app, as the one of the renewal, stay real.
   const deadline = new AbortController();
   const timeout = AbortSignal.timeout.bind(AbortSignal);
   const spy = vi
