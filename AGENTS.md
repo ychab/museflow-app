@@ -98,7 +98,8 @@ backlog/backend-requests.md          what the app would like changed in the API
 
 - **One ticket per session.** Read the ticket, its epic, the ADRs it names, then work. Formats: `backlog/README.md`.
 - **Statuses:** `todo` → `in_progress` → `review` → `done`; `blocked` when a pending decision or an unfinished
-  dependency stops it. The status changes in the same commit as the code that justifies it.
+  dependency stops it. The status changes in the same commit as the code that justifies it. In the loop, a ticket in `review` is already
+  counted as done in `STATUS.md`: both reach the wave together, or not at all.
 - **Done** means every item of **Done when** is true, the gates are green and the reviewers passed it. A ticket that
   meets a gap outside its scope writes it as a new `todo` ticket in the same epic instead of widening itself.
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to

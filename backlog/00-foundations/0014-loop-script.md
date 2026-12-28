@@ -2,7 +2,7 @@
 id: "0014"
 title: "The loop script"
 epic: 00-foundations
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0012", "0013"]
 decisions: []
@@ -44,3 +44,8 @@ ADR 0022 keeps here one ticket per launch. Picking the tickets, the wait for the
 
 ## Done when
 - The loop ran a trivial ticket end to end inside its container, and resumed after being killed mid-ticket.
+
+## Result
+On 2026-12-28, `pnpm loop 0034` was killed (`kill -9`) while its first session was committing, started again, and merged the
+ticket into `wave/0`: 11 minutes, 0.42 M weighted tokens. Before that, a fake Claude covered the red gates, the dead end, the usage
+limit, the blocking question, a kill at five steps and a wave that moves.
