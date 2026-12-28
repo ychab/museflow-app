@@ -13,6 +13,8 @@ main=refs/heads/main
 model=sonnet
 remote=sandbox-museflow-loop
 logs=.logs/loop
+# Copied at the start of a run: the branch of the owner may change under it
+from=scripts
 # Written while a ticket runs: found at the start, the last run was killed
 running=$logs/running
 # After as many failed corrections, the Dead End Protocol
@@ -109,7 +111,7 @@ list() {
 # --- The box ---
 
 # Descriptor 9 is the lock: a program that outlives this script must not keep it
-box() { IN_LOOP=1 ./scripts/loop-box.sh "$@" 9>&-; }
+box() { IN_LOOP=1 "$logs/loop-box.sh" "$@" 9>&-; }
 
 # Docker's sign-in, needed to start, sometimes fails for a few seconds
 wake_box() {
@@ -213,7 +215,7 @@ session() {
     from=$(wc -l <"$log")
     # Its tests last longer than the 2 minutes a command gets by default. 3 hours: it hangs
     box run env BASH_DEFAULT_TIMEOUT_MS=600000 timeout 3h claude -p "$2" "$flag" "$uuid" --model "$model" \
-        --append-system-prompt "$(<scripts/loop-prompt.md)" --dangerously-skip-permissions \
+        --append-system-prompt "$(<"$logs/loop-prompt.md")" --dangerously-skip-permissions \
         --output-format stream-json --verbose </dev/null >>"$log" 2>"$log.err" || true
 
     # The first figure of the ticket, a killed session included, then the last one
@@ -459,6 +461,7 @@ run() {
     state=$logs/$id
     exec 9>"$logs/lock"
     flock --nonblock 9 || { echo "Another ticket runs: this one waits for its turn" && flock 9; }
+    cp "$from/loop-box.sh" "$from/loop-prompt.md" "$logs/"
 
     # A command of the box outlives its caller: an agent may still be at work in there
     if [[ -f $running ]]; then
