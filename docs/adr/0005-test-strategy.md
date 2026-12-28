@@ -5,6 +5,7 @@ title: "0005. Test strategy: e2e on the real stack, unit tests on a mocked API, 
 - **Status:** Accepted
 - **Date:** 2026-12-04
 - **Decided by:** owner
+- **Amended:** 2026-12-28 by the owner (ticket 0015): a helper may play a gesture of the user
 
 ## Context
 Agents write all the code; the owner cannot review JavaScript line by line. Tests are what proves the app works, and
@@ -19,7 +20,8 @@ token refresh, CORS, the links sent by email, uploads, background jobs and their
 - **Unit and component tests** fill the gaps: error states, edge cases, branches the e2e tests cannot reach cheaply.
   They run against a mocked API built from `openapi.json`. They never repeat a happy path an e2e test covers.
 - **100% branch coverage** on the whole suite is a gate: a ticket with less is not done.
-- Tests read plainly: arrange / act / assert, no helper hiding the act or the assertion.
+- Tests read plainly: arrange / act / assert, no helper hiding the act or the assertion. One exception: a gesture of the
+  user (`logIn`), its values given by the test.
 
 ## Alternatives
 - **A mocked API everywhere**: fast, no Docker, but it only tests our reading of the contract; the integration bugs
