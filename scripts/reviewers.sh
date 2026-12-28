@@ -14,8 +14,9 @@ while IFS= read -r file; do
         "" | src/api/generated/* | tests/unit/api/generated/* | *.gen.ts | api/openapi.json) continue ;;
         # Every source runs in the browser, beside the tokens. The tests are read against it, and the docs too
         src/*) for reviewer in architecture security test docs; do files[$reviewer]+=" $file"; done ;;
-        tests/*) files[test]+=" $file" ;;
+        # Before the tests: tests/AGENTS.md is a page, not a test
         *.md) files[docs]+=" $file" ;;
+        tests/*) files[test]+=" $file" ;;
         # The menu of the site is in it
         website/astro.config.mjs) for reviewer in architecture security docs; do files[$reviewer]+=" $file"; done ;;
         # The tools, the dependencies, the workflows, the headers, the page

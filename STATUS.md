@@ -16,6 +16,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0021, 0022 (the demo command), 0023, 0024 and 0025, the login after its review; 0029, no Python in the project; 0030, the mockup tools dropped, the last Python;
   0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge; 0032, the backend without `enrich import`;
   0028, the accessibility check; 0012, the box of the loop (ADR 0021); 0014, the loop script (ADR 0022);
-  0034, a broken security policy fails a test
+  0034, a broken security policy fails a test; 0015, `AGENTS.md` v1 and `tests/AGENTS.md`
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** 0015 and 0016. 0036, the loop on several tickets, once a ticket is measured
+- **Next:** 0016. 0038, the tests as specifications, before wave 1 copies them. 0036, the loop on several tickets, once a ticket is
+  measured

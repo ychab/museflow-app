@@ -2,7 +2,7 @@
 id: "0015"
 title: "AGENTS.md v1"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0009", "0014"]
 decisions: []
