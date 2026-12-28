@@ -2,7 +2,7 @@
 id: "0014"
 title: "The loop script"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0012", "0013"]
 decisions: []
