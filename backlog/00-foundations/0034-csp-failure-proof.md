@@ -17,3 +17,17 @@ list: without the last assertion of the fixture in `tests/e2e/test.ts`, the whol
 
 ## Done when
 - Removing that assertion turns a test red.
+
+## Review
+Base `origin/wave/0`.
+
+- **test-reviewer:** PASS, no finding.
+- **docs-reviewer:** changes needed, 1 warning, rejected, 0 fixed.
+
+### Rejected findings
+- **WARNING, `STATUS.md`:** 0034 is listed under "Done" while the ticket is at `review`; the reviewer would move it to "In
+  review". Kept: the instructions of the loop's session say that a finished ticket goes to `review`, that `STATUS.md`
+  counts it among what is done, and that only the script sets `done`, once the ticket passed.
+
+### How to test by hand
+Nothing to try: the change adds a test, the user sees no difference.
