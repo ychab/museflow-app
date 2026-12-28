@@ -20,8 +20,8 @@ the report: the findings, the dead ends, the steps to test. The owner also said 
   tells Claude, who does.
 - **The tools remind, the owner does not remember:** `pnpm loop` ends with the next commands to type, down to `/wave <N>`, and so does
   each step of the skill.
-- **No status `qa` for an epic:** it stays `running` until its wave is good. The loop refuses the tickets of any other, so the fix-ups
-  would have been stuck.
+- **No status `qa` for an epic:** it stays `accepted` or `running` until its wave is good. The loop takes the tickets of no other, so the
+  fix-ups would have been stuck.
 
 ## Alternatives
 - **A report written by the loop, `waves/<N>/REPORT.md`:** one more step to script and to try, for a copy of what the tickets say.

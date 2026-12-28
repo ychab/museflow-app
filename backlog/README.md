@@ -31,7 +31,7 @@ The demo the owner runs at the QA.
 ```
 
 An epic moves to `accepted` when the owner accepts it, its wireframes and its tickets: only then does the loop pick
-its tickets. It stays `running` while the owner tests its wave: the fix-ups are tickets of the same epic (ADR 0023).
+its tickets. It stays so, or `running`, while the owner tests its wave: the fix-ups are tickets of the same epic (ADR 0023).
 
 ## Ticket
 

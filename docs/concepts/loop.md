@@ -38,7 +38,7 @@ end. Ctrl+C stops the loop and its box.
 
 ## How it ends
 
-The last lines are always the commands to type next: you have nothing to remember.
+When a ticket is merged or blocked, the last lines are the commands to type next: you have nothing to remember.
 
 - **Merged:** the ticket is in `wave/<N>`. Read the files it lists before you check that branch out: they may run on your
   machine ([why](loop-box.md#what-it-does-not-protect)).
@@ -55,7 +55,7 @@ The last lines are always the commands to type next: you have nothing to remembe
 
 ## The end of a wave
 
-When no ticket of the wave is ready any more, the loop asks you to type `/wave <N>` in Claude. From there, each step ends with what
+When no ticket of the wave is ready nor waits for you, the loop asks you to type `/wave <N>` in Claude. From there, each step ends with what
 you have to do.
 
 ```mermaid

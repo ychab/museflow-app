@@ -4,8 +4,8 @@ description: Takes a wave from its last ticket to its merge - the report in its 
 argument-hint: "<the number of the wave>"
 ---
 
-The wave: `wave/$ARGUMENTS`, a local branch (ADR 0023). The owner forgets what he has to do by himself: **end every step with
-"Your turn" and the exact commands**, or the question he must answer.
+The wave: `wave/$ARGUMENTS`, a local branch (ADR 0023). **End every step with "Your turn" and the exact
+commands**, or the question he must answer.
 
 Look where the wave stands, say it in one line, then go to that step:
 
@@ -23,8 +23,8 @@ Read it all from the branch (`git show wave/<N>:…`), with nothing checked out:
    - **Read before you check out:** `git diff --name-only main...wave/<N> -- . ':!src' ':!docs' ':!backlog' ':!decisions' ':!waves'`, and
      what changed in each, in a few words.
    - **How to test by hand:** the steps of the tickets, put together in one walk, on a phone's size and on a desktop.
-   - **For you to judge:** from `## Review` and `## Dead end`, the findings rejected and why, the choices a reviewer flagged, what
-     was given up.
+   - **For you to judge:** from `## Review` and `## Dead end`, the findings rejected and why, those about a choice that is
+     his, what was given up.
    - **Fixed since your feedback:** after fix-ups only.
    - **Cost:** the weighted tokens of each ticket, from `.logs/loop/usage.csv`. Never the share of his quota: the pull request is public.
 3. Show it to him, and ask for his go to push `wave/<N>` and open its pull request on `main`, or update it.
@@ -37,7 +37,8 @@ Once it is published, and he has read the files to read:
    here, or write one line each in `waves/<N>/FEEDBACK.md`. Then `/wave <N>` again; if all is good, tell me so."**
 
 ## 3. His feedback
-1. Write in the file what he said in the chat, one line each. The file is in English, whatever he wrote in, and holds no real data.
+1. Write in the file what he said in the chat, one line each. Translate into English what is not, his own lines included, and
+   take out any real data: the repository is public.
 2. Check each line against the app and the code, then show one table: his line, what you found, what you propose. A bug or a change
    of mind is a ticket, `todo`, in the epic of the wave, or in a later one if it can wait; a choice he has not made is a question
    to ask him now; a question gets its answer. Fix nothing here.
@@ -53,6 +54,7 @@ Once it is published, and he has read the files to read:
 5. End with `pnpm loop <NNNN>` for each new ticket of the wave, then `/wave <N>`. With none, go to step 4.
 
 ## 4. The end
-1. On `wave/<N>`: the epic goes to `done`, unless it keeps tickets for later: ask him then. `STATUS.md` says what comes next. Commit.
+1. On `wave/<N>`: the epic goes to `done`, unless it keeps tickets for later: ask him then. `STATUS.md` says what comes next. Commit, with
+   `waves/<N>/FEEDBACK.md`, or delete it if it is still empty: `/post-merge` refuses an uncommitted file.
 2. Ask for his go to push. He merges the pull request himself, once it is green: end with its link, and `/post-merge` right after, with
    `wave/<N>` left checked out.

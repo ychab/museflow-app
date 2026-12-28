@@ -81,9 +81,6 @@ Once the gates are green, `/review` runs the reviewers of `.claude/agents/` that
 only a reader can check goes in the reviewer that holds it; one a tool can check goes in `pnpm check`.
 
 ## Manual tests
-**The owner forgets what he has to do by himself:** whenever something waits for him (a test, his notes, a command, a merge), say it at that moment, last
-in the message, with the exact commands.
-
 The owner judges by using the app. Each pull request ends with a **How to test by hand** section, and so does the message that
 announces it: the command that starts the app, the account and the data to use, then numbered steps, each with what he should
 see. `pnpm qa` starts it, on the e2e stack, whose data is thrown away. Add the data the feature needs to `scripts/qa-data.sh`,
@@ -111,6 +108,8 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to
   `backlog/backend-requests.md` and open its issue on ychab/museflow, then carry on with the smallest workaround, commented
   with the entry's number. Never change the backend from this repository.
+- **Remind the owner:** whenever something waits for him (a test, his notes, a command, a merge), say it at that moment, last in
+  the message, with the exact commands. He forgets what he has to do by himself.
 - **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, then `/wave <N>` takes it to its
   merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023).
 

@@ -108,36 +108,57 @@ list() {
     done
 }
 
-# <wave>: what the owner types once a ticket of it is merged: he should not have to remember it
+# <range>: what it changed that may run on the machine of the owner, once checked out
+to_read() { git diff --name-only "$1" -- . ':!src' ':!docs' ':!backlog' ':!decisions' ':!waves'; }
+
+# <ticket>: what the owner types to unblock it. The titles and the paths come from the box: only in comments, or quoted
+to_unblock() {
+    local other path message files=() unread
+    look_at "$1"
+    unread=$(to_read "$main...refs/heads/$wave")
+    printf '    # %s, blocked: %s\n' "$1" "$title"
+    if [[ -n $unread ]]; then
+        printf '    # read these first, they may run on your machine: git diff %s...%s -- <file>\n' "${main##*/}" "$wave"
+        printf '    #   %s\n' "${unread//$'\n'/$'\n    #   '}"
+    fi
+    printf '    git switch %s\n' "$wave"
+    for other in $(ids "$(value decisions "$(git show "$ref:$ticket")")"); do
+        answered "$ref" "$other" || files+=("$(path_of "$ref" decisions "$other")")
+    done
+    if ((${#files[@]})); then
+        printf '    # write your answer under "## Answer" in:\n'
+        message="docs(decisions): answer for $1"
+    else
+        printf '    # read what stopped it, settle it, then set the status to "todo" in:\n'
+        files=("$ticket")
+        message="docs(backlog): unblock $1"
+    fi
+    printf '    #   %s\n' "${files[@]}"
+    # Named: a change of his that has nothing to do with it stays out of the wave
+    printf '    git commit -m "%s" --' "$message"
+    printf ' %q' "${files[@]}"
+    printf '\n    git switch -\n    pnpm loop %s\n' "$1"
+}
+
+# <wave>: what he types once a ticket of it is merged: he should not have to remember it
 after_merge() {
-    local other wanted=$1 ready=''
+    local other wanted=$1 ready='' waiting=()
     for other in $(git ls-tree -r --name-only "$(ref_of "$1")" backlog | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u); do
         look_at "$other"
-        [[ $wave != "$wanted" || -n $refusal ]] || ready+="    pnpm loop $other    # $title"$'\n'
+        [[ $wave == "$wanted" ]] || continue
+        case $refusal in
+            '') ready+="    # $title"$'\n'"    pnpm loop $other"$'\n' ;;
+            "waits for your answer"* | "blocked: "*) waiting+=("$other") ;;
+        esac
     done
     if [[ -n $ready ]]; then
         printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
+    elif ((${#waiting[@]})); then
+        printf 'Your turn, tickets of %s wait for you:\n' "$wanted"
+        for other in "${waiting[@]}"; do to_unblock "$other"; done
     else
-        printf 'Your turn, no other ticket of %s is ready. In Claude, to review it:\n    /wave %s\n' "$wanted" "${wanted#wave/}"
+        printf 'Your turn, no other ticket is ready: /wave %s in Claude, to review it\n    /wave %s\n' "${wanted#wave/}" "${wanted#wave/}"
     fi
-}
-
-# <ticket>: the same, once it is blocked
-after_block() {
-    local other questions='' message
-    look_at "$1"
-    for other in $(ids "$(value decisions "$(git show "$ref:$ticket")")"); do
-        answered "$ref" "$other" || questions+="    #   $(path_of "$ref" decisions "$other")"$'\n'
-    done
-    printf 'Your turn:\n    git switch %s\n' "$wave"
-    if [[ -n $questions ]]; then
-        printf '    # write your answer under "## Answer" in:\n%s' "$questions"
-        message="docs(decisions): answer for $1"
-    else
-        printf '    # settle what stopped it, then set its status to "todo", in:\n    #   %s\n' "$ticket"
-        message="docs(backlog): unblock $1"
-    fi
-    printf '    git commit -am "%s"\n    git switch -\n    pnpm loop %s\n' "$message" "$1"
 }
 
 # --- The box ---
@@ -491,7 +512,7 @@ finish() {
 forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}/review-from" "${state:?}"/*.session; }
 
 run() {
-    local next to_read
+    local next unread
     [[ $id =~ ^[0-9]{4}$ ]] || { echo "A ticket is 4 digits: pnpm loop 0042" >&2 && exit 1; }
     state=$logs/$id
     # A folder per launch: a waiting one must not write over the copies of the running one
@@ -543,12 +564,12 @@ run() {
 
     if [[ $outcome == merged ]]; then
         your_turn=$(after_merge "$wave" | plain)
-        notify "$id is merged into $wave" "$id merged. $(sed -n '2s/^ *//p' <<<"$your_turn")"
-        to_read=$(git diff --name-only "$before" "refs/heads/$wave" -- . ':!src' ':!docs' ':!backlog' ':!decisions')
-        [[ -z $to_read ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${before::9}" "$wave" "$to_read"
+        notify "$id is merged into $wave" "$id merged. ${your_turn%%$'\n'*}"
+        unread=$(to_read "$before..refs/heads/$wave")
+        [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${before::9}" "$wave" "$unread"
     else
         notify "$id is blocked: the reason is in $ticket, on $wave" "$id needs you"
-        your_turn=$(after_block "$id" | plain)
+        your_turn=$(printf 'Your turn:\n' && to_unblock "$id" | plain)
     fi
 }
 
