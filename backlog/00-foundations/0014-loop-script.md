@@ -2,7 +2,7 @@
 id: "0014"
 title: "The loop script"
 epic: 00-foundations
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0012", "0013"]
 decisions: []
@@ -38,6 +38,9 @@ session and its subagents (`usage.py`), here per ticket; a post-merge step that 
 ticket. Here the loop script, not a skill a person calls, chains them.
 `scripts/post-merge.sh` (0033) covers a pull request the owner merged, not the loop's own merges into the wave nor its
 worktrees: those need their own cleanup.
+
+## Split
+ADR 0022 keeps here one ticket per launch. Picking the tickets, the wait for the limit, the cap and the parallel runs are 0036.
 
 ## Done when
 - The loop ran a trivial ticket end to end inside its container, and resumed after being killed mid-ticket.

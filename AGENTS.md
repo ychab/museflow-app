@@ -54,6 +54,10 @@ registers, and a stack kept running takes it twice. A test imports `test` from `
 never from Playwright: its coverage would be lost, and so would the check that no page breaks
 the Content-Security-Policy (`headers.config.ts`), which opens only for a need, one source at a time. Port 3000 must be free: stop `pnpm dev` first.
 
+## The loop (ADR 0022)
+`pnpm loop <NNNN>` is the owner's: it spends his quota, so never start it without his word for that ticket. `pnpm loop` and
+`pnpm loop status` are free. A change to `scripts/loop.sh` is tried with a fake `claude` first.
+
 ## The loop's box (ADR 0021)
 The sessions, gates and git commands of the loop run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in `scripts/loop-hosts.txt` with its reason, as narrow
 as possible; `pnpm box check` must pass after any change to the box. No secret goes in it.
@@ -88,7 +92,7 @@ backlog/<NN-epic>/EPIC.md            the epic: goal, scope, wireframes, done whe
 backlog/<NN-epic>/<NNNN>-<slug>.md   one ticket
 decisions/pending/<NNNN>-<slug>.md   a question waiting for the owner
 decisions/answered/<NNNN>-<slug>.md  the same, answered: the loop moves it there
-STATUS.md                            what the loop is doing now, kept up to date by the loop
+STATUS.md                            what is done and what comes next (live: `pnpm loop status`)
 backlog/backend-requests.md          what the app would like changed in the API
 ```
 
