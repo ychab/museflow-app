@@ -3,9 +3,9 @@
 Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop status`.
 
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
-- **Loop:** `pnpm loop`, one ticket per launch (ADR 0022); 0034 went through it
+- **Loop:** `pnpm loop`, one ticket per launch (ADR 0022); 0034, 0020 and 0039 went through it
 - **Running:** nothing
-- **Waiting for the owner:** the trial with a screen reader (0035), toward the end of the project
+- **Waiting for the owner:** the trial with a screen reader (0035, in `backlog/99-later/`), toward the end of the project
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -18,8 +18,8 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0028, the accessibility check; 0012, the box of the loop (ADR 0021); 0014, the loop script (ADR 0022);
   0034, a broken security policy fails a test; 0015, `AGENTS.md` v1 and `tests/AGENTS.md`;
   0038, the tests as specifications;
-  0020, the offline banner; 0039, a screen that cannot load says so
+  0020, the offline banner; 0039, a screen that cannot load says so;
+  0016, the wave review (ADR 0023), tried on wave 0
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **In review:** 0016, the wave review (ADR 0023): built, a trivial wave has yet to go through it
-- **Next:** the merge of wave 0, then 0016 to `done`, then 0037, then 0036 cut down to tickets one after the other (parallel
-  tickets become a later ticket). Then the end of Foundations, and wave 1
+- **Next:** 0037 and 0041 (what got stuck in the first wave), then 0036 (the loop runs tickets one after the other; parallel tickets are 0040, later). Then the end of
+  Foundations, and wave 1
