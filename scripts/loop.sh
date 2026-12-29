@@ -15,6 +15,8 @@ remote=sandbox-museflow-loop
 logs=.logs/loop
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=scripts
+# Held by the trial of the loop, which resets the box: no ticket meanwhile
+trial_lock=.logs/loop-trial.lock
 # Written while a ticket runs: found at the start, the last run was killed
 running=$logs/running
 # After as many failed corrections, the Dead End Protocol
@@ -521,6 +523,8 @@ run() {
     cp "$from/loop-box.sh" "$from/loop-prompt.md" "$copies/"
     exec 9>"$logs/lock"
     flock --nonblock 9 || { echo "Another ticket runs: this one waits for its turn" && flock 9; }
+    [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
+        { echo "A trial of the loop runs: try later" >&2 && exit 1; }
 
     # A command of the box outlives its caller: an agent may still be at work in there
     if [[ -f $running ]]; then
