@@ -21,7 +21,8 @@ What worked and what did not, with measures, is written here as the loop runs.
 | 0020 | a banner when the device is offline | 12 min | 0.65 M | 0.31 M |
 | 0039 | a fix from the owner's tests: a screen that cannot load | 19 min | 0.95 M | 0.48 M |
 
-The reviewers take about half of a ticket.
+The reviewers take about half of the weighted tokens of a ticket, and more of its price, as they run on a dearer model
+([what a ticket used](../concepts/loop.md#what-it-used)).
 
 ## The first wave
 Wave 0 was a trial of [the wave review](../adr/0023-wave-review-in-its-pull-request.md): two tickets, from the report in
