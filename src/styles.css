@@ -16,6 +16,8 @@
 @layer base {
   :root {
     color-scheme: light dark;
+    /* What the focus scrolls to stops below the offline banner, two lines high on a narrow phone. */
+    scroll-padding-top: 5.5rem;
   }
 
   body {

@@ -120,6 +120,8 @@ test("an API out of reach says to check the connection", async () => {
   await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("We cannot reach MuseFlow.");
+  // The device has a network: the banner has nothing to say.
+  expect(screen.queryByText("You are offline. Check your connection.")).not.toBeInTheDocument();
 });
 
 test("an error page that is not the API's shows the general text", async () => {

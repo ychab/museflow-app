@@ -57,6 +57,7 @@
   },
   "loading": "Cargando",
   "pending": "Un momento…",
+  "offline": "No tienes conexión. Comprueba tu red.",
   "error": {
     "retry": "Reintentar",
     "wait_one": "Vuelve a intentarlo en {{count}} minuto.",
