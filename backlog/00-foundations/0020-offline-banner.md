@@ -1,7 +1,7 @@
 ---
 id: "0020"
 title: "Offline banner"
-epic: 01-walking-skeleton
+epic: 00-foundations
 status: todo
 owner_only: false
 depends_on: ["0009"]
