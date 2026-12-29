@@ -32,3 +32,38 @@ needed.
 4. Click "Try again": nothing changes, as there is still no network.
 5. Choose "No throttling" again, then "Try again": the registration screen opens.
 6. At the end, stop the preview with Ctrl+C.
+
+## Review
+Base `origin/wave/0`. No decision of the owner is pending.
+
+| Reviewer | Verdict | Findings (blocker, warning, info) | Fixed |
+|---|---|---|---|
+| Security | pass | 0, 0, 0 | |
+| Architecture, first | changes needed | 0, 3, 1 | 4, one of them undone after the second pass |
+| Architecture, second | changes needed | 0, 2, 1 | 2 |
+| Tests | changes needed | 0, 1, 1 | 2 |
+| UX | changes needed | 0, 2, 3 | 3 |
+| Docs | pass | 0, 0, 4 | 4 |
+
+Fixed:
+- A screen given up offline kept its old error at the next visit: the router now downloads it again.
+- Any error of a screen, a bug included, blamed the connection: only a failed download does now.
+- "Try again" on the page of the email's link lost the link's secret: that screen is downloaded with the app.
+- The router reloaded by itself, or not, according to what the browser says of the network: it never does, so the app
+  stays on screen with a network and no host too.
+- The e2e test now fails if "Try again" reloads offline, and reads the advice. The docs and a French apostrophe follow.
+
+For the owner to see (how errors show is his):
+- After a new version, a tab left open shows "This screen did not load" and "Check your connection, then try again", and
+  "Try again" opens the screen. Before this ticket, the page reloaded by itself. ADR 0015 asks for the error in the app.
+- With a network but the host out of reach, "Try again" shows the browser's error page.
+- A bug in a screen already open shows the title "This screen did not load", then "Something went wrong on our side".
+
+Rejected findings:
+- Keep the router's automatic reload while the browser reports a network (architecture, first): done, then undone. A
+  network without a host then shows the browser's error page, against ADR 0015 (architecture, second).
+- A title that fits a bug too (architecture, second, info): a new text for a case that is a bug of ours; the text under
+  the title says what happened.
+- Announce that "Try again" did nothing offline (UX, info): the banner and the text already say why.
+- A back link on the error screen (UX, info): ADR 0015 keeps the navigation on screen, which comes with the five
+  entries; until then, the browser's back button leads to the previous screen.

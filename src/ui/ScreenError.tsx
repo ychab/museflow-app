@@ -8,7 +8,7 @@ import { Screen } from "./Screen.tsx";
 
 // The whole page is loaded again: a browser may keep a failed download as failed, and a new version of the app has other
 // files. Not without a network: the browser's own error page would replace the app. A host out of reach with a network
-// still does that, a risk accepted (lib/downloadFailure.ts).
+// still does that, a risk accepted: to ask it first, the security policy would have to let the app call its own origin.
 function retry() {
   if (navigator.onLine) location.reload();
 }

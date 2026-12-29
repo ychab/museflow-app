@@ -80,23 +80,18 @@ test("a screen given up offline opens at the next visit, once the network is bac
   await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
 });
 
-test("a screen whose file does not come once, as after a new version, opens by itself", async ({ page }) => {
+test("a screen whose file does not come, with a network, says so, and opens on another try", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  // Once, as when a new version of the app has replaced the file.
   await page.route("**/assets/register.index-*.js", (route) => route.abort(), { times: 1 });
-
-  await page.getByRole("link", { name: "Create an account" }).click();
-
-  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
-});
-
-test("a screen whose file never comes, with a network, says it did not load", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-  await page.route("**/assets/register.index-*.js", (route) => route.abort());
 
   await page.getByRole("link", { name: "Create an account" }).click();
 
   await expect(page.getByRole("heading", { name: "This screen did not load" })).toBeVisible();
   await expect(page.getByText("Check your connection, then try again.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
 });
