@@ -2,7 +2,7 @@
 id: "0016"
 title: "The wave review: report, demo, owner feedback"
 epic: 00-foundations
-status: review
+status: done
 owner_only: false
 depends_on: ["0014"]
 decisions: []
@@ -32,6 +32,7 @@ commands to type next, as the owner asked not to have to remember them.
 ## Done when
 - A trivial wave produced its report, a planted feedback line became a ticket the loop ran, and the owner merged it.
 
-## Left
-The trivial wave itself, once this is on `main`: two runs of the loop, started by the owner. It needs a small ticket, to write with
-him: 0037 does not fit, as it is checked with `scripts/loop-trial.sh`, which drives the box from the host.
+## Result
+Wave 0 went through it on 2026-12-29: ticket 0020, the report, the owner's tests, one feedback line that became ticket
+0039, the loop, the report again, the merge (pull request 30). The feedback line was suggested by the agent: the owner
+had found nothing to report. What got stuck is in `docs/method/index.md`.
