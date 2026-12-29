@@ -57,6 +57,11 @@
   },
   "loading": "Loading",
   "pending": "One moment…",
+  "offline": "You are offline. Check your connection.",
+  "screenError": {
+    "title": "This screen did not load",
+    "text": "Check your connection, then try again."
+  },
   "error": {
     "retry": "Try again",
     "wait_one": "Try again in {{count}} minute.",

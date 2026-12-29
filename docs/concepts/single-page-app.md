@@ -11,7 +11,7 @@ every screen.
 |---|---|---|
 | Who writes the HTML | the server, at each request | JavaScript, in the browser |
 | What a click on a link does | a new request, a new page | swaps a part of the page, with no request for a page |
-| What travels after the first load | HTML | JSON |
+| What travels after the first load | HTML | JSON, and the code of a screen the first time it opens |
 | Where the state lives | the session, the database | the browser's memory, the URL, the API |
 | What is deployed | a running process | a folder of files |
 
@@ -47,7 +47,10 @@ sequenceDiagram
   rect rgba(128, 128, 128, 0.1)
     Note over U,A: 3. Another screen
     U-->>B: clicks on Profile
-    B->>B: changes the address, swaps the screen
+    B->>B: changes the address
+    B->>H: GET the code of this screen, the first time it opens
+    H->>B: the file
+    B->>B: swaps the screen
     B->>A: GET the profile
     A->>B: JSON
   end
@@ -68,6 +71,10 @@ JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
 
 - **The host must answer every address with `index.html`.** Otherwise a reload on `/rate` is a `404`: the file does not
   exist, only the JavaScript knows that screen.
+- **A screen's code can fail to arrive**: no network, or a new version replaced the file. The app stays, and the screen says
+  so, with "Try again", which loads the page again and so brings the files of a new version. The router does not reload
+  by itself, and "Try again" does nothing while the browser reports no network: the browser's error page would replace
+  the app. A limit: with a network but the host out of reach, "Try again" still does that.
 - **Nothing in the app is secret.** Everyone can read its code. A check in the app is a courtesy to the user; the API's is
   the one that protects.
 - **The app may be older than the API.** A tab left open for a week runs last week's code: an API change must not break it.
@@ -83,3 +90,5 @@ JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
 | The start of the program | `src/main.tsx` |
 | From an address to a screen | `src/routes/` |
 | The screens | `src/features/` |
+| A screen whose code did not arrive | `src/router.ts`, `src/lib/downloadFailure.ts` |
+| What shows for any error of a screen, this one or a bug | `src/ui/ScreenError.tsx` |

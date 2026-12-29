@@ -57,6 +57,11 @@
   },
   "loading": "Cargando",
   "pending": "Un momento…",
+  "offline": "No tienes conexión. Comprueba tu red.",
+  "screenError": {
+    "title": "Esta pantalla no se ha cargado",
+    "text": "Comprueba tu conexión y vuelve a intentarlo."
+  },
   "error": {
     "retry": "Reintentar",
     "wait_one": "Vuelve a intentarlo en {{count}} minuto.",

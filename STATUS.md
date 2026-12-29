@@ -5,7 +5,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
 - **Phase:** Foundations, interactive with the owner (`backlog/00-foundations/`)
 - **Loop:** `pnpm loop`, one ticket per launch (ADR 0022); 0034 went through it
 - **Running:** nothing
-- **Waiting for the owner:** the trial with a screen reader (0035), no hurry
+- **Waiting for the owner:** the trial with a screen reader (0035), toward the end of the project
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -17,8 +17,9 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0031, the commands in `package.json`; 0026, two ways to try the app; 0033, the cleanup after a merge; 0032, the backend without `enrich import`;
   0028, the accessibility check; 0012, the box of the loop (ADR 0021); 0014, the loop script (ADR 0022);
   0034, a broken security policy fails a test; 0015, `AGENTS.md` v1 and `tests/AGENTS.md`;
-  0038, the tests as specifications
+  0038, the tests as specifications;
+  0020, the offline banner; 0039, a screen that cannot load says so
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
 - **In review:** 0016, the wave review (ADR 0023): built, a trivial wave has yet to go through it
-- **Next:** that trivial wave, with 0020, the offline banner, moved to Foundations as its ticket. 0036, the loop on several tickets, once a ticket is
-  measured
+- **Next:** the merge of wave 0, then 0016 to `done`, then 0037, then 0036 cut down to tickets one after the other (parallel
+  tickets become a later ticket). Then the end of Foundations, and wave 1
