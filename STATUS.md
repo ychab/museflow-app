@@ -18,8 +18,8 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0028, the accessibility check; 0012, the box of the loop (ADR 0021); 0014, the loop script (ADR 0022);
   0034, a broken security policy fails a test; 0015, `AGENTS.md` v1 and `tests/AGENTS.md`;
   0038, the tests as specifications;
-  0020, the offline banner
+  0020, the offline banner; 0039, a screen that cannot load says so
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
 - **In review:** 0016, the wave review (ADR 0023): built, a trivial wave has yet to go through it
-- **Next:** that trivial wave, with 0020 as its ticket; 0039, a screen never loaded, opened offline. 0036, the loop on several tickets, once a ticket is
+- **Next:** that trivial wave, with 0020 as its ticket. 0036, the loop on several tickets, once a ticket is
   measured

@@ -58,6 +58,10 @@
   "loading": "Chargement",
   "pending": "Un instant…",
   "offline": "Vous êtes hors ligne. Vérifiez votre connexion.",
+  "screenError": {
+    "title": "Cet écran ne s’est pas chargé",
+    "text": "Vérifiez votre connexion, puis réessayez."
+  },
   "error": {
     "retry": "Réessayer",
     "wait_one": "Réessayez dans {{count}} minute.",

@@ -2,7 +2,7 @@
 id: "0039"
 title: "A screen that was never loaded, opened offline"
 epic: 00-foundations
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0020"]
 decisions: []
@@ -21,3 +21,14 @@ same file: the next failure is thrown as an error, which the app has to show too
 ## Done when
 - An e2e test cuts the network, opens a screen not loaded yet, reads the error in the app, restores the network, tries again
   and sees the screen.
+
+### How to test by hand
+The dev server behind `pnpm qa` does not behave as the built app here: use the build. No account, backend nor email is
+needed.
+
+1. `pnpm build && pnpm preview`, then open `http://127.0.0.1:3000/login`.
+2. F12, Network, "Offline": the banner says you are offline.
+3. Click "Create an account": the app stays, with "This screen did not load" and "Try again".
+4. Click "Try again": nothing changes, as there is still no network.
+5. Choose "No throttling" again, then "Try again": the registration screen opens.
+6. At the end, stop the preview with Ctrl+C.

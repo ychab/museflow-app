@@ -33,3 +33,29 @@ test("a visitor who loses the network is told at the top of the screen, until it
 
   await expect(banner).toBeHidden();
 });
+
+test("a screen never opened, asked for offline, says it did not load, and opens once the network is back", async ({
+  page,
+  context,
+}) => {
+  const failed = page.getByRole("heading", { name: "This screen did not load" });
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  await context.setOffline(true);
+
+  await page.getByRole("link", { name: "Create an account" }).click();
+
+  await expect(failed).toBeVisible();
+  await expect(failed).toBeFocused();
+  await expect(page.getByText("You are offline. Check your connection.")).toBeVisible();
+
+  // Too early: the app stays on screen.
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(failed).toBeVisible();
+
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+});
