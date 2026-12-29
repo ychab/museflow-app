@@ -94,6 +94,7 @@ backlog/<NN-epic>/EPIC.md            the epic: goal, scope, wireframes, done whe
 backlog/<NN-epic>/<NNNN>-<slug>.md   one ticket
 decisions/pending/<NNNN>-<slug>.md   a question waiting for the owner
 decisions/answered/<NNNN>-<slug>.md  the same, answered: the loop moves it there
+waves/<N>/FEEDBACK.md                what the owner saw while testing a wave, and what each line became
 STATUS.md                            what is done and what comes next (live: `pnpm loop status`)
 backlog/backend-requests.md          what the app would like changed in the API
 ```
@@ -107,7 +108,10 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Friction with the API** (a missing field, errors it cannot tell apart, a workaround): add an entry to
   `backlog/backend-requests.md` and open its issue on ychab/museflow, then carry on with the smallest workaround, commented
   with the entry's number. Never change the backend from this repository.
-- **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, the owner demos and QAs it, then merges it.
+- **Remind the owner:** whenever something waits for him (a test, his notes, a command, a merge), say it at that moment, last in
+  the message, with the exact commands. He forgets what he has to do by himself.
+- **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, then `/wave <N>` takes it to its
+  merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023).
 
 ### Blocking decisions
 An owner decision the ticket did not settle (see [Decision rights](#decision-rights-adr-0008)):

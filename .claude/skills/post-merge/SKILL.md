@@ -9,6 +9,6 @@ rather than forcing it.
 
 Then:
 
-- The merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
+- Except for a wave, whose tickets are already `done`, the merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
   `STATUS.md`.
 - Tell the owner the next ticket, from `STATUS.md`, and wait for his go. Change no file on the base.

@@ -21,7 +21,7 @@ history of the reasoning stays readable.
 | [0006](0006-hosting-and-domains.md) | Static hosting, `app.` and `api.` subdomains, a strict CSP | owner | Accepted |
 | [0007](0007-authentication-tokens.md) | One authentication for every client; the web stays logged in | owner | Accepted |
 | [0008](0008-decision-rights.md) | Decision rights between the owner and the agents | owner | Accepted |
-| [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted, amended by 0018, 0022 |
+| [0009](0009-autonomous-loop-workflow.md) | The autonomous loop: local backlog, waves, blocking decisions | owner | Accepted, amended by 0018, 0022, 0023 |
 | [0010](0010-loop-sandbox.md) | The loop runs in a dedicated container | owner | Accepted, amended by 0021 |
 | [0011](0011-design-validation.md) | Design: a direction first, wireframes per epic, a UX review per ticket | owner | Accepted |
 | [0012](0012-documentation-site.md) | A documentation site that teaches the frontend | owner | Accepted |
@@ -35,5 +35,6 @@ history of the reasoning stays readable.
 | [0020](0020-commands-in-package-json.md) | The commands are the scripts of package.json | agent | Accepted |
 | [0021](0021-loop-micro-vm.md) | The loop's box is a micro-VM, with its own Docker | owner | Accepted |
 | [0022](0022-loop-one-ticket-at-a-time.md) | The loop starts semi-automatic: one ticket per launch | owner | Accepted |
+| [0023](0023-wave-review-in-its-pull-request.md) | A wave is reviewed in its pull request | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

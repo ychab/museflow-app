@@ -47,6 +47,13 @@ expect() {
 
 loop() { "$trial/loop.sh" "$@" </dev/null >>"$trial/output.log" 2>&1 8>&-; }
 
+# The commands the last run ended with, for the owner: without their comments
+told() {
+    awk '/^Your turn/ { found = 1; text = ""; next }
+        found && /^    / { sub(/ *#.*/, ""); sub(/^ +/, ""); if ($0 != "") text = text $0 "; " }
+        END { print text }' "$trial/output.log"
+}
+
 # <ticket> <step>: kills the loop there, without warning
 kill_at() {
     "$trial/loop.sh" "$1" </dev/null >>"$trial/output.log" 2>&1 8>&- &
@@ -72,7 +79,7 @@ chmod +x "$trial/loop.sh"
 files() {
     printf -- '---\nepic: 99-trial\nstatus: accepted\nwave: 99\n---\n' | add backlog/99-trial/EPIC.md
     local id
-    for id in 9901 9902 9903 9904 9905 9906 9907 9908; do
+    for id in 9901 9902 9903 9904 9905 9906 9907; do
         printf -- '---\nid: "%s"\ntitle: "Trial"\nepic: 99-trial\nstatus: todo\nowner_only: false\ndepends_on: []\ndecisions: []\n---\n' $id |
             add backlog/99-trial/$id-trial.md
     done
@@ -133,11 +140,13 @@ loop 9902 || true
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
 loop 9901
 expect "a red gate is fixed, and the ticket merged" "done" "$(ticket_state 9901)"
+expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)" "$(told)"
 loop 9902
 expect "a ticket resumes on its branch after another one ran" "done" "$(ticket_state 9902)"
 
 loop 9903
 expect "a question blocks the ticket on the wave" "blocked" "$(ticket_state 9903)"
+expect "it says how to answer" 'git switch wave/99; git commit -m "docs(decisions): answer for 9903" -- decisions/pending/9990-which.md; git switch -; pnpm loop 9903; ' "$(told)"
 expect "an unanswered one is refused" "refused" "$(loop 9903 && echo ran || echo refused)"
 files() { (git show "$wave:decisions/pending/9990-which.md" && echo "Take B") | add decisions/pending/9990-which.md; }
 commit_on "$wave" "docs: the owner answers"
@@ -152,6 +161,9 @@ box run true >/dev/null
 
 loop 9905
 expect "a gate still red after 3 fixes blocks the ticket" "blocked" "$(ticket_state 9905)"
+unblock_9905='git switch wave/99; git commit -m "docs(backlog): unblock 9905" -- backlog/99-trial/9905-trial.md; git switch -; pnpm loop 9905; '
+expect "it says how to unblock it" "$unblock_9905" "$(told)"
+expect "and what to read before the wave is checked out" "9901.txt" "$(awk '/^Your turn/ { found = "" } /^    #   9901.txt$/ { found = $2 } END { print found }' "$trial/output.log")"
 
 "$trial/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
 until [[ $(cat "$trial/state/9906/step" 2>/dev/null) == review ]]; do sleep 0.2; done
@@ -166,6 +178,21 @@ expect "a wave that moved is tested again, then merged" "done" "$(ticket_state 9
 loop 9907
 expect "a review that reviewed nothing is asked again" "new new again" "$(calls 9907)"
 expect "and then merged" "done" "$(ticket_state 9907)"
+expect "with no ticket ready, it recalls the one that waits for the owner" "$unblock_9905" "$(told)"
+
+# <ticket>: written on the wave alone, as one born of the owner's feedback is
+new_ticket() { git show refs/heads/loop-trial:backlog/99-trial/9907-trial.md | sed "s/9907/$1/" | add "backlog/99-trial/$1-trial.md"; }
+files() {
+    git show "$wave:backlog/99-trial/9905-trial.md" | sed 's/^status: .*/status: done/' | add backlog/99-trial/9905-trial.md
+    new_ticket 9909
+}
+commit_on "$wave" "docs(backlog): the owner settles 9905, and gives feedback"
+loop 9909
+expect "a ticket written on the wave is merged" "done" "$(ticket_state 9909)"
+expect "with nothing left, it calls for the review of the wave" "/wave 99; " "$(told)"
+
+files() { new_ticket 9908; }
+commit_on "$wave" "docs(backlog): a last one"
 
 expect "a wave with a planted git hook is refused" "refused" "$(loop 9908 && echo accepted || echo refused)"
 expect "and does not move here" "todo" "$(ticket_state 9908)"

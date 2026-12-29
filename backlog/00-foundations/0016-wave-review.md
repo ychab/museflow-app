@@ -2,7 +2,7 @@
 id: "0016"
 title: "The wave review: report, demo, owner feedback"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: false
 depends_on: ["0014"]
 decisions: []
@@ -24,5 +24,14 @@ answers must come back as work the loop can pick up. Nothing in the foundations 
 3. **The merge**: the owner merges `wave/<N>` into `main` once the fix-ups are done; the loop then tags the release
    and opens the next wave's planning.
 
+## Decided with the owner
+On 2026-12-28, [ADR 0023](../../docs/adr/0023-wave-review-in-its-pull-request.md): the report is the description of the wave's pull
+request, a skill (`/wave`) writes it and sorts the feedback, no screenshot nor tag for now. `pnpm loop` ends with the
+commands to type next, as the owner asked not to have to remember them.
+
 ## Done when
 - A trivial wave produced its report, a planted feedback line became a ticket the loop ran, and the owner merged it.
+
+## Left
+The trivial wave itself, once this is on `main`: two runs of the loop, started by the owner. It needs a small ticket, to write with
+him: 0037 does not fit, as it is checked with `scripts/loop-trial.sh`, which drives the box from the host.

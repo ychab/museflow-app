@@ -19,5 +19,6 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0034, a broken security policy fails a test; 0015, `AGENTS.md` v1 and `tests/AGENTS.md`;
   0038, the tests as specifications
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** 0016. 0036, the loop on several tickets, once a ticket is
+- **In review:** 0016, the wave review (ADR 0023): built, a trivial wave has yet to go through it
+- **Next:** that trivial wave, with a small ticket to write with the owner. 0036, the loop on several tickets, once a ticket is
   measured
