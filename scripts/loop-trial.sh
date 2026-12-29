@@ -143,7 +143,8 @@ loop 9902 || true
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
 loop 9901
 expect "a red gate is fixed, and the ticket merged" "done" "$(ticket_state 9901)"
-expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)" "$(told)"
+expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)/wave 99; " "$(told)"
+expect "and says the review is silent" "yes" "$(grep -q 'stays silent' "$trial/output.log" && echo yes || echo no)"
 loop 9902
 expect "a ticket resumes on its branch after another one ran" "done" "$(ticket_state 9902)"
 

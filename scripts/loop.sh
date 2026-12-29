@@ -155,6 +155,7 @@ after_merge() {
     done
     if [[ -n $ready ]]; then
         printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
+        printf '    # once the wave is complete, in Claude:\n    /wave %s\n' "${wanted#wave/}"
     elif ((${#waiting[@]})); then
         printf 'Your turn, tickets of %s wait for you:\n' "$wanted"
         for other in "${waiting[@]}"; do to_unblock "$other"; done
@@ -416,6 +417,7 @@ gates() { pass_gates implement review; }
 review() {
     # shellcheck disable=SC2016 # expanded in the box
     [[ -s $state/review-from ]] || in_box "$branch" <<<'git rev-parse "$1"' >"$state/review-from"
+    echo "       the review stays silent until it ends, ten minutes or more for a long one"
     session review "The ticket $ticket is done and its gates are green, on the branch $branch, already checked out. Run the \`review\` skill with the
 base origin/$wave, up to its step 4. There is no pull request: write what its step 5 asks for in the ticket, under \`## Review\`, with the
 rejected findings and why, even if nobody had to review. Commit, and leave the status at \`review\`, unless a finding needs a decision of the owner."
