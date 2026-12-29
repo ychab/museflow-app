@@ -26,7 +26,7 @@ same file: the next failure is thrown as an error, which the app has to show too
 The dev server behind `pnpm qa` does not behave as the built app here: use the build. No account, backend nor email is
 needed.
 
-1. `pnpm build && pnpm preview`, then open `http://127.0.0.1:3000/login`.
+1. Stop `pnpm qa` if it runs (Ctrl+C), then `pnpm build && pnpm preview`, and open `http://127.0.0.1:3000/login`.
 2. F12, Network, "Offline": the banner says you are offline.
 3. Click "Create an account": the app stays, with "This screen did not load" and "Try again".
 4. Click "Try again": nothing changes, as there is still no network.
