@@ -40,6 +40,9 @@ hook is called at the top of the component, never in an `if`: React tells them a
 `useEffect` runs code after the page has changed, to act on what React does not hold: the title of the tab, the focus, the
 events of another tab. `useRef` gives it the element of the page.
 
+`useSyncExternalStore` reads a value the browser owns, such as "is there a network?" for the offline banner. It runs the
+component again when the browser's `online` or `offline` event says the value changed, so the app keeps no copy of its own.
+
 ## What a new page used to do
 
 With a classic site, each page the server sends starts afresh: the browser takes its title, and a screen reader reads it from

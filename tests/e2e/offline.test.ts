@@ -8,11 +8,26 @@ test("a visitor who loses the network is told at the top of the screen, until it
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
   await expect(banner).toBeHidden();
+  // The region a screen reader listens to is there before there is anything to say.
+  const region = page.getByRole("status");
+  await expect(region).toBeAttached();
+  await expect(region).toBeEmpty();
 
   await context.setOffline(true);
 
-  await expect(banner).toBeVisible();
-  await expect(banner).toBeInViewport();
+  await expect(region).toContainText("You are offline. Check your connection.");
+  expect((await banner.boundingBox())?.y).toBe(0);
+
+  // On a short window, the banner stays at the top, and does not cover the field the keyboard goes to.
+  await page.setViewportSize({ width: 320, height: 300 });
+  const email = page.getByLabel("Email");
+  await email.evaluate((field) => {
+    scrollTo(0, scrollY + field.getBoundingClientRect().top);
+  });
+  expect((await banner.boundingBox())?.y).toBe(0);
+  await email.focus();
+  const covered = await banner.boundingBox();
+  expect((await email.boundingBox())?.y).toBeGreaterThanOrEqual(covered?.height ?? Infinity);
 
   await context.setOffline(false);
 
