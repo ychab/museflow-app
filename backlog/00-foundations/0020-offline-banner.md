@@ -2,7 +2,7 @@
 id: "0020"
 title: "Offline banner"
 epic: 00-foundations
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0009"]
 decisions: []

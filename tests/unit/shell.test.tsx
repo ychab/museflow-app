@@ -19,3 +19,12 @@ test.each([
   expect(await screen.findByText(tagline)).toBeVisible();
   expect(document.documentElement).toHaveAttribute("lang", lang);
 });
+
+test("an app opened without a network says so at once", async () => {
+  // What the browser says of the device, as when the app starts in a tunnel.
+  vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+
+  openApp("/login");
+
+  expect(await screen.findByText("You are offline. Check your connection.")).toBeVisible();
+});

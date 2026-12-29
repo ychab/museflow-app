@@ -84,6 +84,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Go from one screen to another | the title of the tab follows |
 | Change the language on the registration screen | every text changes, and the email comes in that language |
 | Open two tabs, log out in one | the other one goes back to the login |
+| Cut the network (F12, Network, "Offline"), then restore it | a banner at the top says you are offline, then goes |
 | Slow the network down (F12, Network), then log in | the button says "One moment…" and cannot be pressed again |
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
