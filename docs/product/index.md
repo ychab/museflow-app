@@ -10,7 +10,7 @@ wave 1. [Try it](try-it.md) on your machine.
 - **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others. A session the API ends says so in every tab, then leads back to the screen.
 - **The link of the email** is forgotten when its page is closed or reloaded: open it again from the email.
 - **Offline**, a banner at the top says so, and goes when the network is back. A screen not opened yet
-  cannot load offline: the browser's error page replaces the app (ticket 0039).
+  cannot load offline: it says so, and "Try again" opens it once the network is back.
 - **A forgotten password** cannot be reset from the app yet: it comes with the account epic.
 
 What is already decided:

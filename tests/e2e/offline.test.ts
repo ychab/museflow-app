@@ -33,3 +33,65 @@ test("a visitor who loses the network is told at the top of the screen, until it
 
   await expect(banner).toBeHidden();
 });
+
+test("a screen never opened, asked for offline, says it did not load, and opens once the network is back", async ({
+  page,
+  context,
+}) => {
+  const failed = page.getByRole("heading", { name: "This screen did not load" });
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  await context.setOffline(true);
+
+  await page.getByRole("link", { name: "Create an account" }).click();
+
+  await expect(failed).toBeVisible();
+  await expect(failed).toBeFocused();
+  await expect(page.getByText("Check your connection, then try again.")).toBeVisible();
+  await expect(page.getByText("You are offline. Check your connection.")).toBeVisible();
+
+  // Too early: the app stays on screen, and the page is not asked for again.
+  const pagesAsked: string[] = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) pagesAsked.push(request.url());
+  });
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(failed).toBeVisible();
+  expect(pagesAsked).toEqual([]);
+
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+});
+
+test("a screen given up offline opens at the next visit, once the network is back", async ({ page, context }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  await context.setOffline(true);
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page.getByRole("heading", { name: "This screen did not load" })).toBeVisible();
+
+  await page.goBack();
+  await context.setOffline(false);
+  await page.getByRole("link", { name: "Create an account" }).click();
+
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+});
+
+test("a screen whose file does not come, with a network, says so, and opens on another try", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
+  // Once, as when a new version of the app has replaced the file.
+  await page.route("**/assets/register.index-*.js", (route) => route.abort(), { times: 1 });
+
+  await page.getByRole("link", { name: "Create an account" }).click();
+
+  await expect(page.getByRole("heading", { name: "This screen did not load" })).toBeVisible();
+  await expect(page.getByText("Check your connection, then try again.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Try again" }).click();
+
+  await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
+});
