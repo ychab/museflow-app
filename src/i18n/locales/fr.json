@@ -58,6 +58,11 @@
   "loading": "Chargement",
   "pending": "Un instant…",
   "offline": "Vous êtes hors ligne. Vérifiez votre connexion.",
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "text": "L'adresse contient peut-être une erreur, ou le lien est trop ancien.",
+    "home": "Aller à l'accueil"
+  },
   "screenError": {
     "title": "Cet écran ne s'est pas chargé",
     "text": "Vérifiez votre connexion, puis réessayez."

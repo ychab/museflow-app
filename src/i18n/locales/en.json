@@ -58,6 +58,11 @@
   "loading": "Loading",
   "pending": "One moment…",
   "offline": "You are offline. Check your connection.",
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address may be mistyped, or the link too old.",
+    "home": "Go to the home page"
+  },
   "screenError": {
     "title": "This screen did not load",
     "text": "Check your connection, then try again."
