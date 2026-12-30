@@ -11,6 +11,7 @@ wave 1. [Try it](try-it.md) on your machine.
 - **The link of the email** is forgotten when its page is closed or reloaded: open it again from the email.
 - **Offline**, a banner at the top says so, and goes when the network is back. A screen not opened yet
   cannot load offline: it says so, and "Try again" opens it once the network is back.
+- **A screen that breaks** because of a bug of ours says that it stopped working, with "Try again".
 - **An address the app does not know**, mistyped or too old, says that the page does not exist, with a link to the home
   page, or to the login when logged out.
 - **A forgotten password** cannot be reset from the app yet: it comes with the account epic.
