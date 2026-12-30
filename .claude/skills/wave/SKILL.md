@@ -27,16 +27,21 @@ Read it all from the branch (`git show wave/<N>:…`), with nothing checked out:
      his, what was given up.
    - **Fixed since your feedback:** after fix-ups only.
    - **Cost:** the weighted tokens of each ticket, from `.logs/loop/usage.csv`. Never the share of his quota: the pull request is public.
-3. Show it to him, and ask for his go to push `wave/<N>` and open its pull request on `main`, or update it.
+3. Show it to him, and ask for his go to push `wave/<N>` and open its pull request on `main`, or update it. Update with
+   `gh api -X PATCH "repos/{owner}/{repo}/pulls/<number>" -F body=@.logs/wave-<N>.md`: `gh pr edit` fails on this repository.
 
 ## 2. His tests
 Once it is published, and he has read the files to read:
 
 1. `git switch wave/<N>`. If it is missing, create `waves/<N>/FEEDBACK.md`, with its title only (`# Wave <N>: feedback`).
-2. End with the steps to test, the commands (`pnpm install`, `pnpm qa`), and this reminder: **"Note what you see as you go: tell me
-   here, or write one line each in `waves/<N>/FEEDBACK.md`. Then `/wave <N>` again; if all is good, tell me so."**
+2. End with the steps to test, `pnpm install` and the commands that the **How to test by hand** of the tickets name (`pnpm qa`
+   is not always enough: a fix may need the built app). He types them on his machine, and the box wrote those tickets: keep to the
+   `pnpm` scripts of `package.json`, and show any other command apart, as one to read first. Then this reminder: **"Note what you see as you go: tell me here, or
+   write one line each in `waves/<N>/FEEDBACK.md`. Then `/wave <N>` again; if all is good, tell me so."**
 
 ## 3. His feedback
+Having nothing to report is a normal outcome: never suggest a line.
+
 1. Write in the file what he said in the chat, one line each. Translate into English what is not, his own lines included, and
    take out any real data: the repository is public.
 2. Check each line against the app and the code, then show one table: his line, what you found, what you propose. A bug or a change

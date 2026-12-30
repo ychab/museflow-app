@@ -4,13 +4,13 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-# It resets the box: not under a ticket
-[[ ! -f .logs/loop/lock ]] || flock --nonblock .logs/loop/lock true || { echo "A ticket runs: try later" >&2 && exit 1; }
-# The lock of the loop is free between two tickets: the trial holds its own until its cleanup ends. Descriptor 8 is that
-# lock: what may outlive this script must not keep it
+# The lock of the loop is free between two tickets: the trial holds its own until its cleanup ends, and the loop refuses
+# meanwhile. Descriptor 8 is that lock: what may outlive this script must not keep it
 mkdir -p .logs
 exec 8>.logs/loop-trial.lock
 flock --nonblock 8 || { echo "A trial already runs" >&2 && exit 1; }
+# It resets the box: not under a ticket. Looked at once the trial holds its lock, so that none starts in between
+[[ ! -f .logs/loop/lock ]] || flock --nonblock .logs/loop/lock true || { echo "A ticket runs: try later" >&2 && exit 1; }
 
 trial=.logs/loop-trial
 wave=refs/heads/wave/99
@@ -73,6 +73,7 @@ mkdir -p "$trial/state" "$trial/scripts"
 cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" -e "s#^from=.*#from=$trial/scripts#" \
+    -e "s#^trial_lock=.*#trial_lock=$trial/no-lock#" \
     -e 's#timeout 3h claude -p#timeout 3h /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/loop.sh"
 chmod +x "$trial/loop.sh"
 
@@ -136,11 +137,14 @@ answer false ok
 FAKE
 calls() { box run cat "/home/agent/fake/calls-$1" 2>/dev/null | tr '\n' ' ' | sed 's/--session-id/new/g; s/--resume/again/g; s/ $//'; }
 
+# The loop as it is, not the copy. No such ticket: nothing runs, were it accepted
+expect "a ticket is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh 0000 2>&1 </dev/null 8>&-)"
 loop 9902 || true
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
 loop 9901
 expect "a red gate is fixed, and the ticket merged" "done" "$(ticket_state 9901)"
-expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)" "$(told)"
+expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)/wave 99; " "$(told)"
+expect "and says the review is silent" "yes" "$(grep -q 'stays silent' "$trial/output.log" && echo yes || echo no)"
 loop 9902
 expect "a ticket resumes on its branch after another one ran" "done" "$(ticket_state 9902)"
 

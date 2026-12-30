@@ -31,10 +31,13 @@ flowchart LR
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
 
+A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
+
 Leave your clone on any branch but the wave: the script must be able to move it. You may change branch while a ticket
 runs, or waits for its turn, as the loop works on a copy of its scripts. `/post-merge` still refuses meanwhile: it may
 check out and pull the wave, which the loop could then no longer move. A second `pnpm loop` waits for the first one to
-end. Ctrl+C stops the loop and its box.
+end. While the trial of the loop runs (`scripts/loop-trial.sh`), a ticket is refused: the trial resets the box. Ctrl+C
+stops the loop and its box.
 
 ## How it ends
 
@@ -56,11 +59,11 @@ When a ticket is merged or blocked, the last lines are the commands to type next
 ## The end of a wave
 
 When no ticket of the wave is ready nor waits for you, the loop asks you to type `/wave <N>` in Claude. From there, each step ends with what
-you have to do.
+you have to do. When a ticket is merged and others are still ready, the last lines list them, then recall the command.
 
 ```mermaid
 flowchart LR
-  report["/wave 1<br/>the report, in the pull request"] --> test["you test<br/>pnpm qa"]
+  report["/wave 1<br/>the report, in the pull request"] --> test["you test<br/>with the commands it gives"]
   test -- "something to change" --> sort["/wave 1<br/>your notes become tickets"]
   sort --> loop["pnpm loop 0043"] --> report
   test -- "all good" --> close["/wave 1<br/>the epic is done"] --> merge["you merge"] --> clean["/post-merge"]

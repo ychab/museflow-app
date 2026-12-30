@@ -2,7 +2,7 @@
 id: "0037"
 title: "No ticket during a trial"
 epic: 00-foundations
-status: todo
+status: done
 owner_only: false
 depends_on: ["0014"]
 decisions: []
