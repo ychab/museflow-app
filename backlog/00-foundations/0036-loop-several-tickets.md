@@ -2,7 +2,7 @@
 id: "0036"
 title: "The loop runs tickets one after the other"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0014"]
 decisions: []
