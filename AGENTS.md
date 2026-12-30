@@ -130,8 +130,8 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 - Never commit secrets, real user data (listening history, taste profiles, emails), nor a `.env`. Fixtures are
   fictional.
 
-## The loop (ADR 0021, ADR 0022)
-- `pnpm loop <NNNN>` is the owner's: it spends his quota, so never start it without his word for that ticket. `pnpm loop` and
+## The loop (ADR 0021, ADR 0022, ADR 0024)
+- `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop` and
   `pnpm loop status` are free. After a change to `scripts/loop.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real
   box, for free.
 - Its sessions, gates and git commands run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in

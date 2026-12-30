@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# The loop: takes one ticket from `todo` to merged into its wave, alone (ADR 0009, 0022). It runs on the host; the sessions
-# of Claude, the gates and git all run in the box (ADR 0021).
+# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024). It runs on the host; the
+# sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
 #   pnpm loop             the tickets that are ready, and why the others are not
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
+#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, until the week lost <cap> points (10)
 #   pnpm loop status      where it is, and what the last ones used
 set -euo pipefail
+# Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
+from=$(dirname "$(realpath "$0")")
 cd "$(git rev-parse --show-toplevel)"
 
 # In full: git would prefer a tag of the same name, and the box can make one
@@ -13,12 +16,14 @@ main=refs/heads/main
 model=sonnet
 remote=sandbox-museflow-loop
 logs=.logs/loop
-# Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
-from=scripts
 # Held by the trial of the loop, which resets the box: no ticket meanwhile
 trial_lock=.logs/loop-trial.lock
 # Written while a ticket runs: found at the start, the last run was killed
 running=$logs/running
+# Held by `all` from its first ticket to its last: the lock of the loop is free between two of them
+all_lock=$logs/all.lock
+# Set by `all` for its tickets: the file where they leave the figures of the quota
+quota_file=${LOOP_QUOTA:-}
 # After as many failed corrections, the Dead End Protocol
 max_fixes=3
 
@@ -101,10 +106,15 @@ look_at() {
     esac
 }
 
-list() {
-    local id refs
+tickets() {
+    local refs ref
     refs=$(git for-each-ref --format='%(refname)' 'refs/heads/wave/*')
-    for id in $(for ref in $main $refs; do git ls-tree -r --name-only "$ref" backlog; done | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u); do
+    for ref in $main $refs; do git ls-tree -r --name-only "$ref" backlog; done | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u
+}
+
+list() {
+    local id
+    for id in $(tickets); do
         look_at "$id"
         [[ $refusal == "done" ]] || printf '%s  %-48s %s\n' "$id" "$title" "${refusal:-READY}"
     done
@@ -142,6 +152,13 @@ to_unblock() {
     printf '\n    git switch -\n    pnpm loop %s\n' "$1"
 }
 
+# <commit>: what he reads of the wave before he checks it out
+say_unread() {
+    local unread
+    unread=$(to_read "$1..refs/heads/$wave" | plain)
+    [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${1::9}" "$wave" "$unread"
+}
+
 # <wave>: what he types once a ticket of it is merged: he should not have to remember it
 after_merge() {
     local other wanted=$1 ready='' waiting=()
@@ -155,11 +172,13 @@ after_merge() {
     done
     if [[ -n $ready ]]; then
         printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
+        printf '    # or all of them, one after the other:\n    pnpm loop all\n'
         printf '    # once the wave is complete, in Claude:\n    /wave %s\n' "${wanted#wave/}"
-    elif ((${#waiting[@]})); then
-        printf 'Your turn, tickets of %s wait for you:\n' "$wanted"
+    fi
+    if ((${#waiting[@]})); then
+        [[ -n $ready ]] || printf 'Your turn, tickets of %s wait for you:\n' "$wanted"
         for other in "${waiting[@]}"; do to_unblock "$other"; done
-    else
+    elif [[ -z $ready ]]; then
         printf 'Your turn, no other ticket is ready: /wave %s in Claude, to review it\n    /wave %s\n' "${wanted#wave/}" "${wanted#wave/}"
     fi
 }
@@ -258,7 +277,12 @@ report_usage() {
 
 # <name> <instruction>: starts the session, or resumes it if it has already started
 session() {
-    local uuid log=$state/$1.jsonl flag=--session-id from result limit
+    local uuid log=$state/$1.jsonl flag=--session-id from result limit patience=(timeout 3h)
+    # Alone at night, it waits for the 5 hours to reset, which stops a single ticket. Not for the week: past 5 h 30, the
+    # request fails at once. The same for the reviewers, whose model may have a limit of its own. 9 hours: one wait, and its work
+    [[ -z $quota_file ]] || patience=(env CLAUDE_CODE_RETRY_WATCHDOG=1
+        CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=19800000
+        CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS=19800000 timeout 9h)
     [[ -s $state/$1.session ]] || uuidgen | tee -a "$state/sessions" >"$state/$1.session"
     uuid=$(<"$state/$1.session")
     # Noted before the start: a kill in between leaves a number without a conversation
@@ -269,8 +293,8 @@ session() {
     # A new line first: a kill may have cut the last one
     echo >>"$log"
     from=$(wc -l <"$log")
-    # Its tests last longer than the 2 minutes a command gets by default. 3 hours: it hangs
-    box run env BASH_DEFAULT_TIMEOUT_MS=600000 timeout 3h claude -p "$2" "$flag" "$uuid" --model "$model" \
+    # Its tests last longer than the 2 minutes a command gets by default. Past the timeout, it hangs
+    box run env BASH_DEFAULT_TIMEOUT_MS=600000 "${patience[@]}" claude -p "$2" "$flag" "$uuid" --model "$model" \
         --append-system-prompt "$(<"$copies/loop-prompt.md")" --dangerously-skip-permissions \
         --output-format stream-json --verbose </dev/null >>"$log" 2>"$log.err" || true
 
@@ -280,6 +304,8 @@ session() {
         [[ -f $state/quota-before.json ]] || head -n 1 <<<"$limit" >"$state/quota-before.json"
         tail -n 1 <<<"$limit" >"$state/quota.json"
     fi
+    # Those of this launch alone: the log also holds the ones before
+    [[ -z $quota_file ]] || tail -n "+$((from + 1))" "$log" | jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' >>"$quota_file"
     result=$(jq -Rc 'fromjson? | select(.type? == "result")' < <(tail -n "+$((from + 1))" "$log") | tail -n 1)
     [[ -n $result ]] || stop "The session ended without an answer (see $log.err). Resume: pnpm loop $id"
     if [[ $(jq -r .is_error <<<"$result") == true ]]; then
@@ -505,7 +531,7 @@ finish() {
     [[ $code == 0 || $code == 130 || -n $told ]] || notify "The loop failed at $step (exit code $code). Then: pnpm loop $id" "$id stopped"
     report_usage || true
     # The last thing on the screen
-    [[ -z $your_turn ]] || printf '\n%s\n' "$your_turn"
+    [[ -z $your_turn || -n $quota_file ]] || printf '\n%s\n' "$your_turn"
     # With everything a command left behind in it
     box down >/dev/null 2>&1 || true
     rm -f "${running:?}"
@@ -516,7 +542,7 @@ finish() {
 forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}/review-from" "${state:?}"/*.session; }
 
 run() {
-    local next unread
+    local next
     [[ $id =~ ^[0-9]{4}$ ]] || { echo "A ticket is 4 digits: pnpm loop 0042" >&2 && exit 1; }
     state=$logs/$id
     # A folder per launch: a waiting one must not write over the copies of the running one
@@ -571,18 +597,100 @@ run() {
     if [[ $outcome == merged ]]; then
         your_turn=$(after_merge "$wave" | plain)
         notify "$id is merged into $wave" "$id merged. ${your_turn%%$'\n'*}"
-        unread=$(to_read "$before..refs/heads/$wave")
-        [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${before::9}" "$wave" "$unread"
+        [[ -n $quota_file ]] || say_unread "$before"
     else
         notify "$id is blocked: the reason is in $ticket, on $wave" "$id needs you"
         your_turn=$(printf 'Your turn:\n' && to_unblock "$id" | plain)
     fi
 }
 
+# <wave, or nothing>: sets `id`, the next ready ticket, or nothing. One that began goes first: what it left uncommitted in
+# the box would refuse any other
+next_ready() {
+    local other found=''
+    for other in $(tickets); do
+        look_at "$other"
+        [[ -z $refusal && $wave == "${1:-$wave}" ]] || continue
+        if [[ -s $logs/$other/step ]]; then found=$other && break; fi
+        found=${found:-$other}
+    done
+    id=$found
+}
+
+# <cap>: sets `why`, the reason to stop, or nothing. Reads what the last ticket left, and keeps `week` and `base`: the week
+# it counts in, and the share used when this launch began
+over_cap() {
+    local figures first_week first now_week now
+    figures=$(jq -rs '[.. | objects | .seven_day? | objects | select(.utilization | numbers)]
+        | if . == [] then empty else [first, last] | map(.resetsAt // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+    # Rather than go on without knowing what it spends
+    [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
+    read -r first_week first now_week now <<<"$figures"
+    [[ -n $week ]] || { week=$first_week && base=$first; }
+    # A new week starts from nothing
+    [[ $now_week == "$week" ]] || { week=$now_week && base=0; }
+    why=''
+    ((now - base < $1)) || why="the week lost $((now - base)) points since the start, and the cap is $1"
+}
+
+# Each ticket is a `pnpm loop <NNNN>` of its own, with its locks, its box and its cleanup
+all() {
+    local cap=${1:-10} target='' start='' week='' base=0 why='' code=0
+    [[ $cap =~ ^[1-9][0-9]?$ ]] || { echo "The cap is a number of points of the week, 1 to 99: pnpm loop all 10" >&2 && exit 1; }
+    # The lid is left to the owner: closed, the laptop sleeps
+    [[ -n ${LOOP_AWAKE:-} ]] ||
+        LOOP_AWAKE=yes exec systemd-inhibit --what=sleep:idle --who="MuseFlow loop" --why="It runs tickets" "$from/loop.sh" all "$cap"
+    exec 7>"$all_lock"
+    flock --nonblock 7 || { echo "\`pnpm loop all\` already runs" >&2 && exit 1; }
+    [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
+        { echo "A trial of the loop runs: try later" >&2 && exit 1; }
+    copies=$(mktemp -d "$logs/run.XXXXXX")
+    trap 'rm -rf "${copies:?}"' EXIT
+    # Bash waits for the ticket, which cleans up, then runs this
+    trap 'exit 130' INT TERM HUP
+    cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
+    export LOOP_QUOTA=$copies/quota.jsonl
+
+    while [[ -z $why ]]; do
+        next_ready "$target"
+        [[ -n $id ]] || break
+        if [[ -z $target ]]; then
+            look_at "$id"
+            target=$wave
+            start=$(git rev-parse "$ref")
+        fi
+        printf '\n== %s ==\n' "$id"
+        : >"$LOOP_QUOTA"
+        "$copies/loop.sh" "$id" 7>&- || { code=$? && break; }
+        over_cap "$cap"
+    done
+    [[ -n $target ]] || { echo "No ticket is ready:" && list && return; }
+
+    wave=$target
+    echo
+    say_unread "$start"
+    if ((code)); then
+        printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"
+        exit "$code"
+    fi
+    your_turn=$(after_merge "$target" | plain)
+    notify "The loop ends: ${why:-no other ticket is ready}" "The loop ends. ${your_turn%%$'\n'*}"
+    printf '\n%s\n' "$your_turn"
+}
+
+# <ticket>: until when its session waits for the limit, if it does. Claude says so before each wait
+waits_until() {
+    local log until
+    log=$(find "$logs/$1" -name '*.jsonl' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+    [[ -n $log ]] || return 0
+    until=$(tail -n 5 "$log" | jq -Rr 'fromjson? | select(.subtype? == "api_retry") | .usage_limit?.resets_at? | numbers | floor' | tail -n 1)
+    [[ -z $until ]] || ((until <= $(date +%s))) || echo ", waits for your usage limit until $(date -d "@$until" +'%F %R')"
+}
+
 status() {
     local file at
     if [[ -f $running ]] && ! flock --nonblock "$logs/lock" true; then
-        echo "Running: $(<"$running")"
+        echo "Running: $(<"$running")$(waits_until "$(<"$running")")"
     else
         echo "Running: nothing"
     fi
@@ -598,6 +706,7 @@ status() {
 id='' step='' before='' outcome=stopped told='' copies='' your_turn=''
 case ${1:-} in
     '') list ;;
+    all) all "${2:-}" ;;
     status) status ;;
     *) id=$1 && run ;;
 esac

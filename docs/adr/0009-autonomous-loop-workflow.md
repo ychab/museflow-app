@@ -2,8 +2,9 @@
 title: "0009. The autonomous loop: local backlog, waves, blocking decisions"
 ---
 
-- **Status:** Accepted, amended by 0018 (the updates of the dependencies) and [0022](0022-loop-one-ticket-at-a-time.md) (one ticket per
-  launch, the live state) and [0023](0023-wave-review-in-its-pull-request.md) (the review of a wave)
+- **Status:** Accepted, amended by 0018 (the updates of the dependencies), [0022](0022-loop-one-ticket-at-a-time.md) (one ticket per
+  launch, the live state), [0023](0023-wave-review-in-its-pull-request.md) (the review of a wave) and
+  [0024](0024-loop-ready-tickets-under-a-cap.md) (the ready tickets of a wave, under a cap)
 - **Date:** 2026-12-03
 - **Decided by:** owner
 

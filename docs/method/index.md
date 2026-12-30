@@ -7,8 +7,8 @@ architecture ([ADR 0008](../adr/0008-decision-rights.md)); the agents decide the
 
 **Today:** the foundations are built with the owner in the session. [The loop](../concepts/loop.md) that works alone comes at their end:
 
-- it takes one ticket at a time, named by the owner, from a backlog kept in the repository
-  ([ADR 0009](../adr/0009-autonomous-loop-workflow.md), [ADR 0022](../adr/0022-loop-one-ticket-at-a-time.md));
+- it takes one ticket at a time from a backlog kept in the repository, named by the owner or the next one that is ready
+  ([ADR 0009](../adr/0009-autonomous-loop-workflow.md), [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md));
 - it runs in [a box of its own](../concepts/loop-box.md), a small virtual machine
   ([ADR 0021](../adr/0021-loop-micro-vm.md));
 - it stops and asks when a decision belongs to the owner.
