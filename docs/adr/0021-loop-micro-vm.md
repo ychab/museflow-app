@@ -2,7 +2,7 @@
 title: "0021. The loop's box is a micro-VM, with its own Docker"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0025](0025-claude-reads-what-leaves-the-box.md) (who reads what the box wrote)
 - **Date:** 2026-12-27
 - **Decided by:** owner
 

@@ -192,7 +192,8 @@ loop 9905
 expect "a gate still red after 3 fixes blocks the ticket" "blocked" "$(ticket_state 9905)"
 unblock_9905='git switch wave/99; git commit -m "docs(backlog): unblock 9905" -- backlog/99-trial/9905-trial.md; git switch -; pnpm loop 9905; '
 expect "it says how to unblock it" "$unblock_9905" "$(told)"
-expect "and what to read before the wave is checked out" "9901.txt" "$(awk '/^Your turn/ { found = "" } /^    #   9901.txt$/ { found = $2 } END { print found }' "$trial/output.log")"
+expect "it asks for Claude to read before the wave is checked out" "yes" "$(grep -q 'type in Claude: /wave 99 read' "$trial/output.log" && echo yes || echo no)"
+expect "and lists what it reads" "9901.txt" "$(awk '/^Your turn/ { found = "" } /^    #   9901.txt$/ { found = $2 } END { print found }' "$trial/output.log")"
 
 "$trial/scripts/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
 until [[ $(cat "$trial/state/9906/step" 2>/dev/null) == review ]]; do sleep 0.2; done

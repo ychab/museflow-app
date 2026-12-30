@@ -123,8 +123,12 @@ list() {
     done
 }
 
-# <range>: what it changed that may run on the machine of the owner, once checked out
-to_read() { git diff --name-only "$1" -- . ':!src' ':!docs' ':!backlog' ':!decisions' ':!waves'; }
+# <range>: what it changed that may run on the machine of the owner, once checked out. Claude reads it at `/wave` (ADR 0025).
+# Of `docs/`, only what nothing runs is left out: the site would run an `.mdx`. No rename, which would hide where a file left from
+to_read() {
+    git diff --name-only --no-renames "$1" -- . ':!src' ':(exclude,glob)docs/**/*.md' ':(exclude,glob)docs/**/*.png' \
+        ':(exclude,glob)docs/**/*.svg' ':!backlog' ':!decisions' ':!waves'
+}
 
 # <ticket>: what the owner types to unblock it. The titles and the paths come from the box: only in comments, or quoted
 to_unblock() {
@@ -133,7 +137,8 @@ to_unblock() {
     unread=$(to_read "$main...refs/heads/$wave")
     printf '    # %s, blocked: %s\n' "$1" "$title"
     if [[ -n $unread ]]; then
-        printf '    # read these first, they may run on your machine: git diff %s...%s -- <file>\n' "${main##*/}" "$wave"
+        printf '    # before you switch, type in Claude: /wave %s read\n' "${wave#wave/}"
+        printf '    # it reads these files, which may run on your machine:\n'
         printf '    #   %s\n' "${unread//$'\n'/$'\n    #   '}"
     fi
     printf '    git switch %s\n' "$wave"
@@ -155,11 +160,12 @@ to_unblock() {
     printf '\n    git switch -\n    pnpm loop %s\n' "$1"
 }
 
-# <start of a range, dots included>: what he reads of the wave before he checks it out
+# <start of a range, dots included>: what Claude reads of the wave before it is checked out
 say_unread() {
     local unread
     unread=$(to_read "$1refs/heads/$wave" | plain)
-    [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s%s -- <file>):\n%s\n' "$wave" "${1#refs/heads/}" "$wave" "$unread"
+    [[ -z $unread ]] || printf 'These may run on your machine: /wave %s reads them before %s is checked out (git diff %s%s):\n%s\n' \
+        "${wave#wave/}" "$wave" "${1#refs/heads/}" "$wave" "$unread"
 }
 
 # <wave>: what he types once a ticket of it is merged: he should not have to remember it
