@@ -6,7 +6,8 @@ title: "0015. Five entries everywhere, and one way to show each state"
 - **Date:** 2026-12-26
 - **Decided by:** owner
 - **Amended:** 2026-12-27 by the owner (ticket 0024): the URL `/register/sent`, and the text of a button that waits; 2026-12-27 by the owner
-  (ticket 0025): where a login leads after a logout
+  (ticket 0025): where a login leads after a logout; 2026-12-30 by the owner (ticket 0042): an address the app does
+  not know
 
 ## Context
 The clickable mockup (ticket 0003, https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU, private) settled the screens of
@@ -90,6 +91,7 @@ translated from the API's `code`, never from its English `detail`. No message th
 | Spotify revoked, no active device, no Premium | a block that says the exact gesture: connect again, start a track in Spotify |
 | Session ended | the login screen, with one sentence on why, then back to the screen |
 | A code the app does not know | "Something went wrong on our side", and "Try again" |
+| An address the app does not know | a screen "This page does not exist", with a link to the home page |
 
 ### Running jobs
 - The user never waits in front of a job: "go on with your day, we will tell you when it is ready".

@@ -1,7 +1,7 @@
 ---
 epic: 00-foundations
 title: Foundations
-status: running
+status: done
 wave: 0
 ---
 

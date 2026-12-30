@@ -70,7 +70,8 @@ JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
 ## What follows from it
 
 - **The host must answer every address with `index.html`.** Otherwise a reload on `/rate` is a `404`: the file does not
-  exist, only the JavaScript knows that screen.
+  exist, only the JavaScript knows that screen. So the
+  host never answers `404` for an address no screen knows: the app says it itself.
 - **A screen's code can fail to arrive**: no network, or a new version replaced the file. The app stays, and the screen says
   so, with "Try again", which loads the page again and so brings the files of a new version. The router does not reload
   by itself, and "Try again" does nothing while the browser reports no network: the browser's error page would replace
@@ -89,6 +90,7 @@ JavaScript. Ask for `/rate` and you get the same answer, byte for byte.
 | The nearly empty page | `index.html` |
 | The start of the program | `src/main.tsx` |
 | From an address to a screen | `src/routes/` |
+| An address no screen answers | `src/router.ts`, `src/ui/NotFoundScreen.tsx` |
 | The screens | `src/features/` |
 | A screen whose code did not arrive | `src/router.ts`, `src/lib/downloadFailure.ts` |
 | What shows for any error of a screen, this one or a bug | `src/ui/ScreenError.tsx` |

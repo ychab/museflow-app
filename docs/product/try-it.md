@@ -72,6 +72,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Do this | You should see |
 |---|---|
 | Open the app logged out | the login screen |
+| Open `/nothing-here`, logged in or not | "This page does not exist"; its link leads to the home page, or to the login when logged out |
 | Log in with a wrong password | an error above the button, the email still there |
 | Log in, then reload the page | still logged in |
 | Open `/account` logged out, then log in | the account, not the home page |
@@ -86,6 +87,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Open two tabs, log out in one | the other one goes back to the login |
 | Cut the network (F12, Network, "Offline"), then restore it | a banner at the top says you are offline, then goes |
 | With `pnpm build && pnpm preview` (stop `pnpm qa` first): reload the login, cut the network, then "Create an account" | the app stays, and says the screen did not load; "Try again" opens it once the network is back |
+| On the login, run in the console (F12): `Storage.prototype.getItem = () => { throw new Error("refused") }`, then "Create an account" | "This screen stopped working"; "Try again" opens the registration |
 | Slow the network down (F12, Network), then log in | the button says "One moment…" and cannot be pressed again |
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
