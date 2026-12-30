@@ -32,7 +32,6 @@ flowchart LR
 | `pnpm loop all` | runs the ready tickets of a wave one after the other, until your week has lost 10 points |
 | `pnpm loop all 5` | the same, with a cap of 5 points |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
-| `pnpm loop files main...wave/1` | the files of a diff that may run on your machine: what `/wave` reads |
 
 A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
 
@@ -73,10 +72,10 @@ The decision: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md).
 When a ticket is merged or blocked, the last lines are the commands to type next: you have nothing to remember.
 With `pnpm loop all`, they come once, after the last ticket.
 
-- **Merged:** the ticket is in `wave/<N>`. The files it lists may run on your machine
-  ([why](loop-box.md#what-it-does-not-protect)): `/wave <N>` reads them before that branch is checked out.
-- **Before you check out the wave yourself**, type `/wave <N> read` in Claude: it reads those files and stops there. The loop
-  says so when a ticket is blocked.
+- **Merged:** the ticket is in `wave/<N>`. What it changed may run on your machine
+  ([why](loop-box.md#what-it-does-not-protect)): `/wave <N>` reads it before that branch is checked out.
+- **Before you check out the wave yourself**, type `/wave <N> read` in Claude: it reads what changed and stops there. The loop
+  reminds you.
 - **Blocked by a question:** check out the wave, write under `## Answer` in the file it names, commit, go back to your branch,
   then `pnpm loop` with the same number. The code already written waits on the branch of the ticket, in the box.
 - **Blocked by a dead end:** the ticket says what was tried, under `## Dead end`. Settle it, then the same steps:
@@ -96,7 +95,7 @@ you have to do. When a ticket is merged and others are still ready, the last lin
 
 ```mermaid
 flowchart LR
-  report["/wave 1<br/>Claude reads what may run,<br/>then the report in the pull request"] --> test["you test<br/>with the commands it gives"]
+  report["/wave 1<br/>Claude reads the diff,<br/>then the report in the pull request"] --> test["you test<br/>with the commands it gives"]
   test -- "something to change" --> sort["/wave 1<br/>your notes become tickets"]
   sort --> loop["pnpm loop 0043"] --> report
   test -- "all good" --> close["/wave 1<br/>the epic is done"] --> merge["you merge"] --> clean["/post-merge"]
