@@ -2,7 +2,7 @@
 id: "0043"
 title: "Title of a bug in a screen"
 epic: 00-foundations
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0039"]
 decisions: []
