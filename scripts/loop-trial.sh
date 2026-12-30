@@ -10,7 +10,9 @@ mkdir -p .logs
 exec 8>.logs/loop-trial.lock
 flock --nonblock 8 || { echo "A trial already runs" >&2 && exit 1; }
 # It resets the box: not under a ticket. Looked at once the trial holds its lock, so that none starts in between
-[[ ! -f .logs/loop/lock ]] || flock --nonblock .logs/loop/lock true || { echo "A ticket runs: try later" >&2 && exit 1; }
+for lock in .logs/loop/lock .logs/loop/all.lock; do
+    [[ ! -f $lock ]] || flock --nonblock "$lock" true || { echo "A ticket runs: try later" >&2 && exit 1; }
+done
 
 trial=.logs/loop-trial
 wave=refs/heads/wave/99
@@ -45,7 +47,7 @@ expect() {
     if [[ $3 == "$2" ]]; then echo "ok    $1"; else echo "FAIL  $1: expected '$2', found '$3'" && failed=yes; fi
 }
 
-loop() { "$trial/loop.sh" "$@" </dev/null >>"$trial/output.log" 2>&1 8>&-; }
+loop() { "$trial/scripts/loop.sh" "$@" </dev/null >>"$trial/output.log" 2>&1 8>&-; }
 
 # The commands the last run ended with, for the owner: without their comments
 told() {
@@ -56,7 +58,7 @@ told() {
 
 # <ticket> <step>: kills the loop there, without warning
 kill_at() {
-    "$trial/loop.sh" "$1" </dev/null >>"$trial/output.log" 2>&1 8>&- &
+    "$trial/scripts/loop.sh" "$1" </dev/null >>"$trial/output.log" 2>&1 8>&- &
     local pid=$!
     until [[ $(cat "$trial/state/$1/step" 2>/dev/null) == "$2" ]]; do
         kill -0 "$pid" 2>/dev/null || { echo "FAIL  $1 ended before $2" && failed=yes && return; }
@@ -70,14 +72,22 @@ kill_at() {
 failed=''
 rm -rf "$trial"
 mkdir -p "$trial/state" "$trial/scripts"
+# No notification: the owner would take its tickets for real ones that wait for him.
+# It sees no wave but its own: `all` would take the real tickets that are ready
 cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
 trap clean EXIT
-sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" -e "s#^from=.*#from=$trial/scripts#" \
+sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
+    -e 's#command -v notify-send#false#' \
+    -e "s#--exclude=refs/heads/wave/99 'refs/heads/wave/\*'#refs/heads/wave/99#" \
     -e "s#^trial_lock=.*#trial_lock=$trial/no-lock#" \
-    -e 's#timeout 3h claude -p#timeout 3h /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/loop.sh"
-chmod +x "$trial/loop.sh"
+    -e 's#}" claude -p#}" /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/scripts/loop.sh"
+chmod +x "$trial/scripts/loop.sh"
+# Not one real session, were a line above changed in the loop
+[[ $(grep -o '[^ ]*claude -p' "$trial/scripts/loop.sh") == /home/agent/fake/claude\ -p ]] ||
+    { echo "The fake Claude is not in place" >&2 && exit 1; }
 
 files() {
+    git ls-files backlog | git update-index --force-remove --stdin
     printf -- '---\nepic: 99-trial\nstatus: accepted\nwave: 99\n---\n' | add backlog/99-trial/EPIC.md
     local id
     for id in 9901 9902 9903 9904 9905 9906 9907; do
@@ -104,11 +114,23 @@ echo "$flag" >>~/fake/calls-$id
 call=$(wc -l <~/fake/calls-$id)
 echo '{"message":{"id":"m'"$call"'","usage":{"output_tokens":200000}}}' >>"$transcript"
 answer() {
-    echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":0.11}}}}'
+    # The share of the week, and the week
+    local week=(0.11 1000)
+    case $id in
+        9912) week=(0.16 1000) ;;
+        9913) week=(0.21 1000) ;;
+        9915) week=(0.90 1000) ;;
+        9916) week=(0.05 2000) ;;
+        9918 | 9922 | 9923) week=(0.06 2000) ;;
+        9921) week=(0.06 '"0 a[$(touch${IFS}.logs/loop-trial/evil)]"') ;;
+    esac
+    [[ $id == 9914 ]] ||
+        echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":'"${week[0]}"',"resetsAt":'"${week[1]}"'}}}}'
     echo '{"type":"result","is_error":'"$1"',"result":"'"$2"'"}' && exit
 }
 status() { sed -i "0,/^status: .*/s//status: $1/" "$file"; }
 save() { git add -A && git commit -q -m "feat: $id, call $call"; }
+echo "${CLAUDE_CODE_RETRY_WATCHDOG:-none} ${CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS:-none}" >~/fake/patience-$id
 sleep 2
 case $id:$call in
     9901:1) touch RED ;;
@@ -120,6 +142,9 @@ case $id:$call in
         sed -i 's/^decisions: .*/decisions: ["9990"]/' "$file" && status blocked && save && echo left >left.txt && answer false ok ;;
     9905:1) touch RED ;;
     9905:5) status blocked && save && answer false ok ;;
+    9911:1) echo '{"type":"system","subtype":"api_retry","usage_limit":{"resets_at":'$(($(date +%s) + 3600))'}}' && sleep 8 ;;
+    9916:1 | 9922:1) status blocked && save && answer false ok ;;
+    9919:1) answer true "You have hit your weekly limit" ;;
     9907:2) answer false "I reviewed nothing" ;;
     9908:1)
         # A hostile package: whatever is committed next, on the wave, brings a git hook along
@@ -143,7 +168,7 @@ loop 9902 || true
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
 loop 9901
 expect "a red gate is fixed, and the ticket merged" "done" "$(ticket_state 9901)"
-expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907)/wave 99; " "$(told)"
+expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907 all)/wave 99; " "$(told)"
 expect "and says the review is silent" "yes" "$(grep -q 'stays silent' "$trial/output.log" && echo yes || echo no)"
 loop 9902
 expect "a ticket resumes on its branch after another one ran" "done" "$(ticket_state 9902)"
@@ -169,7 +194,7 @@ unblock_9905='git switch wave/99; git commit -m "docs(backlog): unblock 9905" --
 expect "it says how to unblock it" "$unblock_9905" "$(told)"
 expect "and what to read before the wave is checked out" "9901.txt" "$(awk '/^Your turn/ { found = "" } /^    #   9901.txt$/ { found = $2 } END { print found }' "$trial/output.log")"
 
-"$trial/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
+"$trial/scripts/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
 until [[ $(cat "$trial/state/9906/step" 2>/dev/null) == review ]]; do sleep 0.2; done
 # As a change of branch would: the ticket goes on with its copies
 mv "$trial/scripts" "$trial/scripts-away"
@@ -194,6 +219,76 @@ commit_on "$wave" "docs(backlog): the owner settles 9905, and gives feedback"
 loop 9909
 expect "a ticket written on the wave is merged" "done" "$(ticket_state 9909)"
 expect "with nothing left, it calls for the review of the wave" "/wave 99; " "$(told)"
+
+# One after the other
+all() { echo "-- all" >>"$trial/output.log" && loop all; }
+# The tickets that the last `all` took
+order() { awk '/^-- all$/ { text = "" } /^== [0-9]+ ==$/ { text = text $2 " " } END { print text }' "$trial/output.log"; }
+patience() { box run cat "/home/agent/fake/patience-$1" 2>/dev/null; }
+new_tickets() {
+    files() { local id && for id in $new; do new_ticket "$id"; done; }
+    local new="$*"
+    commit_on "$wave" "docs(backlog): $new"
+}
+unblock_9916=${unblock_9905//9905/9916}
+
+# systemd-inhibit adds a line of its own
+expect "\`all\` is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh all 2>&1 </dev/null 8>&- | head -n 1)"
+expect "the real loop does not see the tickets of the trial" "0" "$(scripts/loop.sh 8>&- | grep -c '^99')"
+expect "a cap that is no number is refused" "refused" "$(loop all ten && echo ran || echo refused)"
+new_tickets 9911 9912 9913 9914
+all &
+said=''
+for _ in {1..300}; do
+    said=$("$trial/scripts/loop.sh" status 8>&-)
+    [[ $said != *"9911, waits for your usage limit until "* ]] || break
+    sleep 0.2
+done
+expect "the state says that a session waits for the limit" "yes" "$([[ $said == *"9911, waits for"* ]] && echo yes || echo no)"
+expect "a second \`all\` is refused" "\`pnpm loop all\` already runs" "$("$trial/scripts/loop.sh" all 2>&1 </dev/null 8>&- | head -n 1)"
+wait $! || true
+expect "tickets run one after the other, up to the cap" "9911 9912 9913 " "$(order)"
+expect "they are merged" "done done done" "$(ticket_state 9911) $(ticket_state 9912) $(ticket_state 9913)"
+expect "the next one is left, and said" "todo pnpm loop 9914; pnpm loop all; /wave 99; " "$(ticket_state 9914) $(told)"
+expect "their sessions wait for the limit" "1 19800000" "$(patience 9911)"
+expect "that of a ticket run alone does not" "none none" "$(patience 9909)"
+
+new_tickets 9915 9917
+kill_at 9917 implement
+all
+expect "a ticket that began goes first, and no figure of the quota stops them" "9917 9914 " "$(order)"
+
+new_tickets 9916 9918
+all
+expect "a new week starts from nothing, and a blocked ticket stops no other" "9915 9916 9918 " "$(order)"
+expect "the blocked one is recalled at the end" "blocked $unblock_9916" "$(ticket_state 9916) $(told)"
+
+new_tickets 9919 9920
+expect "a ticket that stops stops them all" "stopped" "$(all && echo ended || echo stopped)"
+expect "it says how to go on" "9919 pnpm loop all 10; " "$(order)$(told)"
+all
+expect "and they go on" "9919 9920 " "$(order)"
+
+files() {
+    # Its question was answered before: what stops it now is a dead end
+    new_ticket 9922
+    git show :backlog/99-trial/9922-trial.md | sed 's/^decisions: .*/decisions: ["9990"]/' | add backlog/99-trial/9922-trial.md
+    new_ticket 9921
+    new_ticket 9923
+}
+commit_on "$wave" "docs(backlog): 9921 9922 9923"
+all
+expect "a dead end is not taken again, though its question is answered" "9921 9922 9923 blocked" "$(order)$(ticket_state 9922)"
+expect "a figure that is a command is not run here" "no" "$([[ -e $trial/evil ]] && echo yes || echo no)"
+
+new_tickets 9924 9925 9926
+kill_at 9925 gates_again
+loop 9924 &
+until [[ $(cat "$trial/state/9924/step" 2>/dev/null) == implement ]]; do sleep 0.2; done
+# 9924 has begun too: it is the one that `all` waits for. 9922 comes back, as this is another launch
+all
+wait $! || true
+expect "one merged meanwhile, or resumed after its last session, stops nothing" "9924 9925 9922 9926 done" "$(order)$(ticket_state 9926)"
 
 files() { new_ticket 9908; }
 commit_on "$wave" "docs(backlog): a last one"

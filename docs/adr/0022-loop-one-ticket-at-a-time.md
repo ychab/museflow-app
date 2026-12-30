@@ -2,7 +2,7 @@
 title: "0022. The loop starts semi-automatic: one ticket per launch"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0024](0024-loop-ready-tickets-under-a-cap.md) (several tickets per launch, the wait for the limit)
 - **Date:** 2026-12-28
 - **Decided by:** owner (the script and its steps are the agent's)
 

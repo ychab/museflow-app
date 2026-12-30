@@ -2,7 +2,7 @@
 id: "0036"
 title: "The loop runs tickets one after the other"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: true
 depends_on: ["0014"]
 decisions: []
@@ -19,4 +19,5 @@ rest of ADR 0009, but for parallel tickets (0040). To take up with him, on the f
 4. Keep the laptop awake meanwhile (`systemd-inhibit`).
 
 ## Done when
-- The loop ran two tickets in a row without the owner, and stopped at the cap.
+- The loop ran two tickets in a row without the owner: 0042 and 0043, by `pnpm loop all`.
+- Its trial stops at the cap. Chosen by the owner on 2026-12-30, as two small tickets use about a point of the week.

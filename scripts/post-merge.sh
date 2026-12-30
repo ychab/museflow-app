@@ -10,7 +10,7 @@ refuse() {
 }
 
 # It checks out and pulls the base of the pull request: if that is the wave, the loop could no longer move it
-for lock in .logs/loop/lock .logs/loop-trial.lock; do
+for lock in .logs/loop/lock .logs/loop/all.lock .logs/loop-trial.lock; do
     [[ ! -f $lock ]] || flock --nonblock "$lock" true || refuse "A ticket or a trial of the loop runs"
 done
 
