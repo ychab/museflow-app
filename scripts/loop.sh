@@ -596,10 +596,10 @@ run() {
 
     if [[ $outcome == merged ]]; then
         your_turn=$(after_merge "$wave" | plain)
-        notify "$id is merged into $wave" "$id merged. ${your_turn%%$'\n'*}"
+        notify "$id is merged into $wave" "$id merged. $([[ -n $quota_file ]] && echo "The loop goes on" || echo "${your_turn%%$'\n'*}")"
         [[ -n $quota_file ]] || say_unread "$before"
     else
-        notify "$id is blocked: the reason is in $ticket, on $wave" "$id needs you"
+        notify "$id is blocked: the reason is in $ticket, on $wave" "$id is blocked, and waits for you$([[ -z $quota_file ]] || echo ". The loop goes on")"
         your_turn=$(printf 'Your turn:\n' && to_unblock "$id" | plain)
     fi
 }

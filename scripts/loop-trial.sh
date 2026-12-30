@@ -72,10 +72,12 @@ kill_at() {
 failed=''
 rm -rf "$trial"
 mkdir -p "$trial/state" "$trial/scripts"
+# No notification: the owner would take its tickets for real ones that wait for him.
 # It sees no wave but its own: `all` would take the real tickets that are ready
 cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
+    -e 's#command -v notify-send#false#' \
     -e 's#refs/heads/wave/\*#refs/heads/wave/99#' \
     -e "s#^trial_lock=.*#trial_lock=$trial/no-lock#" \
     -e 's#}" claude -p#}" /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/scripts/loop.sh"
