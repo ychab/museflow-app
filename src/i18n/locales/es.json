@@ -65,6 +65,7 @@
   },
   "screenError": {
     "title": "Esta pantalla no se ha cargado",
+    "brokenTitle": "Esta pantalla ha dejado de funcionar",
     "text": "Comprueba tu conexión y vuelve a intentarlo."
   },
   "error": {

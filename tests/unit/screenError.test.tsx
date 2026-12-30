@@ -12,7 +12,7 @@ test("a screen that breaks for another reason than the network does not blame th
 
   openApp("/register/sent");
 
-  expect(await screen.findByRole("heading", { name: "This screen did not load" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "This screen stopped working" })).toBeInTheDocument();
   expect(screen.getByText("Something went wrong on our side. Try again.")).toBeInTheDocument();
   read.mockRestore();
 });

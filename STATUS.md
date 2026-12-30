@@ -21,7 +21,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0020, the offline banner; 0039, a screen that cannot load says so;
   0016, the wave review (ADR 0023), tried on wave 0;
   0037, no ticket during a trial of the loop; 0041, what got stuck in the first wave;
-  0042, a screen for an address the app does not know
+  0042, a screen for an address the app does not know; 0043, the title of a screen that breaks
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
 - **Next:** 0036 (the loop runs tickets one after the other, in review), proved by 0042 and 0043 in one `pnpm loop all`; parallel
   tickets are 0040, later. Then the end of Foundations, and wave 1

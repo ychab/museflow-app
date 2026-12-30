@@ -65,6 +65,7 @@
   },
   "screenError": {
     "title": "Cet écran ne s'est pas chargé",
+    "brokenTitle": "Cet écran ne fonctionne plus",
     "text": "Vérifiez votre connexion, puis réessayez."
   },
   "error": {

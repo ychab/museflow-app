@@ -13,14 +13,15 @@ function retry() {
   if (navigator.onLine) location.reload();
 }
 
-/** A screen that cannot load says so in the place of its content (ADR 0015). */
+/** A screen that cannot load, or that breaks, says so in the place of its content (ADR 0015). */
 export function ScreenError({ error }: ErrorComponentProps) {
   const { t } = useTranslation();
+  const notDownloaded = isDownloadFailure(error);
 
   return (
     <Screen>
-      <Heading title={t("screenError.title")}>
-        <p>{t(isDownloadFailure(error) ? "screenError.text" : "error.code.unknown")}</p>
+      <Heading title={t(notDownloaded ? "screenError.title" : "screenError.brokenTitle")}>
+        <p>{t(notDownloaded ? "screenError.text" : "error.code.unknown")}</p>
       </Heading>
       <button type="button" onClick={retry} className={buttonStyle("main")}>
         {t("error.retry")}

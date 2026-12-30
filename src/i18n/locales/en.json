@@ -65,6 +65,7 @@
   },
   "screenError": {
     "title": "This screen did not load",
+    "brokenTitle": "This screen stopped working",
     "text": "Check your connection, then try again."
   },
   "error": {
