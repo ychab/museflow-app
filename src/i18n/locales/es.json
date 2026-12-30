@@ -58,6 +58,11 @@
   "loading": "Cargando",
   "pending": "Un momento…",
   "offline": "No tienes conexión. Comprueba tu red.",
+  "notFound": {
+    "title": "Esta página no existe",
+    "text": "Puede que la dirección esté mal escrita o que el enlace sea demasiado antiguo.",
+    "home": "Ir a la página de inicio"
+  },
   "screenError": {
     "title": "Esta pantalla no se ha cargado",
     "text": "Comprueba tu conexión y vuelve a intentarlo."
