@@ -16,7 +16,8 @@ its own text, in English only. ADR 0015 has no line for it; the owner agreed to 
 1. A screen in the three languages: the title "This page does not exist", one sentence, and a link to the home page. Its
    guard already leads a logged-out user to the login.
 2. It looks like the screen that cannot load (`src/ui/ScreenError.tsx`), and has the title of its tab.
-3. Its line in the table of the errors of ADR 0015, and in `docs/product/try-it.md`.
+3. Its line in the table of the errors of ADR 0015, with its entry in the `Amended` line (2026-12-30, by the owner, ticket
+   0042), and in `docs/product/try-it.md`.
 
 ## Done when
 - `/nothing-here` shows that screen, logged in or not, in the language of the app.

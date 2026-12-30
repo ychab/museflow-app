@@ -78,7 +78,7 @@ cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
     -e 's#command -v notify-send#false#' \
-    -e 's#refs/heads/wave/\*#refs/heads/wave/99#' \
+    -e "s#--exclude=refs/heads/wave/99 'refs/heads/wave/\*'#refs/heads/wave/99#" \
     -e "s#^trial_lock=.*#trial_lock=$trial/no-lock#" \
     -e 's#}" claude -p#}" /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/scripts/loop.sh"
 chmod +x "$trial/scripts/loop.sh"
@@ -121,7 +121,8 @@ answer() {
         9913) week=(0.21 1000) ;;
         9915) week=(0.90 1000) ;;
         9916) week=(0.05 2000) ;;
-        9918) week=(0.06 2000) ;;
+        9918 | 9922 | 9923) week=(0.06 2000) ;;
+        9921) week=(0.06 '"0 a[$(touch${IFS}.logs/loop-trial/evil)]"') ;;
     esac
     [[ $id == 9914 ]] ||
         echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":'"${week[0]}"',"resetsAt":'"${week[1]}"'}}}}'
@@ -142,7 +143,7 @@ case $id:$call in
     9905:1) touch RED ;;
     9905:5) status blocked && save && answer false ok ;;
     9911:1) echo '{"type":"system","subtype":"api_retry","usage_limit":{"resets_at":'$(($(date +%s) + 3600))'}}' && sleep 8 ;;
-    9916:1) status blocked && save && answer false ok ;;
+    9916:1 | 9922:1) status blocked && save && answer false ok ;;
     9919:1) answer true "You have hit your weekly limit" ;;
     9907:2) answer false "I reviewed nothing" ;;
     9908:1)
@@ -233,6 +234,7 @@ unblock_9916=${unblock_9905//9905/9916}
 
 # systemd-inhibit adds a line of its own
 expect "\`all\` is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh all 2>&1 </dev/null 8>&- | head -n 1)"
+expect "the real loop does not see the tickets of the trial" "0" "$(scripts/loop.sh 8>&- | grep -c '^99')"
 expect "a cap that is no number is refused" "refused" "$(loop all ten && echo ran || echo refused)"
 new_tickets 9911 9912 9913 9914
 all &
@@ -266,6 +268,27 @@ expect "a ticket that stops stops them all" "stopped" "$(all && echo ended || ec
 expect "it says how to go on" "9919 pnpm loop all 10; " "$(order)$(told)"
 all
 expect "and they go on" "9919 9920 " "$(order)"
+
+files() {
+    # Its question was answered before: what stops it now is a dead end
+    new_ticket 9922
+    git show :backlog/99-trial/9922-trial.md | sed 's/^decisions: .*/decisions: ["9990"]/' | add backlog/99-trial/9922-trial.md
+    new_ticket 9921
+    new_ticket 9923
+}
+commit_on "$wave" "docs(backlog): 9921 9922 9923"
+all
+expect "a dead end is not taken again, though its question is answered" "9921 9922 9923 blocked" "$(order)$(ticket_state 9922)"
+expect "a figure that is a command is not run here" "no" "$([[ -e $trial/evil ]] && echo yes || echo no)"
+
+new_tickets 9924 9925 9926
+kill_at 9925 gates_again
+loop 9924 &
+until [[ $(cat "$trial/state/9924/step" 2>/dev/null) == implement ]]; do sleep 0.2; done
+# 9924 has begun too: it is the one that `all` waits for. 9922 comes back, as this is another launch
+all
+wait $! || true
+expect "one merged meanwhile, or resumed after its last session, stops nothing" "9924 9925 9922 9926 done" "$(order)$(ticket_state 9926)"
 
 files() { new_ticket 9908; }
 commit_on "$wave" "docs(backlog): a last one"

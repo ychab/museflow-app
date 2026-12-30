@@ -21,8 +21,8 @@ now wants a night run that cannot eat his week.
   past it. The figure is the one Claude gives: in whole points, and counting the owner's own sessions too, so the loop may
   stop early. When the week resets, the count starts again from zero.
 - **No figure, no next ticket:** the event that carries it was not found in the documentation, and may go with an update.
-- **At the limit of the 5 hours, it waits**, by `CLAUDE_CODE_RETRY_WATCHDOG`. A wait longer than 5 h 30, the week's, fails at once:
-  without that bound, the documentation gives no end to it.
+- **At the limit of the 5 hours, it waits**, by `CLAUDE_CODE_RETRY_WATCHDOG`. A wait longer than 5 h 30, as the week's mostly is,
+  fails at once: without that bound, [the documentation](https://code.claude.com/docs/en/errors), read on 2026-12-30, gives no end to it.
 - **The laptop is kept awake** by `systemd-inhibit`, its lid excepted.
 
 ## Alternatives
@@ -33,6 +33,6 @@ now wants a night run that cannot eat his week.
 - **Waiting for a ticket named by the owner too:** he is there, and may want his next window for himself.
 
 ## Consequences
-- A session that hangs is cut after 9 hours instead of 3, as it may have waited 5.
+- Under `all`, a session that hangs is cut after 9 hours instead of 3, as it may have waited 5.
 - The trial of the loop proves the cap and the settings of the wait. The wait itself was never seen: it needs the real limit.
-- Launching again gives 10 more points.
+- Launching again gives 10 more points, and takes once more a dead end whose decisions are all answered.

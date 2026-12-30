@@ -37,7 +37,7 @@ A session of Claude says nothing until it ends, ten minutes or more for a long r
 
 Leave your clone on any branch but the wave: the script must be able to move it. You may change branch while a ticket
 runs, or waits for its turn, as the loop works on a copy of its scripts. `/post-merge` still refuses meanwhile: it may
-check out and pull the wave, which the loop could then no longer move. A second `pnpm loop` waits for the first one to
+check out and pull the wave, which the loop could then no longer move. A second `pnpm loop 0042` waits for the first one to
 end. While the trial of the loop runs (`scripts/loop-trial.sh`), a ticket is refused: the trial resets the box. Ctrl+C
 stops the loop and its box.
 
@@ -59,15 +59,18 @@ flowchart LR
 - **The cap** is counted from the start of the launch, in the share of the week that Claude gives. Your own sessions count too. It is looked
   at between two tickets: the last one may go past it.
 - **At the limit of the 5 hours**, it waits for the reset and goes on, where `pnpm loop 0042` stops. `pnpm loop status` says until
-  when. At the limit of the week, it stops.
+  when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
 - **Leave the lid open:** the laptop does not fall asleep by itself meanwhile, but a closed lid still puts it to sleep.
-- `/post-merge` and the trial of the loop refuse until the last ticket ends.
+- `/post-merge`, the trial of the loop and a second `pnpm loop all` are refused until the last ticket ends. A ticket you name
+  meanwhile waits for the current one only.
+- **Notifications:** when a ticket is blocked, and when the run ends. A merged ticket sends none.
 
 The decision: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md).
 
 ## How it ends
 
 When a ticket is merged or blocked, the last lines are the commands to type next: you have nothing to remember.
+With `pnpm loop all`, they come once, after the last ticket.
 
 - **Merged:** the ticket is in `wave/<N>`. Read the files it lists before you check that branch out: they may run on your
   machine ([why](loop-box.md#what-it-does-not-protect)).

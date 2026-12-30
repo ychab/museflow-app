@@ -50,6 +50,9 @@ ref_of() {
     fi
 }
 
+# But the one of the trial of the loop, which a kill may have left here: its fictional tickets would be paid for
+waves() { git for-each-ref --format='%(refname)' --exclude=refs/heads/wave/99 'refs/heads/wave/*'; }
+
 answered() {
     local path text answer
     path=$(path_of "$1" decisions "$2")
@@ -67,7 +70,7 @@ look_at() {
     ticket=$(path_of "$main" backlog "$1")
     if [[ -z $ticket ]]; then
         # Written during a wave, main does not know it yet
-        for ref in $(git for-each-ref --format='%(refname)' 'refs/heads/wave/*'); do
+        for ref in $(waves); do
             ticket=$(path_of "$ref" backlog "$1")
             [[ -z $ticket ]] || break
         done
@@ -108,7 +111,7 @@ look_at() {
 
 tickets() {
     local refs ref
-    refs=$(git for-each-ref --format='%(refname)' 'refs/heads/wave/*')
+    refs=$(waves)
     for ref in $main $refs; do git ls-tree -r --name-only "$ref" backlog; done | sed -nE 's#.*/([0-9]{4})-.*#\1#p' | sort -u
 }
 
@@ -152,11 +155,11 @@ to_unblock() {
     printf '\n    git switch -\n    pnpm loop %s\n' "$1"
 }
 
-# <commit>: what he reads of the wave before he checks it out
+# <start of a range, dots included>: what he reads of the wave before he checks it out
 say_unread() {
     local unread
-    unread=$(to_read "$1..refs/heads/$wave" | plain)
-    [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s %s -- <file>):\n%s\n' "$wave" "${1::9}" "$wave" "$unread"
+    unread=$(to_read "$1refs/heads/$wave" | plain)
+    [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s%s -- <file>):\n%s\n' "$wave" "${1#refs/heads/}" "$wave" "$unread"
 }
 
 # <wave>: what he types once a ticket of it is merged: he should not have to remember it
@@ -216,6 +219,8 @@ plain() { tr -d '\000-\010\013-\037\177'; }
 
 notify() {
     printf '\n%s\n' "$1"
+    # Under `all`, which says itself how it ends: only what waits for the owner
+    [[ -z $quota_file || $outcome == blocked ]] || return 0
     ! command -v notify-send >/dev/null || notify-send --app-name="MuseFlow loop" "$2" || true
 }
 
@@ -299,6 +304,8 @@ session() {
         --output-format stream-json --verbose </dev/null >>"$log" 2>"$log.err" || true
 
     # The first figure of the ticket, a killed session included, then the last one
+    # The mark of a session, whether it gives a figure or not
+    [[ -z $quota_file ]] || echo '{}' >>"$quota_file"
     limit=$(jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' "$log")
     if [[ -n $limit ]]; then
         [[ -f $state/quota-before.json ]] || head -n 1 <<<"$limit" >"$state/quota-before.json"
@@ -596,21 +603,21 @@ run() {
 
     if [[ $outcome == merged ]]; then
         your_turn=$(after_merge "$wave" | plain)
-        notify "$id is merged into $wave" "$id merged. $([[ -n $quota_file ]] && echo "The loop goes on" || echo "${your_turn%%$'\n'*}")"
-        [[ -n $quota_file ]] || say_unread "$before"
+        notify "$id is merged into $wave" "$id merged. ${your_turn%%$'\n'*}"
+        say_unread "${before::9}.."
     else
-        notify "$id is blocked: the reason is in $ticket, on $wave" "$id is blocked, and waits for you$([[ -z $quota_file ]] || echo ". The loop goes on")"
+        notify "$id is blocked: the reason is in $ticket, on $wave" "$id is blocked, and waits for you"
         your_turn=$(printf 'Your turn:\n' && to_unblock "$id" | plain)
     fi
 }
 
 # <wave, or nothing>: sets `id`, the next ready ticket, or nothing. One that began goes first: what it left uncommitted in
-# the box would refuse any other
+# the box would refuse any other. Each one once per launch: a dead end whose decisions are answered would come back for ever
 next_ready() {
     local other found=''
     for other in $(tickets); do
         look_at "$other"
-        [[ -z $refusal && $wave == "${1:-$wave}" ]] || continue
+        [[ -z $refusal && $wave == "${1:-$wave}" && $taken != *" $other "* ]] || continue
         if [[ -s $logs/$other/step ]]; then found=$other && break; fi
         found=${found:-$other}
     done
@@ -621,21 +628,23 @@ next_ready() {
 # it counts in, and the share used when this launch began
 over_cap() {
     local figures first_week first now_week now
+    why=''
+    # Resumed at its merge, say: it spent nothing
+    [[ -s $LOOP_QUOTA ]] || return 0
     figures=$(jq -rs '[.. | objects | .seven_day? | objects | select(.utilization | numbers)]
-        | if . == [] then empty else [first, last] | map(.resetsAt // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
-    # Rather than go on without knowing what it spends
-    [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
+        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+    # Rather than go on without knowing what it spends. They come from the box: a text in `(( ))` could run a command here
+    [[ $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || { why="Claude gave no figure of the week" && return; }
     read -r first_week first now_week now <<<"$figures"
     [[ -n $week ]] || { week=$first_week && base=$first; }
     # A new week starts from nothing
     [[ $now_week == "$week" ]] || { week=$now_week && base=0; }
-    why=''
     ((now - base < $1)) || why="the week lost $((now - base)) points since the start, and the cap is $1"
 }
 
 # Each ticket is a `pnpm loop <NNNN>` of its own, with its locks, its box and its cleanup
 all() {
-    local cap=${1:-10} target='' start='' week='' base=0 why='' code=0
+    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0
     [[ $cap =~ ^[1-9][0-9]?$ ]] || { echo "The cap is a number of points of the week, 1 to 99: pnpm loop all 10" >&2 && exit 1; }
     # The lid is left to the owner: closed, the laptop sleeps
     [[ -n ${LOOP_AWAKE:-} ]] ||
@@ -657,19 +666,27 @@ all() {
         if [[ -z $target ]]; then
             look_at "$id"
             target=$wave
-            start=$(git rev-parse "$ref")
         fi
+        taken+="$id "
         printf '\n== %s ==\n' "$id"
         : >"$LOOP_QUOTA"
-        "$copies/loop.sh" "$id" 7>&- || { code=$? && break; }
+        "$copies/loop.sh" "$id" 7>&- || code=$?
+        if ((code)); then
+            look_at "$id"
+            # Merged by a `pnpm loop <NNNN>` that this one waited for
+            [[ $recorded == "done" && $code != 130 ]] || break
+            code=0
+        fi
         over_cap "$cap"
     done
     [[ -n $target ]] || { echo "No ticket is ready:" && list && return; }
 
     wave=$target
     echo
-    say_unread "$start"
+    # Since main, not since the launch: one that was cut short said nothing. No wave yet if its first ticket was refused
+    ! git rev-parse --verify --quiet "refs/heads/$wave" >/dev/null || say_unread "$main..."
     if ((code)); then
+        [[ $code == 130 ]] || notify "The loop stops at $id" "The loop stops at $id, and waits for you"
         printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"
         exit "$code"
     fi
@@ -684,7 +701,8 @@ waits_until() {
     log=$(find "$logs/$1" -name '*.jsonl' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
     [[ -n $log ]] || return 0
     until=$(tail -n 5 "$log" | jq -Rr 'fromjson? | select(.subtype? == "api_retry") | .usage_limit?.resets_at? | numbers | floor' | tail -n 1)
-    [[ -z $until ]] || ((until <= $(date +%s))) || echo ", waits for your usage limit until $(date -d "@$until" +'%F %R')"
+    [[ $until =~ ^[0-9]{1,11}$ ]] || return 0
+    ((until <= $(date +%s))) || echo ", waits for your usage limit until $(date -d "@$until" +'%F %R')"
 }
 
 status() {
