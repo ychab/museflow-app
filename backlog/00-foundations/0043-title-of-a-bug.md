@@ -19,3 +19,23 @@ side". The title is wrong: the screen had loaded. The owner agreed to another on
 
 ## Done when
 - A screen that throws shows "This screen stopped working"; one that cannot be downloaded still shows "This screen did not load".
+
+## Review
+Base `origin/wave/0`. No BLOCKER. No finding needs a decision of the owner: the title is the one he agreed to.
+
+| Reviewer | Verdict | Findings | Fixed |
+|----------|---------|----------|-------|
+| docs | changes needed | 1 WARNING | 1 |
+| test | pass | 2 INFO | 2 |
+| architecture | pass | 1 INFO | 1 |
+| security | pass | none | - |
+| ux | pass | none | - |
+
+- WARNING, `docs/product/try-it.md`: no line to see the new title by hand. Added, and tried in Chromium on `pnpm dev`.
+- INFO, `tests/unit/screenError.test.tsx`: the name did not say the screen stopped working. Renamed.
+- INFO, same file: "Try again" was not checked on a screen that breaks. Asserted.
+- INFO, `src/ui/ScreenError.tsx`: the comment cited ADR 0015 for a screen that breaks, which the ADR does not name. The
+  citation now covers only the screen that cannot load.
+
+Rejected findings: none. The architecture reviewer also offered a row in ADR 0015 for a screen that breaks: the comment was
+corrected instead, the other fix it gave, and the ADR is left as it is.
