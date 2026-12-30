@@ -38,8 +38,9 @@ test.each([
 test("a logged-in user who opens an unknown address goes back to Discover", async () => {
   await i18n.changeLanguage("en");
   await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
-  const router = openApp("/account/nothing-here");
+  const router = openApp("/nothing-here");
 
+  expect(await screen.findByRole("heading", { name: "This page does not exist" })).toBeVisible();
   fireEvent.click(await screen.findByRole("link", { name: "Go to the home page" }));
 
   expect(await screen.findByRole("heading", { name: "Your listening leads you to new artists." })).toBeVisible();

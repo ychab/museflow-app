@@ -22,3 +22,23 @@ its own text, in English only. ADR 0015 has no line for it; the owner agreed to 
 ## Done when
 - `/nothing-here` shows that screen, logged in or not, in the language of the app.
 - Its link leads to Discover when logged in, to the login otherwise.
+
+## Review
+Base `origin/wave/0`. No blocker. No finding is about a choice of the owner.
+
+| Reviewer | Verdict | Findings | Fixed |
+|---|---|---|---|
+| ux | pass | none | - |
+| architecture | pass | none | - |
+| docs | changes needed | WARNING: `docs/product/index.md` did not mention the screen. INFO: `docs/concepts/single-page-app.md` did not say that the app, not the host, answers an unknown address. | 2 of 2 |
+| test | pass | INFO: the logged-in test opened `/account/nothing-here`, not the ticket's address, and did not check the title. | 1 of 1 |
+| security | pass | INFO: `/password/reset/confirm` and `/email/confirm` have no route yet, so their email links would land on this screen, the token left in the address bar. | 0 of 1 |
+
+### Rejected findings
+- **Security INFO:** nothing to change here. The router's own screen did the same before this ticket. Both pages are in the scope of
+  epic 02-account, and ADR 0007 has them remove the token from the address bar and the history at once. No new ticket.
+
+## How to test by hand
+1. `pnpm qa`, then open `/nothing-here` on the address it prints, logged out: "This page does not exist".
+2. "Go to the home page" leads to the login.
+3. Log in with the account `pnpm qa` shows, open `/nothing-here` again: the link leads to Discover.
