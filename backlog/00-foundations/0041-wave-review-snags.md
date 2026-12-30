@@ -2,7 +2,7 @@
 id: "0041"
 title: "What got stuck in the first wave"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0016"]
 decisions: []
