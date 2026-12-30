@@ -15,8 +15,10 @@ them: the step was skipped.
 - **Claude reads them, at each `/wave`,** to look for malicious code: from `main`, before any checkout of the wave, and again when the
   wave moved since. It stops and warns the owner at anything it cannot explain.
 - **`/wave <N> read` does the read alone,** for the owner who must check the wave out, to unblock a ticket.
-- **The list covers what may run:** everything but `src/`, the pages and images of `docs/`, the backlog, the decisions and the
-  feedback. The rest of `docs/` is in it: the site would run an `.mdx` file.
+- **The list covers what may run, or instruct Claude:** everything but `src/`, the pages and images of `docs/`, the backlog, the
+  decisions and the feedback. Kept in it even from there: the instruction files (`AGENTS.md`, `CLAUDE.md`, `.claude/`), the `.css` of
+  `src/`, which can have Tailwind load a script, and the rest of `docs/`, as the site would run an `.mdx` file.
+  `pnpm loop files <range>` gives it, to the loop and to `/wave` alike.
 
 ## Alternatives
 - **The owner reads:** the safest when done with care, and it was not done.
@@ -27,5 +29,6 @@ them: the step was skipped.
 - **Accepted risk:** a read by Claude is less safe than one by an attentive human. The code it reads may be written to mislead it, and
   it can miss what is well hidden. It is better than a step that is skipped.
 - The read relies on the owner asking for it: a `git switch` typed without it runs unread files. The loop says so when he has to.
-- `src/` is not part of this read: it runs in his browser, and in the tests if he runs them. The reviewers read it, in the box.
+- The sources of `src/`, its styles apart, are not part of this read: they run in his browser, and in the tests if he runs them. The
+  reviewers read them, in the box.
 - Each read is paid from the quota.

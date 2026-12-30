@@ -32,6 +32,7 @@ flowchart LR
 | `pnpm loop all` | runs the ready tickets of a wave one after the other, until your week has lost 10 points |
 | `pnpm loop all 5` | the same, with a cap of 5 points |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
+| `pnpm loop files main...wave/1` | the files of a diff that may run on your machine: what `/wave` reads |
 
 A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
 
@@ -85,7 +86,8 @@ With `pnpm loop all`, they come once, after the last ticket.
   ticket and to commit, leave it, then the same command.
 - **"Not in wave/N yet":** the ticket was written on `main` after the wave began. Merge `main` into the wave.
 - **"Refused: the box changed more…":** a blocked ticket may only bring its question. Do not check that branch out: something in the
-  box wrote where it should not. Ask Claude to read them.
+  box wrote where it should not. The wave did not move, so `/wave <N> read` would not see them: ask Claude the sentence that the
+  loop prints.
 
 ## The end of a wave
 

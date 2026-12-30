@@ -192,7 +192,7 @@ loop 9905
 expect "a gate still red after 3 fixes blocks the ticket" "blocked" "$(ticket_state 9905)"
 unblock_9905='git switch wave/99; git commit -m "docs(backlog): unblock 9905" -- backlog/99-trial/9905-trial.md; git switch -; pnpm loop 9905; '
 expect "it says how to unblock it" "$unblock_9905" "$(told)"
-expect "it asks for Claude to read before the wave is checked out" "yes" "$(grep -q 'type in Claude: /wave 99 read' "$trial/output.log" && echo yes || echo no)"
+expect "it asks for Claude to read before the wave is checked out" "yes" "$(awk '/^Your turn/ { found = "no" } /type in Claude: \/wave 99 read/ { found = "yes" } END { print found }' "$trial/output.log")"
 expect "and lists what it reads" "9901.txt" "$(awk '/^Your turn/ { found = "" } /^    #   9901.txt$/ { found = $2 } END { print found }' "$trial/output.log")"
 
 "$trial/scripts/loop.sh" 9906 </dev/null >>"$trial/output.log" 2>&1 8>&- &
@@ -296,5 +296,16 @@ commit_on "$wave" "docs(backlog): a last one"
 
 expect "a wave with a planted git hook is refused" "refused" "$(loop 9908 && echo accepted || echo refused)"
 expect "and does not move here" "todo" "$(ticket_state 9908)"
+
+# Last: a source that is no source would turn the gates of a ticket red
+files() {
+    local path
+    for path in src/a.ts src/a.css src/deep/AGENTS.md docs/a.md docs/a.mdx docs/CLAUDE.md backlog/.claude/a.md waves/a.md; do
+        echo x | add "$path"
+    done
+}
+commit_on "$wave" "chore: what may run, and what may not"
+expect "only what may run, or instruct Claude, is to be read" "backlog/.claude/a.md docs/CLAUDE.md docs/a.mdx src/a.css src/deep/AGENTS.md " \
+    "$("$trial/scripts/loop.sh" files "$wave~1..$wave" 8>&- | tr '\n' ' ')"
 
 [[ -z $failed ]] || { echo "Read $trial/output.log" && exit 1; }

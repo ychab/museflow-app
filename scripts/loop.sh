@@ -6,6 +6,7 @@
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
 #   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, until the week lost <cap> points (10)
 #   pnpm loop status      where it is, and what the last ones used
+#   pnpm loop files <range>  the files of a diff that may run on this machine: what `/wave` reads
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -123,11 +124,18 @@ list() {
     done
 }
 
-# <range>: what it changed that may run on the machine of the owner, once checked out. Claude reads it at `/wave` (ADR 0025).
-# Of `docs/`, only what nothing runs is left out: the site would run an `.mdx`. No rename, which would hide where a file left from
+# <range>: what it changed that may run on the machine of the owner, or instruct Claude there, once checked out. Claude
+# reads it at `/wave` (ADR 0025). A name is left out only when nothing runs it: a `.css` of `src/` can have Tailwind load a
+# script, and the site would run an `.mdx`. No rename, which would hide where a file left from. A name git quotes is kept
 to_read() {
-    git diff --name-only --no-renames "$1" -- . ':!src' ':(exclude,glob)docs/**/*.md' ':(exclude,glob)docs/**/*.png' \
-        ':(exclude,glob)docs/**/*.svg' ':!backlog' ':!decisions' ':!waves'
+    local file
+    git diff --name-only --no-renames "$1" | while IFS= read -r file; do
+        case $file in
+            AGENTS.md | */AGENTS.md | CLAUDE*.md | */CLAUDE*.md | .claude/* | */.claude/* | src/*.css) ;;
+            src/* | docs/*.md | docs/*.png | docs/*.svg | backlog/* | decisions/* | waves/*) continue ;;
+        esac
+        printf '%s\n' "$file"
+    done
 }
 
 # <ticket>: what the owner types to unblock it. The titles and the paths come from the box: only in comments, or quoted
@@ -527,8 +535,10 @@ publish() {
     box fetch >/dev/null 2>&1 || stop "\`pnpm box fetch\` failed. Then: pnpm loop $id"
     if [[ $step == block ]]; then
         # The owner will check it out to answer: a git hook, for one, would then run here
-        extra=$(git diff --name-only "$before" "$fetched" -- . ':!backlog' ':!decisions')
-        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"
+        extra=$(git diff --name-only --no-renames "$before" "$fetched" |
+            awk '!/^(backlog|decisions)\// || /\/(AGENTS\.md$|CLAUDE[^\/]*\.md$|\.claude\/)/' | plain)
+        # The wave did not move: `/wave` would read it as it was
+        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"$'\n'"Check nothing out. Ask Claude: \"read git diff ${before::9} $remote/$wave as /wave reads, and check nothing out\""
     fi
     git fetch --quiet --no-tags . "$fetched:refs/heads/$wave" ||
         stop "$wave can't move here: is it checked out, or did it change? Then: pnpm loop $id"
@@ -732,5 +742,6 @@ case ${1:-} in
     '') list ;;
     all) all "${2:-}" ;;
     status) status ;;
+    files) to_read "${2:?a range, such as main...wave/1}" | plain ;;
     *) id=$1 && run ;;
 esac
