@@ -101,6 +101,9 @@ flowchart LR
   test -- "all good" --> close["/wave 1<br/>the epic is done"] --> merge["you merge"] --> clean["/post-merge"]
 ```
 
+Before anything is checked out, `/wave` may ask you one question: what the wave brings that only you can allow, such as a new
+dependency. You answer it without reading code.
+
 Your notes are in `waves/<N>/FEEDBACK.md`, one line each: write them there, or say them to Claude, in any language. Nothing is pushed
 and no ticket is written before your go. The decision: [ADR 0023](../adr/0023-wave-review-in-its-pull-request.md).
 

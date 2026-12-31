@@ -513,7 +513,7 @@ publish() {
         # The owner will check it out to answer: a git hook, for one, would then run here
         extra=$(git diff --name-only "$before" "$fetched" -- . ':!backlog' ':!decisions')
         # The wave did not move: `/wave` would read it as it was
-        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"$'\n'"Check nothing out. Ask Claude: \"read git diff ${before::9} $remote/$wave as /wave reads, and check nothing out\""
+        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"$'\n'"Check nothing out. Ask Claude: \"read git diff ${before::9} $remote/$wave as /wave reads, write nothing in .logs, and check nothing out\""
     fi
     git fetch --quiet --no-tags . "$fetched:refs/heads/$wave" ||
         stop "$wave can't move here: is it checked out, or did it change? Then: pnpm loop $id"

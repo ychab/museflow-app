@@ -14,8 +14,9 @@ them: the step was skipped.
 ## Decision
 - **Claude reads the whole diff of the wave, at each `/wave`,** `src/` included, to look for malicious code: from `main`, before any
   checkout of the wave, and again when the wave moved since. It stops and warns the owner at anything suspect.
-- **What was not read is said:** a part cut short, a file too big or a binary, and the read concludes nothing.
-- **What a diff shows badly is listed apart:** a binary, a symbolic link, a file made executable, a new dependency or install script.
+- **A ticket clears nothing.** A new network call, dependency, hook, permission, link, executable file or weaker gate, a read of
+  secrets, and what could not be read, are put to the owner: one question for the wave, in plain words, with whether the ticket on
+  `main` foresaw each point. The box writes tickets, so one that explains its own code proves nothing.
 - **`/wave <N> read` does the read alone,** for the owner who must check the wave out, to unblock a ticket.
 
 ## Alternatives
@@ -31,4 +32,7 @@ them: the step was skipped.
 - **Accepted risk:** a read by Claude is less safe than one by an attentive human. The code it reads may be written to mislead it, and
   it can miss what is well hidden. It is better than a step that is skipped.
 - The read relies on the owner asking for it: a `git switch` typed without it runs unread files. The loop says so when he has to.
+- The owner answers a question at each wave that holds one of these points, without reading code.
+- **Accepted risk:** no read is complete. What this one misses is left to the box, the real barrier while the branch stays in it, and
+  a new gap of the read is written here rather than answered with one more rule, unless it is serious.
 - Each read is paid from the quota, more of it as the wave grows.
