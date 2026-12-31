@@ -33,9 +33,10 @@ history of the reasoning stays readable.
 | [0018](0018-dependency-updates.md) | Dependency updates: Renovate merges what the tests can judge | owner | Accepted |
 | [0019](0019-documentation-site-starlight.md) | Starlight builds the documentation site: no Python in the repository | owner | Accepted |
 | [0020](0020-commands-in-package-json.md) | The commands are the scripts of package.json | agent | Accepted |
-| [0021](0021-loop-micro-vm.md) | The loop's box is a micro-VM, with its own Docker | owner | Accepted |
-| [0022](0022-loop-one-ticket-at-a-time.md) | The loop starts semi-automatic: one ticket per launch | owner | Accepted, amended by 0024 |
-| [0023](0023-wave-review-in-its-pull-request.md) | A wave is reviewed in its pull request | owner | Accepted |
+| [0021](0021-loop-micro-vm.md) | The loop's box is a micro-VM, with its own Docker | owner | Accepted, amended by 0025 |
+| [0022](0022-loop-one-ticket-at-a-time.md) | The loop starts semi-automatic: one ticket per launch | owner | Accepted, amended by 0024, 0025 |
+| [0023](0023-wave-review-in-its-pull-request.md) | A wave is reviewed in its pull request | owner | Accepted, amended by 0025 |
 | [0024](0024-loop-ready-tickets-under-a-cap.md) | The loop runs the ready tickets of a wave, under a cap | owner | Accepted |
+| [0025](0025-claude-reads-what-leaves-the-box.md) | Claude reads what leaves the box, at each `/wave` | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

@@ -123,19 +123,13 @@ list() {
     done
 }
 
-# <range>: what it changed that may run on the machine of the owner, once checked out
-to_read() { git diff --name-only "$1" -- . ':!src' ':!docs' ':!backlog' ':!decisions' ':!waves'; }
-
 # <ticket>: what the owner types to unblock it. The titles and the paths come from the box: only in comments, or quoted
 to_unblock() {
-    local other path message files=() unread
+    local other path message files=()
     look_at "$1"
-    unread=$(to_read "$main...refs/heads/$wave")
     printf '    # %s, blocked: %s\n' "$1" "$title"
-    if [[ -n $unread ]]; then
-        printf '    # read these first, they may run on your machine: git diff %s...%s -- <file>\n' "${main##*/}" "$wave"
-        printf '    #   %s\n' "${unread//$'\n'/$'\n    #   '}"
-    fi
+    # What the box wrote may run here once checked out (ADR 0025)
+    printf '    # before you switch, type in Claude: /wave %s read\n' "${wave#wave/}"
     printf '    git switch %s\n' "$wave"
     for other in $(ids "$(value decisions "$(git show "$ref:$ticket")")"); do
         answered "$ref" "$other" || files+=("$(path_of "$ref" decisions "$other")")
@@ -155,12 +149,8 @@ to_unblock() {
     printf '\n    git switch -\n    pnpm loop %s\n' "$1"
 }
 
-# <start of a range, dots included>: what he reads of the wave before he checks it out
-say_unread() {
-    local unread
-    unread=$(to_read "$1refs/heads/$wave" | plain)
-    [[ -z $unread ]] || printf 'Read these before you check out %s (git diff %s%s -- <file>):\n%s\n' "$wave" "${1#refs/heads/}" "$wave" "$unread"
-}
+# What the box wrote may run on the machine of the owner once checked out: Claude reads it first (ADR 0025)
+say_unread() { printf 'Before you check out %s yourself, type in Claude: /wave %s read\n' "$wave" "${wave#wave/}"; }
 
 # <wave>: what he types once a ticket of it is merged: he should not have to remember it
 after_merge() {
@@ -522,7 +512,8 @@ publish() {
     if [[ $step == block ]]; then
         # The owner will check it out to answer: a git hook, for one, would then run here
         extra=$(git diff --name-only "$before" "$fetched" -- . ':!backlog' ':!decisions')
-        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"
+        # The wave did not move: `/wave` would read it as it was
+        [[ -z $extra ]] || stop "Refused: the box changed more than the tickets and the decisions of $wave:"$'\n'"$extra"$'\n'"Check nothing out. Ask Claude: \"read git diff ${before::9} $remote/$wave as /wave reads, write nothing in .logs, and check nothing out\""
     fi
     git fetch --quiet --no-tags . "$fetched:refs/heads/$wave" ||
         stop "$wave can't move here: is it checked out, or did it change? Then: pnpm loop $id"
@@ -604,7 +595,7 @@ run() {
     if [[ $outcome == merged ]]; then
         your_turn=$(after_merge "$wave" | plain)
         notify "$id is merged into $wave" "$id merged. ${your_turn%%$'\n'*}"
-        say_unread "${before::9}.."
+        say_unread
     else
         notify "$id is blocked: the reason is in $ticket, on $wave" "$id is blocked, and waits for you"
         your_turn=$(printf 'Your turn:\n' && to_unblock "$id" | plain)
@@ -683,8 +674,8 @@ all() {
 
     wave=$target
     echo
-    # Since main, not since the launch: one that was cut short said nothing. No wave yet if its first ticket was refused
-    ! git rev-parse --verify --quiet "refs/heads/$wave" >/dev/null || say_unread "$main..."
+    # No wave yet if its first ticket was refused
+    ! git rev-parse --verify --quiet "refs/heads/$wave" >/dev/null || say_unread
     if ((code)); then
         [[ $code == 130 ]] || notify "The loop stops at $id" "The loop stops at $id, and waits for you"
         printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"

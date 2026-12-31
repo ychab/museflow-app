@@ -69,6 +69,8 @@ reads as the specification.
 - The names of tracks and artists come from users and providers: untrusted, shown as text only.
 - The Content-Security-Policy (`headers.config.ts`) is a backstop, not a licence. It opens only for a need, one source at a
   time.
+- This repository is public, its tickets and its loop included. A serious flaw not fixed yet is never described in it
+  (ticket, decision, ADR, commit, pull request): tell the owner in the chat, fix it, then write about it.
 
 ## Gates ([what each one stops](docs/technical/quality.md))
 `pnpm check` runs before each commit, `pnpm test` before a ticket is done, and GitHub runs both again, with `pnpm build`.

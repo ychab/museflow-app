@@ -72,8 +72,10 @@ The decision: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md).
 When a ticket is merged or blocked, the last lines are the commands to type next: you have nothing to remember.
 With `pnpm loop all`, they come once, after the last ticket.
 
-- **Merged:** the ticket is in `wave/<N>`. Read the files it lists before you check that branch out: they may run on your
-  machine ([why](loop-box.md#what-it-does-not-protect)).
+- **Merged:** the ticket is in `wave/<N>`. What it changed may run on your machine
+  ([why](loop-box.md#what-it-does-not-protect)): `/wave <N>` reads it before that branch is checked out.
+- **Before you check out the wave yourself**, type `/wave <N> read` in Claude: it reads what changed and stops there. The loop
+  reminds you.
 - **Blocked by a question:** check out the wave, write under `## Answer` in the file it names, commit, go back to your branch,
   then `pnpm loop` with the same number. The code already written waits on the branch of the ticket, in the box.
 - **Blocked by a dead end:** the ticket says what was tried, under `## Dead end`. Settle it, then the same steps:
@@ -83,7 +85,8 @@ With `pnpm loop all`, they come once, after the last ticket.
   ticket and to commit, leave it, then the same command.
 - **"Not in wave/N yet":** the ticket was written on `main` after the wave began. Merge `main` into the wave.
 - **"Refused: the box changed more…":** a blocked ticket may only bring its question. Do not check that branch out: something in the
-  box wrote where it should not. Look at the files with `git diff`.
+  box wrote where it should not. The wave did not move, so `/wave <N> read` would not see them: ask Claude the sentence that the
+  loop prints.
 
 ## The end of a wave
 
@@ -92,11 +95,14 @@ you have to do. When a ticket is merged and others are still ready, the last lin
 
 ```mermaid
 flowchart LR
-  report["/wave 1<br/>the report, in the pull request"] --> test["you test<br/>with the commands it gives"]
+  report["/wave 1<br/>Claude reads the diff,<br/>then the report in the pull request"] --> test["you test<br/>with the commands it gives"]
   test -- "something to change" --> sort["/wave 1<br/>your notes become tickets"]
   sort --> loop["pnpm loop 0043"] --> report
   test -- "all good" --> close["/wave 1<br/>the epic is done"] --> merge["you merge"] --> clean["/post-merge"]
 ```
+
+Before anything is checked out, `/wave` may ask you one question: what the wave brings that only you can allow, such as a new
+dependency. You answer it without reading code.
 
 Your notes are in `waves/<N>/FEEDBACK.md`, one line each: write them there, or say them to Claude, in any language. Nothing is pushed
 and no ticket is written before your go. The decision: [ADR 0023](../adr/0023-wave-review-in-its-pull-request.md).
