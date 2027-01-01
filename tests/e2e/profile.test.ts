@@ -4,7 +4,7 @@ import { expect, test } from "./test.ts";
 // The fictional history of the backend, at the commit the app targets.
 const HISTORY = ".e2e/museflow/e2e/assets/streaming-history.zip";
 
-test("a user builds their profile from their history, and is told when it is ready", async ({ page }) => {
+test("a user builds their profile from their history, is told when it is ready, and reads it", async ({ page }) => {
   const account = await createAccount();
   await page.goto("/login");
   await page.getByLabel("Email").fill(account.email);
@@ -28,6 +28,19 @@ test("a user builds their profile from their history, and is told when it is rea
   await expect(page.getByRole("link", { name: "Read my profile" })).toBeVisible({ timeout: 60_000 });
   // The end of the build is marked on the entry of what it made.
   await page.getByRole("link", { name: /Profile.*something new/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
-  await expect(page.getByRole("main")).toContainText("Night Harbour");
+  // The portrait of the fake AI.
+  await expect(page.getByRole("heading", { level: 2, name: "The Night Harbour Keeper" })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Night Harbour · Default");
+  await expect(main).toContainText("Warm guitars at dusk");
+  await expect(main).toContainText("Your way of discovering: The Deep Diver");
+  await expect(main).toContainText("A drift from guitar ballads to ambient night drives over 2025");
+  // The genres under their own title, without the moods that the AI puts among them.
+  const now = page.getByRole("region", { name: "Right now" });
+  await expect(now.getByRole("listitem")).toHaveText(["Neo soul", "Electronic"]);
+  const always = page.getByRole("region", { name: "Since the beginning" });
+  await expect(always.getByRole("listitem")).toHaveText(["Indie rock", "Rock"]);
+  await expect(page.getByRole("heading", { level: 2, name: "Your eras" })).toBeVisible();
+  await expect(main).toContainText("Lantern-lit Evenings");
+  await expect(main).toContainText("Melancholic · Peaceful");
 });

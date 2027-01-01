@@ -104,7 +104,10 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | As `ada@example.com`, once the history is imported, "Build my profile" | "Build your profile": the name "My profile" filled in, what is used of the budget, and a button that says it takes a larger share of it |
 | Empty the name, or type only `🎵`, then "Start the build" | "Give a name with a letter or a digit." under the field, nothing sent |
 | "Start the build" | Discover: "Your profile is being built" (the fake AI is quick, it may already be over), then "Your profile is ready" with what the AI says of you, and a dot on Profile |
-| Open Profile | "Your profile is ready" and the name you gave; the dot is gone |
+| Open Profile | the dot is gone; the name you gave, "Default", the number of tracks and today's date, then "The Night Harbour Keeper", its summary and "The Deep Diver"; what the history tells, the genres "Right now" and "Since the beginning" (no mood among them), and the eras with their months and moods |
+| Read it on a phone, then on a wide window (F12, device toolbar) | the same content, on a wider column on the desktop |
+| At the bottom of the profile, "New playlist" | "uses your AI budget" on the button, then "This page does not exist": the screen is not built yet |
+| In the browser's settings, set French or Spanish first, then reload the profile (set English back after) | the genres and the moods in that language, unless a language was chosen at a registration on this browser; the AI's sentences stay in English |
 | "Create my first playlist" on Discover | "This page does not exist": the screen is not built yet |
 | Open `/profile/build` again and send the same name | "You already have a profile of this name." above the button |
 | As `grace@example.com`, once the history is imported, "Build my profile" | the button disabled, with "Your AI budget is used up" and the renewal day under it |
@@ -137,4 +140,4 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
 The history to import is the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`. Once
-imported, an account keeps it: `pnpm qa:down` brings the first day back. The profile cannot be read in full, and there is no playlist yet.
+imported, an account keeps it: `pnpm qa:down` brings the first day back. There is no playlist yet.

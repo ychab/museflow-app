@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { Locale } from "../../src/api/generated/museflow.schemas.ts";
+import { GenreTag, Locale, MoodTag } from "../../src/api/generated/museflow.schemas.ts";
 import { resources } from "../../src/i18n/i18n.ts";
 
 type Tree = { [key: string]: string | Tree };
@@ -50,4 +50,13 @@ test.each(languages)("$language fills the same placeholders as English", ({ text
     const source = english[key] ?? english[key.replace(PLURAL, "_other")] ?? "";
     expect(placeholders(text), key).toEqual(placeholders(source));
   }
+});
+
+test.each(languages)("$language names every genre and every mood the API knows", ({ texts }) => {
+  const expected = [
+    ...Object.values(GenreTag).map((tag) => `genre.${tag}`),
+    ...Object.values(MoodTag).map((tag) => `mood.${tag}`),
+  ];
+
+  expect(expected.filter((key) => !(key in texts))).toEqual([]);
 });

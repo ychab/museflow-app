@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 
+import { portraitCard, portraitTitle } from "../../ui/portraitStyle.ts";
 import { usePortrait } from "./data/usePortrait.ts";
 
 // The screen of 0054, whose address ADR 0015 settles: until then, the app says that the page does not exist.
@@ -14,16 +15,11 @@ export function ReadyProfile({ name, title }: { name: string; title: Ref<HTMLHea
   const archetype = portrait?.personality_archetype;
 
   return (
-    // The colours of the wireframe, dark in both themes: its texts are light.
-    <div className="flex flex-col gap-4.5 rounded-3xl bg-linear-to-b from-[#8a3a22] to-[#3a1812] px-5.5 py-6 text-[#f6e6dc] md:items-center md:text-center">
+    <div className={`${portraitCard} gap-4.5 md:items-center md:text-center`}>
       <div className="flex flex-col gap-2">
         {archetype && <p className="text-sm">{t("build.ready")}</p>}
         {/* Written by the AI: shown as text only. */}
-        <h2
-          ref={title}
-          tabIndex={-1}
-          className="text-3xl font-extrabold text-balance text-white outline-none wrap-anywhere md:text-4xl"
-        >
+        <h2 ref={title} tabIndex={-1} className={`${portraitTitle} wrap-anywhere`}>
           {archetype ?? t("build.ready")}
         </h2>
         {/* Holds the place of the summary, so that the buttons move less under a finger. */}

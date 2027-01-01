@@ -32,6 +32,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0049, Discover on the first day and how to ask for the history file;
   0050, the import of the history file, with its progress;
   0051, a running job followed on Discover, and the mark of its end;
-  0052, the build of the taste profile
-- **Backend:** one request to open, 31, a history upload longer than the token lasts (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 16 tickets, 0053 to 0062, 0064 to 0068 and 0018, for the loop. Parallel tickets are 0040, later
+  0052, the build of the taste profile;
+  0053, the taste profile read on Profile
+- **Backend:** two requests to open, 31, a history upload longer than the token lasts, and 32, moods among the genres (`backlog/backend-requests.md`)
+- **Next:** wave 1, the walking skeleton: 16 tickets, 0054 to 0062, 0064 to 0068, 0070 and 0018, for the loop. Parallel tickets are 0040, later
