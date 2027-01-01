@@ -2,7 +2,7 @@
 id: "0050"
 title: "Import the listening history"
 epic: 01-walking-skeleton
-status: review
+status: done
 owner_only: false
 depends_on: ["0044", "0049"]
 decisions: []
