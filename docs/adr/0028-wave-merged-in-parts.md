@@ -29,6 +29,8 @@ while the owner waits for the 5 hours to reset with nothing to do.
 
 ## Consequences
 - `main` holds an unfinished journey between two parts, with screens that lead nowhere yet. Nothing is deployed from it today.
-- Each part costs a read, the gates and a pull request. The read is not paid twice: the next one starts where it ended.
+- Each part costs a read, the gates and a pull request. The next read starts where it ended, unless the cut comes before what was
+  last read: that commit may hold what a later ticket removed, so it is read in full.
 - The tickets written during a test reach the loop only after `/post-merge`.
-- A fix may conflict with what the loop built since the cut. `/post-merge` then leaves the wave as it is, and says so.
+- If the loop built tickets since the cut, bringing `main` back may conflict, in `STATUS.md` above all, which each ticket changes.
+  Claude then solves it in `/post-merge`, after a read of the wave, and the loop waits.

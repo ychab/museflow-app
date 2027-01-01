@@ -125,8 +125,8 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 3. Commit, and end the session. Never build on an assumed answer, not even "temporarily".
 
 ## Git (ADR 0009, ADR 0018)
-- `main` only receives waves, whole or in parts (`qa/<N>-<name>`), merged by the owner, and the updates Renovate merges. A wave builds on `wave/<N>`; a ticket on
-  `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
+- `main` only receives waves, whole or in parts (`qa/<N>-<name>`), merged by the owner, and the updates Renovate merges. A wave
+  builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
 - Once the owner has merged a pull request, `/post-merge` cleans up.
 - Conventional commits, scoped by theme: `feat(auth): …`, `fix(playlist): …`, `test(…)`, `docs(…)`, `chore(…)`,
   `refactor(…)`. A commit that closes a ticket ends with `Ticket: NNNN`.

@@ -23,6 +23,7 @@ Look for a branch `qa/<N>-…`, say in one line where things stand, then:
 ## 1. The cut
 1. What can be cut: `git log --first-parent --merges --format='%H %s' main..wave/<N>`, one merge per finished ticket. A ticket
    under way is not on the wave, so never in a part. A part is **all** that comes before the cut: nothing in the middle can be left out.
+   A "Merge main into wave/<N>" there is the end of the last part, not a ticket: never cut before it, or its fixes would be missing.
 2. Read the tickets, and propose the last merge after which the journey makes sense: a screen that leads to one not built yet
    belongs to the next part. Say what the part lets him do, the tickets left for later, and the dead ends he will still meet. Wait for his yes.
 3. Follow [`../wave/read.md`](../wave/read.md), with `<tip>` = the commit of the cut.

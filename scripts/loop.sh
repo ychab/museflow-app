@@ -186,7 +186,6 @@ after_merge() {
     if [[ -n $ready ]]; then
         printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
         printf '    # or all of them, one after the other:\n    pnpm loop all\n'
-        printf '    # to test what is done already, in Claude: /qa %s\n' "${wanted#wave/}"
         printf '    # once the wave is complete, in Claude:\n    /wave %s\n' "${wanted#wave/}"
     fi
     if ((${#waiting[@]})); then
@@ -195,6 +194,7 @@ after_merge() {
     elif [[ -z $ready ]]; then
         printf 'Your turn, no other ticket is ready: /wave %s in Claude, to review it\n    /wave %s\n' "${wanted#wave/}" "${wanted#wave/}"
     fi
+    [[ -z $ready && ${#waiting[@]} == 0 ]] || printf '    # to test what is done already, in Claude: /qa %s\n' "${wanted#wave/}"
 }
 
 # --- The box ---

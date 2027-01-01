@@ -141,6 +141,7 @@ flowchart LR
   it is fixed, or the part waits.
 - **The loop may go on meanwhile:** the part has its own branch. But it shares your quota, and `/post-merge` is refused until it
   is stopped. Ctrl+C stops it, even in the middle of a ticket; `pnpm loop all` resumes there.
+- **If `/post-merge` meets a conflict**, Claude solves it there. Do not start the loop before it says so: the wave lacks your fixes.
 - **One part at a time**, and `/wave <N>` still ends the wave, with what is left.
 
 The decision: [ADR 0028](../adr/0028-wave-merged-in-parts.md).

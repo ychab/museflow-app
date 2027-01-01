@@ -41,13 +41,16 @@ echo "On $base at $(git log --oneline -1), $branch deleted"
 
 [[ $branch =~ ^qa/([0-9]+)- ]] || exit 0
 wave=wave/${BASH_REMATCH[1]}
-# Nothing of the wave is left out of its base: the loop starts it again from there
-! git merge-base --is-ancestor "refs/heads/$wave" "$base" || exit 0
-# Without a checkout: what the box wrote since the cut was not read, and may run here (ADR 0025)
-tree=$(git merge-tree --write-tree --no-messages "refs/heads/$wave" "$base") || {
-    echo "$wave conflicts with $base and did not move. In Claude: \`/wave ${wave#wave/} read\`, then ask it to merge $base into $wave" >&2
-    exit 1
-}
-old=$(git rev-parse "refs/heads/$wave")
-git update-ref "refs/heads/$wave" "$(git commit-tree "$tree" -p "$old" -p "$base" -m "Merge $base into $wave")" "$old"
-echo "$base merged into $wave"
+# Read once, and first: if the loop moves the wave meanwhile, `update-ref` refuses
+old=$(git rev-parse --verify --quiet "refs/heads/$wave") || { echo "$wave does not exist: nothing to bring back" && exit 0; }
+new=$(git rev-parse "refs/heads/$base")
+if ! git merge-base --is-ancestor "$old" "$new"; then
+    # Without a checkout: what the box wrote since the cut was not read, and may run here (ADR 0025)
+    code=0
+    tree=$(git merge-tree --write-tree --no-messages "$old" "$new") || code=$?
+    ((code < 2)) || exit "$code"
+    ((code == 0)) || { echo "CONFLICT: $wave did not move, and lacks what the part fixed. No \`pnpm loop\` before it is merged by hand" >&2 && exit 1; }
+    new=$(git commit-tree "$tree" -p "$old" -p "$new" -m "Merge $base into $wave")
+fi
+git update-ref "refs/heads/$wave" "$new" "$old"
+echo "$wave now holds $base"

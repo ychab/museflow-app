@@ -37,7 +37,7 @@ history of the reasoning stays readable.
 | [0022](0022-loop-one-ticket-at-a-time.md) | The loop starts semi-automatic: one ticket per launch | owner | Accepted, amended by 0024, 0025 |
 | [0023](0023-wave-review-in-its-pull-request.md) | A wave is reviewed in its pull request | owner | Accepted, amended by 0025, 0028 |
 | [0024](0024-loop-ready-tickets-under-a-cap.md) | The loop runs the ready tickets of a wave, under a cap | owner | Accepted, amended by 0026 |
-| [0025](0025-claude-reads-what-leaves-the-box.md) | Claude reads what leaves the box, at each `/wave` | owner | Accepted |
+| [0025](0025-claude-reads-what-leaves-the-box.md) | Claude reads what leaves the box, at each `/wave` | owner | Accepted, amended by 0028 |
 | [0026](0026-loop-floors-on-the-quota.md) | The loop uses the quota freely up to 80% | owner | Accepted, amended by 0027 |
 | [0027](0027-loop-pauses-at-60-percent.md) | The loop pauses at 60% of the 5 hours | owner | Accepted |
 | [0028](0028-wave-merged-in-parts.md) | A wave may reach `main` in parts | owner | Accepted |

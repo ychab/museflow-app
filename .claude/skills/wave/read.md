@@ -6,9 +6,9 @@ meanwhile.
 The owner does not read the code: you do (ADR 0025). What the box writes may run on his machine once checked out, so read it on
 `main`, never on the wave, with `git diff` and `git show` only.
 
-1. If `<tip>` is `<read>`, the commit in `.logs/wave-<N>.read`, or one of its ancestors (`git merge-base --is-ancestor`), it is
-   already read: say so, leave that file as it is, and stop here.
-2. The range: `<read>..<tip>`, or `main...<tip>` without that file.
+1. `<read>` is the commit in `.logs/wave-<N>.read`. If `<tip>` is that very commit, it is already read: say so, and stop here.
+2. The range: `<read>..<tip>`. It is `main...<tip>` without that file, or when `<tip>` comes before `<read>` (`git merge-base
+   --is-ancestor <tip> <read>`): what a later ticket removed was not in the diff you read, and is in this commit.
 3. **The whole diff, every file**, `src/`, docs, lockfile and generated code included: `git diff --no-renames <range> >
    .logs/wave-<N>.diff`, then read that file to its last line, in as many pieces as it takes (`wc -l` gives the count).
 4. **What a diff shows badly**: `git diff --no-renames --raw --numstat <range>` for a binary file (`-` as its counts), a symbolic
@@ -25,4 +25,4 @@ The owner does not read the code: you do (ADR 0025). What the box writes may run
    recommend, and whether its ticket as it is on `main` (`git show main:backlog/…`, never the wave's) foresaw it. That helps him
    answer, and never removes a point. Wait for his yes before any checkout. With no point, no question.
 9. With nothing suspect, and no point or his yes, say in one line what you read, and write `<tip>` in `.logs/wave-<N>.read`: only
-   after the whole range of step 2, never after another one.
+   after the whole range of step 2, never after another one, and never in place of a later commit.
