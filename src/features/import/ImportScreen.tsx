@@ -7,6 +7,7 @@ import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.tsx";
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
 import { Heading } from "../../ui/Heading.tsx";
+import { ProgressBar } from "../../ui/ProgressBar.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { useImportHistory } from "./data/useImportHistory.ts";
 import { FileCard } from "./FileCard.tsx";
@@ -54,12 +55,7 @@ export function ImportScreen() {
           <FileCard key={attempt} name={file.name} state={state}>
             {(isSending || isSent) && (
               <>
-                <progress
-                  aria-label={t("import.progress")}
-                  value={isSent ? 1 : share}
-                  max={1}
-                  className="h-1.5 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-ink [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-ink"
-                />
+                <ProgressBar label={t("import.progress")} share={isSent ? 1 : share} />
                 <p className="text-pretty text-soft">{t(isSent ? "import.canClose" : "import.keepOpen")}</p>
               </>
             )}

@@ -91,6 +91,38 @@
       },
       "howTo": "Comment l'obtenir ?",
       "haveFile": "J'ai mon fichier Spotify"
+    },
+    "importing": {
+      "title": "Votre historique s'importe",
+      "intro": "Continuez votre journée, on vous prévient quand c'est prêt.",
+      "step": {
+        "waiting": "En attente de démarrage",
+        "history_read": "Lecture de vos fichiers",
+        "history_save": "Enregistrement de vos titres",
+        "unknown": "Import de votre historique"
+      },
+      "saved_one": "{{done, number}} titre enregistré sur {{count, number}}",
+      "saved_many": "{{done, number}} titres enregistrés sur {{count, number}}",
+      "saved_other": "{{done, number}} titres enregistrés sur {{count, number}}",
+      "count": "{{step}} : {{done, number}} sur {{total, number}}",
+      "announce": "{{step}} : {{share}}"
+    },
+    "imported": {
+      "title": "Votre historique est importé",
+      "found_one": "{{count, number}} titre retrouvé",
+      "found_many": "{{count, number}} titres retrouvés",
+      "found_other": "{{count, number}} titres retrouvés",
+      "intro": "L'IA peut maintenant le lire et dresser votre profil.",
+      "listens_one": "Et {{count, number}} écoute. L'IA peut maintenant les lire et dresser votre profil.",
+      "listens_many": "Et {{count, number}} écoutes. L'IA peut maintenant les lire et dresser votre profil.",
+      "listens_other": "Et {{count, number}} écoutes. L'IA peut maintenant les lire et dresser votre profil.",
+      "when": "Importé {{when}}",
+      "done": "Importé"
+    },
+    "failed": {
+      "title": "Votre historique n'a pas été importé",
+      "startAgain": "Recommencer",
+      "retryAt": "Vous pourrez recommencer le {{date}} à {{time}}."
     }
   },
   "request": {
@@ -254,7 +286,10 @@
       "archive_too_large": "Choisissez un fichier de 100 Mo au plus.",
       "history_files_not_found": "Choisissez le ZIP « Historique de streaming étendu » reçu de Spotify, sans le décompresser.",
       "job_already_active": "Attendez qu'il se termine, puis réessayez.",
-      "storage_unavailable": "Le fichier n'a pas pu être enregistré, et aucun import n'a commencé. Réessayez dans un instant."
+      "storage_unavailable": "Le fichier n'a pas pu être enregistré, et aucun import n'a commencé. Réessayez dans un instant.",
+      "history_invalid_format": "L'historique d'écoute de ce ZIP est illisible. Demandez un nouveau fichier à Spotify.",
+      "stalled": "Cela s'est arrêté avant la fin. Recommencez.",
+      "unavailable": "Un service dont nous avons besoin n'a pas répondu. Réessayez dans un moment."
     }
   },
   "privacy": {
@@ -313,5 +348,8 @@
       "title": "Une question, une copie de vos données",
       "text": "Demandez à la personne qui vous a donné accès à MuseFlow. Pas de robot au guichet : elle vous répondra elle-même, et peut vous envoyer une copie."
     }
+  },
+  "jobs": {
+    "new": "du nouveau"
   }
 }

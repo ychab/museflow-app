@@ -2,7 +2,7 @@
 id: "0051"
 title: "Follow a running job"
 epic: 01-walking-skeleton
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0050"]
 decisions: []
@@ -33,3 +33,24 @@ Wireframes: [`V1-AccueilImport`](wireframes/V1-AccueilImport.dc.html), [`V1-Accu
 - An e2e test starts an import, leaves Discover, comes back and sees it done, without a reload.
 - Unit tests: a failure with and without a date, a job still waiting to start, an unknown step, the pace of `Retry-After`.
 - The progress is announced without repeating itself at each reading.
+
+## Choices made
+- **The pace** is read from `GET /jobs/{id}`, the only read that sends `Retry-After`. One follower per running job, in the
+  frame of the screens, writes what it reads into the list of `GET /jobs` (`api/jobs.ts`), which the screens read.
+- **For 0052 and 0054:** `features/jobs/` already follows every kind of job, marks its entry and reads the budget again.
+  A screen reads `jobsQuery` in its own `data/`; `ui/ProgressBar.tsx` is the bar.
+- **The mark** is on the entry of what the job makes: Profile for a profile, Discover for the rest. It is kept while the
+  app is open: a job that ended while it was closed marks nothing.
+- **No "Build my profile" button** once imported: its screen comes with 0052. The tagline Discover showed is gone.
+- **A failed import** offers "Start again", which leads to `/import`: the app does not keep the file.
+
+## How to test by hand
+`pnpm qa` (the data is thrown away; logs: `pnpm qa:logs`). Account: `ada@example.com`, with the password `pnpm qa` gives.
+
+1. Log in. In another terminal, `docker stop museflow-e2e-worker-batch-1`: the import will wait.
+2. "I have my Spotify file", choose `.e2e/museflow/e2e/assets/streaming-history.zip`, then "Continue". "Your history is
+   being imported", "Waiting to start", and a bar with no end.
+3. `docker start museflow-e2e-worker-batch-1`, and press "Rate" at once. Within seconds, a dot shows on Discover.
+4. Open Discover: "… tracks found", the history ticked, the profile next. The dot is gone. Reload: the same.
+5. For a failure: `cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`.
+   Open `/import`, choose `/tmp/broken.zip`, "Continue": "Your history was not imported", why, and "Start again".

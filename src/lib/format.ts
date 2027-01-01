@@ -17,3 +17,14 @@ export function formatMegabytes(bytes: number, language: string) {
     Math.max(bytes / 1024 / 1024, 0.1),
   );
 }
+
+/** Midnight of the day on the device, on a scale without daylight saving: two of them are whole days apart. */
+function calendarDay(moment: Date) {
+  return Date.UTC(moment.getFullYear(), moment.getMonth(), moment.getDate());
+}
+
+/** The day of a date of the API, said from today on the device: "today", "yesterday", "3 days ago". */
+export function formatDaysAgo(date: string, language: string) {
+  const days = (calendarDay(new Date(date)) - calendarDay(new Date())) / 86_400_000;
+  return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(days, "day");
+}

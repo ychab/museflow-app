@@ -91,6 +91,35 @@
       },
       "howTo": "How do I get it?",
       "haveFile": "I have my Spotify file"
+    },
+    "importing": {
+      "title": "Your history is being imported",
+      "intro": "Go on with your day, we will tell you when it is ready.",
+      "step": {
+        "waiting": "Waiting to start",
+        "history_read": "Reading your files",
+        "history_save": "Saving your tracks",
+        "unknown": "Importing your history"
+      },
+      "saved_one": "{{done, number}} track saved of {{count, number}}",
+      "saved_other": "{{done, number}} tracks saved of {{count, number}}",
+      "count": "{{step}}: {{done, number}} of {{total, number}}",
+      "announce": "{{step}}: {{share}}"
+    },
+    "imported": {
+      "title": "Your history is imported",
+      "found_one": "{{count, number}} track found",
+      "found_other": "{{count, number}} tracks found",
+      "intro": "The AI can now read it and build your profile.",
+      "listens_one": "And {{count, number}} listen. The AI can now read them and build your profile.",
+      "listens_other": "And {{count, number}} listens. The AI can now read them and build your profile.",
+      "when": "Imported {{when}}",
+      "done": "Imported"
+    },
+    "failed": {
+      "title": "Your history was not imported",
+      "startAgain": "Start again",
+      "retryAt": "You can start again on {{date}} at {{time}}."
     }
   },
   "request": {
@@ -253,7 +282,10 @@
       "archive_too_large": "Choose a file of 100 MB at most.",
       "history_files_not_found": "Choose the “Extended streaming history” ZIP you got from Spotify, without unzipping it.",
       "job_already_active": "Wait for it to end, then try again.",
-      "storage_unavailable": "The file could not be stored, and no import started. Try again in a moment."
+      "storage_unavailable": "The file could not be stored, and no import started. Try again in a moment.",
+      "history_invalid_format": "The listening history in this ZIP cannot be read. Ask Spotify for a new file.",
+      "stalled": "It stopped before the end. Start again.",
+      "unavailable": "A service we need did not answer. Try again in a moment."
     }
   },
   "privacy": {
@@ -312,5 +344,8 @@
       "title": "A question, a copy of your data",
       "text": "Ask the person who gave you access to MuseFlow. No robot at the desk: they will answer you themselves, and can send you a copy."
     }
+  },
+  "jobs": {
+    "new": "something new"
   }
 }

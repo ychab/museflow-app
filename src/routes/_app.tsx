@@ -4,6 +4,7 @@ import { BudgetCard } from "../features/budget/BudgetCard.tsx";
 import { BudgetPill } from "../features/budget/BudgetPill.tsx";
 import { requireSession } from "../features/auth/guards.ts";
 import { RequireConnection } from "../features/connect/RequireConnection.tsx";
+import { JobsWatcher } from "../features/jobs/JobsWatcher.tsx";
 import { AppFrame } from "../ui/AppFrame.tsx";
 
 // The frame of every screen behind the login: a route added under it is guarded, and keeps the entries, even when it
@@ -11,10 +12,14 @@ import { AppFrame } from "../ui/AppFrame.tsx";
 export const Route = createFileRoute("/_app")({
   beforeLoad: requireSession,
   component: () => (
-    <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />}>
-      <RequireConnection>
-        <Outlet />
-      </RequireConnection>
-    </AppFrame>
+    <JobsWatcher>
+      {(newOn) => (
+        <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />} newOn={newOn}>
+          <RequireConnection>
+            <Outlet />
+          </RequireConnection>
+        </AppFrame>
+      )}
+    </JobsWatcher>
   ),
 });

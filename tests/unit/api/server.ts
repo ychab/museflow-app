@@ -4,10 +4,10 @@ import { setupServer } from "msw/node";
 import type { AnyFixture } from "./generated/index.fixtures.ts";
 
 /**
- * The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts), but three: the account, whose
- * Spotify is connected, and the budget of the AI, which nothing caps, as every screen behind the login reads them; the
- * tracks of the history, none yet, as Discover, where a login leads, reads them. A test serves something else when it
- * needs to.
+ * The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts), but four: the account, whose
+ * Spotify is connected, the budget of the AI, which nothing caps, and the jobs, none, as every screen behind the login
+ * reads them; the tracks of the history, none yet, as Discover, where a login leads, reads them. A test serves something
+ * else when it needs to.
  */
 export const server = setupServer(
   http.get(`${import.meta.env.VITE_API_URL}/api/v1/users/me`, () =>
@@ -15,6 +15,7 @@ export const server = setupServer(
   ),
   http.get(`${import.meta.env.VITE_API_URL}/api/v1/llm-budgets`, () => Response.json({ items: [] })),
   http.get(`${import.meta.env.VITE_API_URL}/api/v1/tracks`, () => Response.json({ items: [], next_cursor: null })),
+  http.get(`${import.meta.env.VITE_API_URL}/api/v1/jobs`, () => Response.json({ items: [] })),
 );
 
 /** Answers the fixtures of this test. Build one with `defineFixture`: a body the schema refuses does not compile. */
