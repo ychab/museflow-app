@@ -14,6 +14,8 @@ Met during 0051. `connect.test.ts`, "a user who refuses at Spotify", failed in t
 check injects axe, then runs it: when the page leaves for Spotify's in between, the next one has no axe. The check only
 passes over the other form of this race, "Execution context was destroyed".
 
+The fix and its test landed with 0052, whose gates this race turned red: this ticket has only to verify them.
+
 ## Plan
 1. The check passes over a page that left between the injection and the run, and checks the next screen in its turn.
 

@@ -127,6 +127,11 @@
       "title": "Votre historique n'a pas été importé",
       "startAgain": "Recommencer",
       "retryAt": "Vous pourrez recommencer le {{date}} à {{time}}."
+    },
+    "ready": {
+      "create": "Créer ma première playlist",
+      "read": "Lire mon profil",
+      "done": "Prêt"
     }
   },
   "request": {
@@ -193,7 +198,8 @@
     "title": "Profil",
     "empty": {
       "title": "Votre portrait musical",
-      "text": "Vos époques, vos genres, la façon dont votre goût a bougé. Il se dessine à partir de votre historique Spotify, qui manque encore."
+      "text": "Vos époques, vos genres, la façon dont votre goût a bougé. Il se dessine à partir de votre historique Spotify, qui manque encore.",
+      "notBuilt": "Vos époques, vos genres, la façon dont votre goût a bougé. Votre historique est là : construisez votre profil."
     }
   },
   "account": {
@@ -250,7 +256,10 @@
       "text": "Profils et playlists attendent le renouvellement ; tout le reste marche. Une playlist déjà lancée va jusqu'au bout. Un profil en cours fait une pause : relancez-le alors, il reprend où il en était."
     },
     "paid": "utilise votre budget IA",
-    "blocked": "Votre budget IA est épuisé. Il repart de zéro {{day}}."
+    "blocked": "Votre budget IA est épuisé. Il repart de zéro {{day}}.",
+    "paidLarge": "utilise une plus grande part de votre budget IA",
+    "cost": "C'est l'action la plus chère de l'app : à peu près autant que 4 playlists. Le budget repart de zéro {{day}}.",
+    "how": "Comment marche le budget ?"
   },
   "history": {
     "import": "Importer mon historique"
@@ -293,7 +302,15 @@
       "storage_unavailable": "Le fichier n'a pas pu être enregistré, et aucun import n'a commencé. Réessayez dans un instant.",
       "history_invalid_format": "L'historique d'écoute de ce ZIP est illisible. Demandez un nouveau fichier à Spotify.",
       "stalled": "Cela s'est arrêté avant la fin. Recommencez.",
-      "unavailable": "Un service dont nous avons besoin n'a pas répondu. Réessayez dans un moment."
+      "unavailable": "Un service dont nous avons besoin n'a pas répondu. Réessayez dans un moment.",
+      "llm_budget_exceeded": "Votre budget IA est épuisé.",
+      "rate_limited": "L'IA a reçu trop de demandes.",
+      "taste_build_paused": "L'IA s'est arrêtée en route. Ce qu'elle a lu est gardé.",
+      "taste_build_failed": "L'IA n'a pas pu construire votre profil.",
+      "taste_build_in_progress": "Attendez la fin de la construction en cours, puis réessayez.",
+      "taste_no_seed": "Il n'y a aucune écoute à partir de laquelle construire. Importez d'abord votre historique.",
+      "taste_profile_already_exists": "Vous avez déjà un profil de ce nom. Donnez-lui-en un autre.",
+      "taste_profile_rated_only_mismatch": "Un profil de ce nom a été commencé autrement. Donnez-lui un autre nom."
     }
   },
   "privacy": {
@@ -355,5 +372,35 @@
   },
   "jobs": {
     "new": "du nouveau"
+  },
+  "build": {
+    "mine": "Construire mon profil",
+    "title": "Construire votre profil",
+    "intro": "L'IA relit vos écoutes époque par époque, puis raconte comment votre goût a changé. Vos prochaines playlists partent de là.",
+    "field": {
+      "label": "Nom du profil",
+      "hint": "Gardez-le, ou donnez-lui un nom à vous.",
+      "default": "Mon profil",
+      "error": "Donnez un nom avec une lettre ou un chiffre."
+    },
+    "submit": "Lancer la construction",
+    "running": {
+      "title": "Votre profil se construit",
+      "intro": "L'IA relit vos écoutes, époque par époque. Continuez votre journée, on vous prévient quand c'est prêt."
+    },
+    "step": {
+      "waiting": "En attente de démarrage",
+      "era": "Époque {{era, number}} sur {{total, number}}",
+      "reflect": "Rédaction de votre portrait",
+      "unknown": "Construction de votre profil"
+    },
+    "ready": "Votre profil est prêt",
+    "paused": "La construction de votre profil est en pause",
+    "failed": "Votre profil n'a pas été construit",
+    "resume": "Reprendre la construction",
+    "startAgain": "Recommencer",
+    "retryAt": "La construction pourra reprendre {{date}} à {{time}}.",
+    "budgetRenewed": "Votre budget IA était épuisé. Ce qui a été lu est conservé : la construction peut reprendre.",
+    "rename": "Choisir un autre nom"
   }
 }

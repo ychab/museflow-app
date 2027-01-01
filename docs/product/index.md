@@ -3,8 +3,8 @@ title: "Product"
 ---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, reads on
-Discover how to ask Spotify for the history, imports its file, and logs out from the Account. Behind the login, four entries: the Account works,
-Rate and Profile have no content yet. The AI budget is in sight on every
+Discover how to ask Spotify for the history, imports its file, and logs out from the Account. It then builds the taste profile from that history. Behind the login, four
+entries: the Account works, Rate has no content yet. The AI budget is in sight on every
 screen with the four entries. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
 - **Spotify comes first:** a logged-in user without it lands on `/connect` from every screen but "Your data", and may
@@ -17,10 +17,12 @@ screen with the four entries. The first journey, from Spotify to a first playlis
 - **[The import](import.md)**, at `/import`: the file of the listening history is sent, with its progress. It opens from
   Discover, and from Rate and Profile. Discover follows the import to its end or its failure, and a dot marks its entry
   when it ends while the user is elsewhere.
+- **[The profile](profile.md)**, at `/profile/build`: a name, the cost said first, then the build, followed on Discover
+  and Profile. A build that stopped says why, and goes on.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column
-  on the left on a wider screen. Rate and Profile say what will be there, and what is missing.
+  on the left on a wider screen. Rate says what will be there, and what is missing; Profile, where the profile stands.
 - **The AI budget**, at `/budget`: the share used of each capped period and when it starts again, in the time zone of the
   device. On the other
   screens, a pill on a phone, or a card in the column on a wider screen, shows the period most used and opens it. An account

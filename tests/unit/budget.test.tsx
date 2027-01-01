@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { openSession } from "../../src/api/session.ts";
 import { i18n } from "../../src/i18n/i18n.ts";
 import { createQueryClient } from "../../src/queryClient.ts";
-import { PaidButton } from "../../src/ui/PendingButton.tsx";
+import { PaidButton } from "../../src/ui/PaidButton.tsx";
 import { defineFixture, respond } from "./api/generated/index.fixtures.ts";
 import { problem } from "./api/problem.ts";
 import { serve, server } from "./api/server.ts";

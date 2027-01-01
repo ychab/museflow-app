@@ -5,7 +5,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
 - **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
 - **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024); 0034, 0020, 0039, 0042 and 0043 went through it
 - **Running:** nothing
-- **Waiting for the owner:** the launch of wave 1; the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project
+- **Waiting for the owner:** the launch of wave 1; the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project; what is shown when a second profile fails to build (0069)
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -31,6 +31,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0048, Spotify connected before anything else;
   0049, Discover on the first day and how to ask for the history file;
   0050, the import of the history file, with its progress;
-  0051, a running job followed on Discover, and the mark of its end
+  0051, a running job followed on Discover, and the mark of its end;
+  0052, the build of the taste profile
 - **Backend:** one request to open, 31, a history upload longer than the token lasts (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 17 tickets, 0052 to 0062, 0064 to 0068 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 16 tickets, 0053 to 0062, 0064 to 0068 and 0018, for the loop. Parallel tickets are 0040, later

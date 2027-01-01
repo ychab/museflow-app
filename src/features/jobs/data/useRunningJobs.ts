@@ -15,10 +15,13 @@ export function useRunningJobs(onEnd: (ended: JobResponse[]) => void) {
   const over = useRef<Set<string>>(null);
 
   const report = useEffectEvent((ended: JobResponse[]) => {
-    // What a job spends or brings is read again: its cost, and the tracks of an import.
+    // What a job spends or brings is read again: its cost, the tracks of an import, and the profile of a build.
     void queryClient.invalidateQueries({ queryKey: ["budget"] });
     if (ended.some(({ kind }) => kind === "track_history_import")) {
       void queryClient.invalidateQueries({ queryKey: ["history"] });
+    }
+    if (ended.some(({ kind }) => kind === "taste_build")) {
+      void queryClient.invalidateQueries({ queryKey: ["profiles"] });
     }
     onEnd(ended);
   });

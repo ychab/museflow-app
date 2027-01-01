@@ -79,6 +79,27 @@ test("a faulty screen left in the middle of its check is refused when it shows a
   expect(inaccessible.splice(0)).not.toEqual([]);
 });
 
+test("a page that leaves between the loading of axe and its run fails nothing", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByLabel("Email")).toBeVisible();
+  const evaluate = page.evaluate.bind(page) as (script: unknown, arg?: unknown) => Promise<unknown>;
+  let hasLeft = false;
+  // The run is the one script that takes the options of axe: the page leaves just before it, once.
+  page.evaluate = (async (script: unknown, arg?: unknown) => {
+    if (!hasLeft && typeof arg === "object" && arg !== null && "options" in arg) {
+      hasLeft = true;
+      await page.goto("/register");
+    }
+    return evaluate(script, arg);
+  }) as typeof page.evaluate;
+  const found: string[] = [];
+
+  await accessibilityCheck(found)(page);
+
+  expect(hasLeft).toBe(true);
+  expect(found).toEqual([]);
+});
+
 test("what the check refuses fails the test", async ({ page }) => {
   // Playwright passes this test only if it fails: the list is left as it is.
   test.fail();

@@ -22,9 +22,9 @@ Wireframes: [`V1-NouvellePlaylist`](wireframes/V1-NouvellePlaylist.dc.html), [`V
 3. The errors: budget used up, no profile ready, nothing new found, a job that failed. What was typed is kept.
 4. A job that is not a playlist of this user: "This page does not exist".
 
-The button is `PaidButton` (`ui/PendingButton.tsx`, 0047). Its `renewsAt` is the `resets_at` of `mostUsed` (`useBudget`)
-when that budget is used up (`isUsedUp`). A feature never imports another, and a route never reads `data/`:
-add to `features/budget/` a component that hands `renewsAt` to what it wraps, and let the route place it.
+The button is `PaidButton` (`ui/PaidButton.tsx`, or `Form` with its `paid` prop). The route hands it `renewsAt` with
+`features/budget/Renewal.tsx`, as `/profile/build` does. "Create my first playlist", on a ready Discover
+(`features/discover/ReadyProfile.tsx`, 0052), already leads to `/playlists/new` by a plain string: make it a typed link.
 
 ## Done when
 - An e2e test asks for a playlist, reloads during the making, and reaches `/playlists/:id`.

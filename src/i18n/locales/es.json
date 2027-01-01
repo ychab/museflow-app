@@ -127,6 +127,11 @@
       "title": "Tu historial no se ha importado",
       "startAgain": "Volver a empezar",
       "retryAt": "Podrás volver a empezar el {{date}} ({{time}})."
+    },
+    "ready": {
+      "create": "Crear mi primera playlist",
+      "read": "Leer mi perfil",
+      "done": "Listo"
     }
   },
   "request": {
@@ -193,7 +198,8 @@
     "title": "Perfil",
     "empty": {
       "title": "Tu retrato musical",
-      "text": "Tus épocas, tus géneros, cómo ha cambiado tu gusto. Se dibuja a partir de tu historial de Spotify, que todavía falta."
+      "text": "Tus épocas, tus géneros, cómo ha cambiado tu gusto. Se dibuja a partir de tu historial de Spotify, que todavía falta.",
+      "notBuilt": "Tus épocas, tus géneros, cómo ha cambiado tu gusto. Tu historial ya está: crea tu perfil."
     }
   },
   "account": {
@@ -250,7 +256,10 @@
       "text": "Los perfiles y las playlists esperan a la renovación; todo lo demás funciona. Una playlist ya en marcha se termina. Un perfil en curso se pone en pausa: vuelve a lanzarlo entonces y sigue donde estaba."
     },
     "paid": "usa tu presupuesto de IA",
-    "blocked": "Tu presupuesto de IA se ha agotado. Vuelve a cero el {{day}}."
+    "blocked": "Tu presupuesto de IA se ha agotado. Vuelve a cero el {{day}}.",
+    "paidLarge": "usa una parte mayor de tu presupuesto de IA",
+    "cost": "Es la acción más cara de la aplicación: más o menos como 4 playlists. El presupuesto vuelve a cero el {{day}}.",
+    "how": "¿Cómo funciona el presupuesto?"
   },
   "history": {
     "import": "Importar mi historial"
@@ -293,7 +302,15 @@
       "storage_unavailable": "No se ha podido guardar el archivo y no ha empezado ninguna importación. Vuelve a intentarlo en un momento.",
       "history_invalid_format": "El historial de escucha de este ZIP no se puede leer. Pide un archivo nuevo a Spotify.",
       "stalled": "Se detuvo antes del final. Vuelve a empezar.",
-      "unavailable": "Un servicio que necesitamos no ha respondido. Inténtalo de nuevo en un momento."
+      "unavailable": "Un servicio que necesitamos no ha respondido. Inténtalo de nuevo en un momento.",
+      "llm_budget_exceeded": "Tu presupuesto de IA se ha agotado.",
+      "rate_limited": "La IA ha recibido demasiadas peticiones.",
+      "taste_build_paused": "La IA se ha detenido a mitad de camino. Lo que ha leído se conserva.",
+      "taste_build_failed": "La IA no ha podido crear tu perfil.",
+      "taste_build_in_progress": "Espera a que termine la creación en curso y vuelve a intentarlo.",
+      "taste_no_seed": "No hay escuchas a partir de las que crearlo. Importa primero tu historial.",
+      "taste_profile_already_exists": "Ya tienes un perfil con este nombre. Ponle otro.",
+      "taste_profile_rated_only_mismatch": "Un perfil con este nombre se empezó de otra forma. Ponle otro nombre."
     }
   },
   "privacy": {
@@ -355,5 +372,35 @@
   },
   "jobs": {
     "new": "hay novedades"
+  },
+  "build": {
+    "mine": "Crear mi perfil",
+    "title": "Crea tu perfil",
+    "intro": "La IA vuelve a leer tus escuchas época por época y luego cuenta cómo ha cambiado tu gusto. Tus próximas playlists parten de ahí.",
+    "field": {
+      "label": "Nombre del perfil",
+      "hint": "Déjalo así o ponle un nombre a tu gusto.",
+      "default": "Mi perfil",
+      "error": "Pon un nombre con una letra o una cifra."
+    },
+    "submit": "Empezar a crearlo",
+    "running": {
+      "title": "Tu perfil se está creando",
+      "intro": "La IA vuelve a leer tus escuchas, época por época. Sigue con tu día, te avisaremos cuando esté listo."
+    },
+    "step": {
+      "waiting": "Esperando para empezar",
+      "era": "Época {{era, number}} de {{total, number}}",
+      "reflect": "Escribiendo tu retrato",
+      "unknown": "Creando tu perfil"
+    },
+    "ready": "Tu perfil está listo",
+    "paused": "La creación de tu perfil está en pausa",
+    "failed": "No se ha creado tu perfil",
+    "resume": "Continuar la creación",
+    "startAgain": "Volver a empezar",
+    "retryAt": "La creación podrá continuar el {{date}} ({{time}}).",
+    "budgetRenewed": "Tu presupuesto de IA se había agotado. Lo leído se conserva: la creación puede continuar.",
+    "rename": "Elegir otro nombre"
   }
 }
