@@ -29,8 +29,8 @@ flowchart LR
 |---|---|
 | `pnpm loop` | lists the tickets that are left: ready, or why not |
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
-| `pnpm loop all` | runs the ready tickets of a wave one after the other, until your week has lost 10 points |
-| `pnpm loop all 5` | the same, with a cap of 5 points |
+| `pnpm loop all` | runs the ready tickets of a wave one after the other, under a [cap](#several-tickets-in-a-row) on your week and your 5 hours |
+| `pnpm loop all 5` | the same, but past 80% of the week it stops after 5 points instead of 10. Under 80%, the number changes nothing |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
 
 A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
@@ -48,24 +48,27 @@ one wave.
 
 ```mermaid
 flowchart LR
-  pick{"a ticket<br/>is ready?"} -- yes --> run["pnpm loop 0042"]
-  run -- "merged, or blocked" --> cap{"the week lost<br/>10 points?"}
+  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 80%,<br/>and 10 points lost?"}
+  window -- no --> run["pnpm loop 0042"]
+  window -- "yes: wait for the reset" --> run
+  run -- "merged, or blocked" --> cap{"week at 80%,<br/>and 10 points lost?"}
   cap -- no --> pick
   run -. "stopped" .-> you["your turn"]
   cap -- "yes, or no figure" --> you
   pick -- no --> you
 ```
 
-- **The cap** is counted from the start of the launch, in the share of the week that Claude gives. Your own sessions count too. It is looked
-  at between two tickets: the last one may go past it.
-- **At the limit of the 5 hours**, it waits for the reset and goes on, where `pnpm loop 0042` stops. `pnpm loop status` says until
-  when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
+- **The week:** the loop stops once it is at 80% **and** has lost 10 points since the launch. Under 80%, the cap does not stop it. It also stops if Claude gives no figure of the week.
+- **The 5 hours:** the same rule, but the loop waits for the reset before the next ticket, then goes on.
+- Your own sessions count too. Both are looked at between two tickets: the last one may go past them.
+- **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
+  For both waits, `pnpm loop status` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
 - **Leave the lid open:** the laptop does not fall asleep by itself meanwhile, but a closed lid still puts it to sleep.
 - `/post-merge`, the trial of the loop and a second `pnpm loop all` are refused until the last ticket ends. A ticket you name
   meanwhile waits for the current one only.
 - **Notifications:** when a ticket is blocked, and when the run ends. A merged ticket sends none.
 
-The decision: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md).
+The decisions: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md) and [ADR 0026](../adr/0026-loop-floors-on-the-quota.md).
 
 ## How it ends
 
