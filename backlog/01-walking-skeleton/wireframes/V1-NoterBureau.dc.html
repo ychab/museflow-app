@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Noter, bureau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1344px; height: 800px; box-sizing: border-box; overflow: hidden; background: #141210; color: #f4f1ec; font-family: Figtree, system-ui, sans-serif; display: flex"><nav aria-label="Navigation" style="width: 240px; box-sizing: border-box; flex: none; background: #141210; border-right: 1px solid #2e2a26; display: flex; flex-direction: column; padding: 24px 14px; gap: 4px"><div style="font-size: 24px; font-weight: 800; padding: 0 12px 20px">MuseFlow</div><a href="V1-DepartBureau.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Découvrir</a><a href="V1-NoterBureau.dc.html" aria-current="page" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; background: #f4f1ec; color: #141210">Noter</a><a href="V1-ProfilBureau.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Profil</a><a href="V1-Compte.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Compte</a><a href="V1-Budget.dc.html" style="margin-top: 24px; border: 1px solid #2e2a26; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>Budget IA : 27 %</span><span style="display: block; height: 6px; border-radius: 3px; background: #2e2a26"><span style="display: block; width: 27%; height: 6px; border-radius: 3px; background: #6fcf8a"></span></span><span style="font-size: 13px; color: #a39d94">Renouvelé lundi</span></a></nav><main style="flex: 1; min-width: 0; background: {{bg}}; color: #ffffff; padding: 28px 40px; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-size: 32px; font-weight: 800">Noter</h1>
+<sc-if value="{{encours}}" hint-placeholder-val="{{ true }}"><div style="margin: auto; display: flex; align-items: center; gap: 48px">
+<div style="width: 400px; height: 400px; flex: none; border-radius: 8px; background: {{cover}}; box-shadow: 0 20px 40px rgba(0,0,0,0.4)"></div>
+<div style="width: 548px; display: flex; flex-direction: column; gap: 30px">
+<div style="font-size: 15px; color: rgba(255,255,255,0.85)">Vos découvertes · {{pos}} sur 10</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 24px"><div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 38px; font-weight: 800; line-height: 1.1">{{title}}</div><div style="font-size: 18px; color: rgba(255,255,255,0.85)">{{artist}}</div></div>
+<button onClick="{{toggle}}" aria-label="{{playLabel}}" style="width: 60px; height: 60px; flex: none; border-radius: 30px; border: 0; background: #ffffff; color: #1a0c0a; display: flex; align-items: center; justify-content: center"><sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></sc-if><sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg></sc-if></button></div>
+<div style="display: flex; justify-content: space-between"><sc-for list="{{scores}}" as="s" hint-placeholder-count="11"><button onClick="{{s.pick}}" aria-label="Note {{s.v}} sur 10" style="width: 46px; height: 46px; padding: 0; border-radius: 23px; border: 0; font-size: 18px; font-weight: 600; background: {{s.bg}}; color: {{s.fg}}">{{s.v}}</button></sc-for></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{prev}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #ffffff; font-size: 15px">Précédent</button><a href="#" style="height: 44px; display: flex; align-items: center; font-size: 15px">Ouvrir dans Spotify</a><button onClick="{{next}}" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #ffffff; font-size: 15px">Passer</button></div>
+<div style="font-size: 14px; color: rgba(255,255,255,0.8)">Au clavier : ← et → passent d'un titre à l'autre.</div>
+</div></div></sc-if>
+<sc-if value="{{fin}}" hint-placeholder-val="{{ false }}"><div style="margin: auto; max-width: 520px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px"><h2 style="margin: 0; font-size: 34px; font-weight: 800">{{finTitre}}</h2><p style="margin: 0; font-size: 17px; line-height: 1.5; color: #c3bdb4">{{finTexte}}</p><a href="V1-PlaylistBureau.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: #ffffff; color: #1a1613; border: 0; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 26px">Revoir la playlist</a></div></sc-if>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1344,"height":800}}'>
+class Component extends DCLogic {
+  tracks() { return [{"t": "Les heures bleues", "a": "Maëlle Orsini", "c": "radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%)", "bg": "linear-gradient(180deg, #7a2e1c 0, #3a1410 55%, #1a0c0a 100%)", "ink": "#3a1410"}, {"t": "Braise", "a": "Ines Valcourt", "c": "linear-gradient(160deg, #e0577f, #2a1240 75%)", "bg": "linear-gradient(180deg, #74264a 0, #351238 55%, #180a1c 100%)", "ink": "#351238"}, {"t": "Sel", "a": "Okonkwo Quartet", "c": "linear-gradient(140deg, #c9b37a, #4a3d22)", "bg": "linear-gradient(180deg, #6a582e 0, #352b16 55%, #171309 100%)", "ink": "#352b16"}, {"t": "Dorian du soir", "a": "Léa Marchetti", "c": "linear-gradient(140deg, #6a4c93, #1d1530)", "bg": "linear-gradient(180deg, #4b3570 0, #251a3c 55%, #100b1a 100%)", "ink": "#251a3c"}, {"t": "Contre-courant", "a": "Bassin Nord", "c": "linear-gradient(140deg, #2d8a6e, #0f2b22)", "bg": "linear-gradient(180deg, #1f6a53 0, #0f352a 55%, #071a14 100%)", "ink": "#0f352a"}, {"t": "Dernier ferry", "a": "Trio Céleste", "c": "linear-gradient(140deg, #3a7fa0, #12263a)", "bg": "linear-gradient(180deg, #28607c 0, #122f42 55%, #08161f 100%)", "ink": "#122f42"}, {"t": "Velours usé", "a": "Sacha Dorn", "c": "linear-gradient(200deg, #d8c9a3, #6b5a3a 80%)", "bg": "linear-gradient(180deg, #6b5a3a 0, #352c1c 55%, #17130c 100%)", "ink": "#352c1c"}, {"t": "Minuit moins dix", "a": "Ama Delorme", "c": "linear-gradient(160deg, #8fa3c7, #2b3550 75%)", "bg": "linear-gradient(180deg, #42507a 0, #222a42 55%, #0e121e 100%)", "ink": "#222a42"}, {"t": "Le bar du port", "a": "Vieux Phare", "c": "linear-gradient(140deg, #3aa39b, #0e2f3a 70%)", "bg": "linear-gradient(180deg, #17595a 0, #0d3238 55%, #081a1e 100%)", "ink": "#0d3238"}, {"t": "Cendre claire", "a": "Noor Attal", "c": "radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%)", "bg": "linear-gradient(180deg, #7a2e1c 0, #3a1410 55%, #1a0c0a 100%)", "ink": "#3a1410"}]; }
+  st() { return Object.assign({ i: 0, given: {}, zone: null, dx: 0, dy: 0, paused: false, sec: 0 }, this.state || {}); }
+  go(d) { clearTimeout(this.timer); const i = Math.max(0, Math.min(10, this.st().i + d)); this.setState({ i, zone: null, paused: false, dx: 0, dy: 0, sec: 0 }); }
+  rate(v) { clearTimeout(this.timer); const st = this.st(); this.setState({ given: Object.assign({}, st.given, { [st.i]: v }) }); this.timer = setTimeout(() => this.go(1), 500); }
+  componentDidMount() { this.keys = (e) => { if (e.key === 'ArrowLeft') this.go(-1); if (e.key === 'ArrowRight') this.go(1); }; window.addEventListener('keydown', this.keys); this.clock = setInterval(() => { const st = this.st(); if (!st.paused && st.i <= 9) this.setState(st.sec >= 227 ? { paused: true } : { sec: st.sec + 1 }); }, 1000); }
+  componentWillUnmount() { window.removeEventListener('keydown', this.keys); clearTimeout(this.timer); clearInterval(this.clock); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  common(st, cur) {
+    const n = Object.keys(st.given).length, fin = st.i > 9;
+    return { title: cur.t, artist: cur.a, cover: cur.c, bg: fin ? '#141210' : cur.bg, pos: Math.min(10, st.i + 1), encours: !fin, fin,
+      finTitre: n === 10 ? 'Tout est noté' : "C'est tout pour l'instant",
+      finTexte: n === 10 ? '10 titres de plus. Ce que vous avez aimé, ou pas, guidera votre prochaine playlist.' : n + (n > 1 ? ' titres notés, ' : ' titre noté, ') + (10 - n) + (10 - n > 1 ? ' passés. Les titres passés' : ' passé. Les titres passés') + ' reviendront la prochaine fois.',
+      playing: !st.paused, paused: st.paused, sec: st.sec, ecoule: this.mmss(st.sec), duree: this.mmss(228), lu: this.mmss(st.sec) + ' sur ' + this.mmss(228),
+      seek: (e) => this.setState({ sec: Number(e.target.value), paused: false }), garde: (e) => e.stopPropagation(), playLabel: st.paused ? 'Lire' : 'Mettre en pause',
+      toggle: () => this.setState({ paused: !st.paused }), prev: () => this.go(-1), next: () => this.go(1) };
+  }
+  renderVals() {
+    const st = this.st(), cur = this.tracks()[Math.min(9, st.i)], picked = st.given[st.i];
+    const scores = [0,1,2,3,4,5,6,7,8,9,10].map((v) => {
+      const top = v < 6, cx = top ? 25 + v * 59.2 : 54.6 + (v - 6) * 59.2, d = (cx - 173) / 148;
+      return { v, x: Math.round(cx - 24), y: Math.round((top ? 0 : 60) + 26 * d * d), pick: () => this.rate(v),
+        bg: picked === v ? '#ffffff' : 'rgba(255,255,255,0.16)', fg: picked === v ? cur.ink : '#ffffff' };
+    });
+    return Object.assign(this.common(st, cur), { scores });
+  }
+}
+</script>
+</body>
+</html>

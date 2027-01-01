@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le budget IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 0"><a href="V1-AccueilPlaylist.dc.html" style="display: flex; align-items: center; gap: 4px; height: 44px; margin-left: -6px; text-decoration: none; font-size: 16px"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Retour</a></div><div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 24px 22px 12px"><div style="margin: auto 0; display: flex; flex-direction: column; gap: 22px"><div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: center"><h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; text-wrap: balance">Votre budget IA</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">L'IA qui lit vos écoutes et choisit vos artistes est payante. MuseFlow vous en offre une part chaque semaine.</p></div>
+<div style="border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>27 % utilisé cette semaine</div>
+<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 27%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
+<div style="font-size: 14px; line-height: 1.45; color: #c3bdb4">Il repart de zéro lundi 28 décembre à 1 h, puis chaque lundi.</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Ce qui le consomme</h2><ul style="margin: 0; padding: 0; list-style: none"><li style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-top: 1px solid #2e2a26; font-size: 15px"><span>Construire un profil</span><span style="color: #c3bdb4; text-align: right">le plus cher</span></li><li style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-top: 1px solid #2e2a26; font-size: 15px"><span>Créer une playlist</span><span style="color: #c3bdb4; text-align: right">environ 4 fois moins</span></li><li style="display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-top: 1px solid #2e2a26; font-size: 15px"><span>Reconnaître vos nouveaux titres</span><span style="color: #c3bdb4; text-align: right">une seule fois</span></li></ul></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Chaque bouton payant le dit. La reconnaissance des titres (genre, ambiance) suit un import ou une playlist, sans bouton : la jauge peut donc monter toute seule.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Ce qui est gratuit</h2><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Noter et écouter vos titres, les ouvrir dans Spotify.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Une fois épuisé</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Profils et playlists attendent lundi ; tout le reste marche. Une playlist déjà lancée va jusqu'au bout. Un profil en cours fait une pause : relancez-le lundi, il reprend où il en était.</p></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

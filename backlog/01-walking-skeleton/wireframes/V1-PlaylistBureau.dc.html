@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Playlist, bureau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1344px; height: 900px; box-sizing: border-box; overflow: hidden; background: #141210; color: #f4f1ec; font-family: Figtree, system-ui, sans-serif; display: flex"><nav aria-label="Navigation" style="width: 240px; box-sizing: border-box; flex: none; background: #141210; border-right: 1px solid #2e2a26; display: flex; flex-direction: column; padding: 24px 14px; gap: 4px"><div style="font-size: 24px; font-weight: 800; padding: 0 12px 20px">MuseFlow</div><a href="V1-DepartBureau.dc.html" aria-current="page" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; background: #f4f1ec; color: #141210">Découvrir</a><a href="V1-NoterBureau.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Noter</a><a href="V1-ProfilBureau.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Profil</a><a href="V1-Compte.dc.html" style="height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 22px; text-decoration: none; font-size: 15px; font-weight: 600; color: #a39d94">Compte</a><a href="V1-Budget.dc.html" style="margin-top: 24px; border: 1px solid #2e2a26; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-decoration: none"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>Budget IA : 27 %</span><span style="display: block; height: 6px; border-radius: 3px; background: #2e2a26"><span style="display: block; width: 27%; height: 6px; border-radius: 3px; background: #6fcf8a"></span></span><span style="font-size: 13px; color: #a39d94">Renouvelé lundi</span></a></nav><main style="flex: 1; min-width: 0; overflow-y: auto">
+<div style="background: linear-gradient(90deg, #8a3a22, #3a1812); color: #ffffff; padding: 18px 32px 28px; display: flex; flex-direction: column; gap: 14px"><a href="V1-DepartBureau.dc.html" style="align-self: flex-start; display: flex; align-items: center; gap: 4px; height: 44px; margin-left: -6px; color: inherit; text-decoration: none; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Découvrir</a><div style="display: flex; gap: 28px; align-items: center"><div style="width: 180px; height: 180px; flex: none; border-radius: 8px; background: radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%); box-shadow: 0 12px 28px rgba(0,0,0,0.3)"></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="font-size: 15px; color: #f1d7c8">10 titres · {{left}}</div><h1 style="margin: 0; font-size: 44px; font-weight: 800; line-height: 1.08">Nuit d'été lente</h1><div style="display: flex; gap: 12px; padding-top: 6px"><a href="V1-NoterBureau.dc.html" style="min-height: 48px; padding: 0 24px; border-radius: 24px; background: #ffffff; color: #3a1812; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center">Noter en plein écran</a><a href="#" style="min-height: 46px; padding: 0 24px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.55); color: #ffffff; text-decoration: none; font-size: 16px; display: flex; align-items: center">Ouvrir dans Spotify</a></div></div></div></div>
+<div style="max-width: 860px; padding: 20px 32px 32px; display: flex; flex-direction: column; gap: 4px">
+<button onClick="{{pourquoi}}" aria-expanded="{{ouvert}}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: transparent; color: #f4f1ec; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Pourquoi ces titres ?</button>
+<sc-if value="{{ouvert}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 10px; max-width: 640px; font-size: 15px; line-height: 1.5; color: #c3bdb4">Vos soirées récentes penchent vers le jazz lent et les voix graves. J'ai cherché des artistes voisins, encore absents de votre historique, en gardant un grain un peu rugueux qui rappelle vos débuts.</p></sc-if>
+<sc-for list="{{tracks}}" as="t" hint-placeholder-count="10"><div style="display: flex; flex-direction: column; gap: 10px; padding: 6px 12px; margin: 0 -12px; border-radius: 12px; background: {{t.rowBg}}"><div style="display: flex; align-items: center; gap: 14px">
+<button onClick="{{t.play}}" aria-label="Écouter {{t.t}}" style="flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; background: transparent; color: #f4f1ec; text-align: left; display: flex; align-items: center; gap: 14px"><span style="width: 44px; height: 44px; border-radius: 4px; flex: none; background: {{t.c}}"></span><span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">{{t.t}}</span><span style="font-size: 14px; color: #c3bdb4">{{t.sub}}</span></span></button>
+<sc-if value="{{t.off}}" hint-placeholder-val="{{ true }}"><button onClick="{{t.edit}}" aria-label="{{t.label}}" style="min-width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span style="min-width: 36px; box-sizing: border-box; height: 28px; padding: 0 12px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; background: {{t.bg}}; color: {{t.fg}}">{{t.s}}</span></button></sc-if>
+<sc-if value="{{t.on}}" hint-placeholder-val="{{ false }}"><button onClick="{{t.pause}}" aria-label="{{t.pauseLabel}}" style="width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 22px; background: #ffffff; color: #3a1812; display: flex; align-items: center; justify-content: center"><sc-if value="{{t.joue}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></sc-if><sc-if value="{{t.arret}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg></sc-if></button></sc-if></div>
+<sc-if value="{{t.open}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; padding: 0 0 8px 58px"><sc-for list="{{t.keys}}" as="k" hint-placeholder-count="11"><button onClick="{{k.pick}}" aria-label="Note {{k.v}} sur 10" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; font-size: 16px; font-weight: 600; background: {{k.bg}}; color: {{k.fg}}">{{k.v}}</button></sc-for></div></sc-if></div></sc-for>
+</div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1344,"height":900}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.clock = setInterval(() => { const st = this.state || {}; if (st.on === undefined || st.on === null || st.paused) return; this.setState(st.sec >= 227 ? { paused: true } : { sec: (st.sec || 0) + 1 }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.clock); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  renderVals() {
+    const base = [{"t": "Les heures bleues", "a": "Maëlle Orsini", "s": null, "c": "radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%)"}, {"t": "Braise", "a": "Ines Valcourt", "s": null, "c": "linear-gradient(160deg, #e0577f, #2a1240 75%)"}, {"t": "Sel", "a": "Okonkwo Quartet", "s": null, "c": "linear-gradient(140deg, #c9b37a, #4a3d22)"}, {"t": "Dorian du soir", "a": "Léa Marchetti", "s": null, "c": "linear-gradient(140deg, #6a4c93, #1d1530)"}, {"t": "Contre-courant", "a": "Bassin Nord", "s": null, "c": "linear-gradient(140deg, #2d8a6e, #0f2b22)"}, {"t": "Dernier ferry", "a": "Trio Céleste", "s": null, "c": "linear-gradient(140deg, #3a7fa0, #12263a)"}, {"t": "Velours usé", "a": "Sacha Dorn", "s": null, "c": "linear-gradient(200deg, #d8c9a3, #6b5a3a 80%)"}, {"t": "Minuit moins dix", "a": "Ama Delorme", "s": null, "c": "linear-gradient(160deg, #8fa3c7, #2b3550 75%)"}, {"t": "Le bar du port", "a": "Vieux Phare", "s": null, "c": "linear-gradient(140deg, #3aa39b, #0e2f3a 70%)"}, {"t": "Cendre claire", "a": "Noor Attal", "s": null, "c": "radial-gradient(circle at 30% 30%, #f2a65a 0, #c2552d 35%, #3a1420 80%)"}];
+    const st = Object.assign({ on: 1, open: 1, why: false, sec: 0, paused: false, given: {}, verdict: null, reason: null }, this.state || {});
+    const score = (i) => (st.given[i] === undefined ? base[i].s : st.given[i]);
+    const rate = (i, v) => {
+      const given = Object.assign({}, st.given, { [i]: v });
+      const todo = base.map((_, j) => j).filter((j) => base[j].s === null && given[j] === undefined);
+      const next = todo.find((j) => j > i) !== undefined ? todo.find((j) => j > i) : todo[0];
+      this.setState(next === undefined ? { given } : { given, open: next, on: next, sec: 0, paused: false });
+    };
+    const tracks = base.map((b, i) => {
+      const s = score(i);
+      return { t: b.t, c: b.c, sub: b.a, on: st.on === i, off: st.on !== i, sec: st.sec, pct: st.sec / 2.28, temps: this.mmss(st.sec) + ' / 3:48',
+        joue: !st.paused, arret: st.paused, pauseLabel: st.paused ? 'Lire' : 'Mettre en pause', pause: () => this.setState({ paused: !st.paused }), seek: (e) => this.setState({ sec: Number(e.target.value), paused: false }),
+        s: s === null ? 'à noter' : String(s), label: s === null ? 'Noter ' + b.t : 'Changer la note de ' + b.t,
+        open: st.open === i, rowBg: st.on === i ? '#3a211a' : 'transparent',
+        bg: s === null ? '#8a3a22' : '#2a2622', fg: s === null ? '#ffffff' : '#f4f1ec',
+        play: () => this.setState({ on: i, open: i, sec: 0, paused: false }),
+        edit: () => this.setState({ on: i, open: i, sec: 0, paused: false }),
+        keys: [0,1,2,3,4,5,6,7,8,9,10].map((v) => ({ v, pick: () => rate(i, v), bg: s === v ? '#ffffff' : 'rgba(255,255,255,0.14)', fg: s === v ? '#3a1812' : '#ffffff' })) };
+    });
+    const n = 10 - Object.keys(st.given).filter((k) => base[k].s === null).length;
+    const isUp = st.verdict === 'up', isDown = st.verdict === 'down';
+    return { tracks, ouvert: st.why, pourquoi: () => this.setState({ why: !st.why }), left: n ? n + ' à noter' : 'tout est noté',
+      ask: isUp ? 'Merci, on continue comme ça' : isDown ? "Qu'est-ce qui cloche ?" : 'Cette playlist vous plaît ?',
+      isUp, isDown,
+      upBg: isUp ? '#ffffff' : 'transparent', upFg: isUp ? '#3a1812' : '#ffffff',
+      downBg: isDown ? '#ffffff' : 'transparent', downFg: isDown ? '#3a1812' : '#ffffff',
+      up: () => this.setState({ verdict: isUp ? null : 'up', reason: null }),
+      down: () => this.setState({ verdict: isDown ? null : 'down', reason: null }),
+      reasons: ['Déjà connu', 'Hors sujet', 'Trop répétitif', 'Pas mon goût'].map((l) => ({ l,
+        bg: st.reason === l ? '#ffffff' : 'transparent', fg: st.reason === l ? '#3a1812' : '#ffffff',
+        pick: () => this.setState({ reason: st.reason === l ? null : l }) })) };
+  }
+}
+</script>
+</body>
+</html>

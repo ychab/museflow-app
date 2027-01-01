@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Découvrir, historique importé</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 24px 22px"><div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.12; text-wrap: balance">Découvrir</h1><a href="V1-Budget.dc.html" aria-label="Budget IA de la semaine : 13 % utilisé. Détails" style="box-sizing: border-box; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #2a2622; color: #ffffff; font-size: 14px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 9px; height: 9px; border-radius: 5px; background: #6fcf8a"></span>IA 13 %</span>
+<span style="display: block; width: 72px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><span style="display: block; width: 13%; height: 4px; border-radius: 2px; background: #6fcf8a"></span></span>
+</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px; text-align: center"><h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15; text-wrap: balance">3 214 titres retrouvés</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Et 41 870 écoutes. L'IA peut maintenant les lire et dresser votre profil.</p></div>
+<div style="border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; gap: 14px; align-items: center; min-height: 56px"><span style="width: 32px; height: 32px; border-radius: 16px; flex: none; background: #2e2a26; color: #f4f1ec; display: flex; align-items: center; justify-content: center"><svg style="flex: none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.500L19 7.500"></path></svg></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600; color: #f4f1ec">Votre historique</div><div style="font-size: 14px; color: #a39d94">Importé aujourd'hui</div></div></div><div style="display: flex; gap: 14px; align-items: center; min-height: 56px"><span style="width: 32px; height: 32px; border-radius: 16px; flex: none; background: #f4f1ec; color: #141210; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">2</span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600; color: #f4f1ec">Votre profil</div><div style="font-size: 14px; color: #c3bdb4">Ce que vos écoutes disent de vous</div></div></div><div style="display: flex; gap: 14px; align-items: center; min-height: 56px"><span style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; flex: none; border: 1px solid #5a534b; color: #a39d94; display: flex; align-items: center; justify-content: center; font-size: 15px">3</span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 16px; font-weight: 600; color: #a39d94">Votre première playlist</div><div style="font-size: 14px; color: #a39d94">Des artistes que vous ne connaissez pas</div></div></div></div></div></div><div style="flex: none; padding: 12px 22px 16px"><a href="V1-ConstruireProfil.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: #ffffff; color: #1a1613; border: 0; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px"><span style="display: flex; flex-direction: column; gap: 1px; line-height: 1.25"><span>Construire mon profil</span><span style="font-size: 13px; font-weight: 400">utilise une plus grande part de votre budget IA</span></span></a></div><nav aria-label="Navigation" style="height: 76px; flex: none; background: #141210; border-top: 1px solid #2e2a26; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px">
+<a href="V1-AccueilImporte.dc.html" aria-current="page" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #ffffff; text-decoration: none; font-weight: 600"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Découvrir</a>
+<a href="V1-NoterVide.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 19v-7M12 19V5M17 19v-10"></path></svg>Noter</a>
+<a href="V1-ProfilVide.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"></path></svg>Profil</a>
+<a href="V1-StatsVide.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"></path></svg>Stats</a>
+<a href="V1-Compte.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Compte</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

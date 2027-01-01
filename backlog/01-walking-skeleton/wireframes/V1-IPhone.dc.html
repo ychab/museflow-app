@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sur iPhone : l'écran d'accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 24px 22px 12px"><div style="margin: auto 0; display: flex; flex-direction: column; gap: 22px"><div style="padding-top: 20px"><div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: center"><h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; text-wrap: balance">Ajoutez MuseFlow à votre écran d'accueil</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Sur iPhone, c'est la condition pour recevoir la notification. Votre import continue pendant ce temps.</p></div></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px"><li style="display: flex; gap: 16px; align-items: center; min-height: 72px; border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 10px 18px"><svg style="flex: none" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8.500 7L12 3.500 15.500 7M7 11H5.500v9.500h13V11H17"></path></svg><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3">Touchez Partager</span><span style="font-size: 14px; line-height: 1.4; color: #c3bdb4">Dans la barre de Safari.</span></span></li><li style="display: flex; gap: 16px; align-items: center; min-height: 72px; border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 10px 18px"><svg style="flex: none" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M12 8.500v7M8.500 12h7"></path></svg><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3">Choisissez « Sur l'écran d'accueil »</span><span style="font-size: 14px; line-height: 1.4; color: #c3bdb4">Plus bas dans la liste, puis Ajouter.</span></span></li><li style="display: flex; gap: 16px; align-items: center; min-height: 72px; border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 10px 18px"><svg style="flex: none" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.500"></rect><path d="M11 18h2"></path></svg><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600; line-height: 1.3">Ouvrez MuseFlow depuis son icône</span><span style="font-size: 14px; line-height: 1.4; color: #c3bdb4">Reconnectez-vous une fois, puis acceptez les notifications.</span></span></li></ol></div></div><div style="flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 22px 24px"><a href="V1-AccueilImport.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: #ffffff; color: #1a1613; border: 0; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px">C'est fait</a><a href="V1-AccueilImport.dc.html" style="box-sizing: border-box; min-height: 44px; border-radius: 26px; background: transparent; color: #f4f1ec; border: 0; text-decoration: underline; text-underline-offset: 3px; font-size: 16px; font-weight: 400; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px">Plus tard</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

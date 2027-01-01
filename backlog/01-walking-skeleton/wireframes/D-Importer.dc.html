@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Importer l'historique</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 0"><a href="V1-AccueilDepart.dc.html" style="display: flex; align-items: center; gap: 4px; height: 44px; margin-left: -6px; text-decoration: none; font-size: 16px"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Découvrir</a><a href="V1-Budget.dc.html" aria-label="Budget IA de la semaine : 0 % utilisé. Détails" style="box-sizing: border-box; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: #2a2622; color: #ffffff; font-size: 14px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 9px; height: 9px; border-radius: 5px; background: #6fcf8a"></span>IA 0 %</span>
+<span style="display: block; width: 72px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><span style="display: block; width: 0%; height: 4px; border-radius: 2px; background: #6fcf8a"></span></span>
+</a></div>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 22px 12px">
+<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: center"><h1 style="margin: 0; font-size: 30px; font-weight: 800; line-height: 1.12; text-wrap: balance">Importer votre historique</h1></div>
+<sc-if value="{{vide}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{choisir}}" style="min-height: 190px; border-radius: 22px; border: 2px dashed #6a625a; background: #1e1b18; color: #f4f1ec; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px"><svg style="flex: none" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 18v-6M9.500 14.500L12 12l2.500 2.500"></path></svg><span style="font-size: 18px; font-weight: 600">Choisir le fichier ZIP</span><span style="font-size: 14px; color: #c3bdb4">Celui de Spotify, sans le décompresser.<br>100 Mo au plus.</span></button>
+</sc-if>
+<sc-if value="{{choisi}}" hint-placeholder-val="{{ false }}">
+<div style="box-sizing: border-box; min-height: 190px; border-radius: 22px; border: 1px solid #2e2a26; background: #1e1b18; padding: 20px; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+<div style="display: flex; gap: 14px; align-items: center"><svg style="flex: none" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M12 18v-6M9.500 14.500L12 12l2.500 2.500"></path></svg><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><div style="font-size: 16px; font-weight: 600">my_spotify_data.zip</div><div style="font-size: 14px; color: #c3bdb4">{{etat}}</div></div></div>
+<div role="progressbar" aria-label="Envoi du fichier" aria-valuenow="{{pct}}" style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: {{pct}}%; height: 6px; border-radius: 3px; background: #f4f1ec"></div></div>
+<div style="font-size: 15px; line-height: 1.4; color: #c3bdb4">{{conseil}}</div>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 16px; font-weight: 600">Ce que MuseFlow en garde</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Vos titres, écoutés ou passés, et leurs dates. Le reste, comme votre adresse IP ou vos appareils, n'est pas retenu, et le fichier est effacé une fois l'import fini. <a href="D-A-TelephoneConnecte.dc.html" style="color: #f4f1ec; font-weight: 600; text-underline-offset: 3px; min-height: 44px; display: flex; align-items: center">Ce que deviennent vos données</a></p>
+</div>
+</div>
+<div style="flex: none; min-height: 60px; padding: 12px 22px 24px"><sc-if value="{{fini}}" hint-placeholder-val="{{ false }}"><a href="V1-Prevenir.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: #ffffff; color: #1a1613; border: 0; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px">Continuer</a></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const pct = this.state && this.state.pct !== undefined ? this.state.pct : null;
+    const fini = pct === 100;
+    return { vide: pct === null, choisi: pct !== null, fini, pct: pct || 0,
+      etat: fini ? '18 Mo · envoyé' : '18 Mo · ' + (pct || 0) + ' % envoyés',
+      conseil: fini ? "C'est bon, vous pouvez fermer l'app : la suite se passe sans vous." : "Gardez l'app ouverte jusqu'à la fin de l'envoi.",
+      choisir: () => { clearInterval(this.timer); this.setState({ pct: 0 });
+        this.timer = setInterval(() => { const n = Math.min(100, (this.state.pct || 0) + 10); if (n === 100) clearInterval(this.timer); this.setState({ pct: n }); }, 250); } };
+  }
+}
+</script>
+</body>
+</html>

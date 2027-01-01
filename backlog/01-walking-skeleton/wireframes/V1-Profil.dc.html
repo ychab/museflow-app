@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: 1; min-height: 0; overflow-y: auto">
+<div style="background: linear-gradient(180deg, #8a3a22, #3a1812); padding: 24px 22px 26px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.12; text-wrap: balance">Profil</h1><a href="V1-Budget.dc.html" aria-label="Budget IA de la semaine : 27 % utilisé. Détails" style="box-sizing: border-box; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(0,0,0,0.32); color: #ffffff; font-size: 14px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 9px; height: 9px; border-radius: 5px; background: #6fcf8a"></span>IA 27 %</span>
+<span style="display: block; width: 72px; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.28)"><span style="display: block; width: 27%; height: 4px; border-radius: 2px; background: #6fcf8a"></span></span>
+</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 14px; color: #f1d7c8">Mon profil · par défaut · 3 214 titres · 24 décembre</div>
+<h2 style="margin: 0; font-size: 34px; font-weight: 800; line-height: 1.08; text-wrap: balance">L'oreille des nuits lentes</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #f6e6dc; text-wrap: pretty">Des guitares saturées au jazz de fin de soirée : vos écoutes ont ralenti d'année en année, sans jamais perdre le goût des voix cassées.</p>
+<div style="font-size: 15px; color: #f6e6dc">Votre façon de découvrir : <strong style="font-weight: 600; color: #ffffff">l'explorateur patient</strong></div></div>
+<div style="display: flex; gap: 10px"><a href="V1-Profils.dc.html" style="flex: 1; min-height: 48px; border-radius: 24px; background: rgba(0,0,0,0.28); color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h10M4 17h6M18 18V8l3 1.500"></path><circle cx="16" cy="18" r="2"></circle></svg>Mes profils</a></div>
+</div>
+<div style="padding: 26px 22px 28px; display: flex; flex-direction: column; gap: 30px">
+<div style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2">Ce que racontent vos écoutes</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #f4f1ec; text-wrap: pretty">Vers 2015, les guitares se taisent : les voix passent devant, plus fragiles, plus proches.</p><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #f4f1ec; text-wrap: pretty">De 2018 à 2021, de longs morceaux sans paroles, écoutés d'affilée, sans doute en travaillant.</p><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #f4f1ec; text-wrap: pretty">Depuis 2024, le soir a pris le dessus : tempos lents, contrebasse, peu d'écoutes en journée.</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2">En ce moment</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Jazz</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Nu jazz</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Néo-soul</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Cool jazz</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Auteurs-compositeurs</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2">Depuis toujours</h2><div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Rock</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Rock alternatif</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Jazz</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Rock indé</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Néo-soul</span><span style="border-radius: 18px; background: #2a2622; padding: 8px 14px; font-size: 15px; line-height: 20px">Post-rock</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2">Vos époques</h2>
+<ol style="margin: 0; padding: 0; list-style: none"><sc-for list="{{eras}}" as="e" hint-placeholder-count="6"><li style="border-top: 1px solid #2e2a26; padding: 12px 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 16px; font-weight: 600">{{e.t}}</span><span style="font-size: 14px; color: #c3bdb4">{{e.d}}</span><span style="font-size: 15px; line-height: 1.4">{{e.m}}</span></li></sc-for></ol></div>
+<a href="V1-NouvellePlaylist.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: #ffffff; color: #1a1613; border: 0; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px"><span style="display: flex; flex-direction: column; gap: 1px; line-height: 1.25"><span style="display: flex; align-items: center; justify-content: center; gap: 8px"><svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle playlist</span><span style="font-size: 13px; font-weight: 400">utilise votre budget IA</span></span></a>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #c3bdb4; text-wrap: pretty">Sur un ordinateur, cette page montre aussi le poids de chaque genre et le détail des époques.</p>
+<a href="V1-ProfilSupprimer.dc.html" style="align-self: center; min-height: 44px; display: flex; align-items: center; font-size: 15px; text-underline-offset: 3px">Supprimer ce profil</a>
+</div></div><nav aria-label="Navigation" style="height: 76px; flex: none; background: #141210; border-top: 1px solid #2e2a26; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px">
+<a href="V1-AccueilPlaylist.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Découvrir</a>
+<a href="V1-NoterPrecis.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 19v-7M12 19V5M17 19v-10"></path></svg>Noter</a>
+<a href="V1-Profil.dc.html" aria-current="page" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #ffffff; text-decoration: none; font-weight: 600"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"></path></svg>Profil</a>
+<a href="V1-Stats.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"></path></svg>Stats</a>
+<a href="V1-Compte.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Compte</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  eras() { return [{"t": "Les fins de soirée", "d": "janv. 2024 – déc. 2026", "m": ["Paisible", "Introspectif", "Sombre"]}, {"t": "Le virage jazz", "d": "mars 2021 – déc. 2023", "m": ["Introspectif", "Concentré", "Paisible"]}, {"t": "Les longues plages", "d": "juin 2018 – févr. 2021", "m": ["Concentré", "Sombre", "Introspectif"]}, {"t": "Les voix cassées", "d": "sept. 2015 – mai 2018", "m": ["Mélancolique", "Romantique", "Introspectif"]}, {"t": "Le garage du samedi", "d": "avril 2013 – août 2015", "m": ["Énergique", "Fête", "Entraînant"]}, {"t": "Les guitares saturées", "d": "févr. 2011 – mars 2013", "m": ["Énergique", "Agressif", "Sombre"]}]; }
+  renderVals() { return { eras: this.eras().map((e) => ({ t: e.t, d: e.d, m: e.m.join(' · ') })) }; }
+}
+</script>
+</body>
+</html>

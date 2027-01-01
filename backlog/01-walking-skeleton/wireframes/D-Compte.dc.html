@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+::placeholder{color:#a39d94;opacity:1}
+a{color:inherit}a:hover{opacity:.85}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@keyframes mfind{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@keyframes mfshake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(7px)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion: reduce){[data-anim]{animation:none !important;transform:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; background: #141210; color: #f4f1ec">
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 22px 20px">
+<div style="display: flex; align-items: center; min-height: 44px"><h1 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.12; text-wrap: balance">Compte</h1></div>
+<div style="border: 1px solid #2e2a26; background: #1e1b18; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #6fcf8a"></span>Budget IA : 27 % utilisé</div>
+<div style="height: 6px; border-radius: 3px; background: #4a443d"><div style="width: 27%; height: 6px; border-radius: 3px; background: #6fcf8a"></div></div>
+<div style="font-size: 14px; line-height: 1.45; color: #c3bdb4">Il repart de zéro chaque lundi.</div>
+<a href="V1-Budget.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; text-underline-offset: 3px">Comment marche le budget ?</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div id="mode" style="font-size: 15px; font-weight: 600">Façon de noter</div><div role="radiogroup" aria-labelledby="mode" style="display: flex; border: 1px solid #5a534b; border-radius: 24px; padding: 2px"><sc-for list="{{mode}}" as="o" hint-placeholder-count="2"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="flex: 1; height: 44px; padding: 0; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}">{{o.l}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div id="theme" style="font-size: 15px; font-weight: 600">Thème</div><div role="radiogroup" aria-labelledby="theme" style="display: flex; border: 1px solid #5a534b; border-radius: 24px; padding: 2px"><sc-for list="{{theme}}" as="o" hint-placeholder-count="2"><button role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="flex: 1; height: 44px; padding: 0; border: 0; border-radius: 22px; font-size: 15px; font-weight: 600; background: {{o.bg}}; color: {{o.fg}}">{{o.l}}</button></sc-for></div></div>
+<div style="font-size: 14px; line-height: 1.4; color: #c3bdb4">Ces deux choix vous suivent sur tous vos appareils.</div>
+<div style="display: flex; flex-direction: column"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26"><span style="font-size: 15px; font-weight: 600">Mon historique</span><span style="font-size: 15px; color: #c3bdb4">3 214 titres</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26"><span style="font-size: 15px; font-weight: 600">Langue</span><span style="font-size: 15px; color: #c3bdb4">Français</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26"><span style="font-size: 15px; font-weight: 600">Notifications</span><span style="font-size: 15px; color: #c3bdb4">Activées sur ce téléphone</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26"><span style="font-size: 15px; font-weight: 600">Spotify</span><span style="font-size: 15px; color: #c3bdb4">Connecté le 17 décembre</span></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26"><span style="font-size: 15px; font-weight: 600">Email</span><span style="font-size: 15px; color: #c3bdb4">lea@exemple.fr</span></div><a href="D-A-TelephoneConnecte.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-top: 1px solid #2e2a26; text-decoration: none; font-size: 15px; font-weight: 600">Vos données<svg style="flex: none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a></div>
+<a href="V1-Connexion.dc.html" style="box-sizing: border-box; min-height: 52px; border-radius: 26px; background: transparent; color: #f4f1ec; border: 1px solid #5a534b; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 18px">Se déconnecter</a>
+</div><nav aria-label="Navigation" style="height: 76px; flex: none; background: #141210; border-top: 1px solid #2e2a26; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: 12px">
+<a href="V1-AccueilPlaylist.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></svg>Découvrir</a>
+<a href="V1-NoterPrecis.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 19v-7M12 19V5M17 19v-10"></path></svg>Noter</a>
+<a href="V1-Profil.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-9 2 5 2-2h4"></path></svg>Profil</a>
+<a href="V1-Stats.dc.html" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #a39d94; text-decoration: none; font-weight: 400"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"></path></svg>Stats</a>
+<a href="V1-Compte.dc.html" aria-current="page" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #ffffff; text-decoration: none; font-weight: 600"><svg style="flex: none" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Compte</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = Object.assign({ mode: 0, theme: 0 }, this.state || {});
+    const mk = (k, ls) => ls.map((l, i) => ({ l, on: st[k] === i, pick: () => this.setState({ [k]: i }), bg: st[k] === i ? '#f4f1ec' : 'transparent', fg: st[k] === i ? '#141210' : '#f4f1ec' }));
+    return { mode: mk('mode', ['Swipe', 'Précis']), theme: mk('theme', ['Téléphone', 'Clair', 'Sombre']) };
+  }
+}
+</script>
+</body>
+</html>
