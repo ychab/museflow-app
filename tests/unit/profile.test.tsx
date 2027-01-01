@@ -620,3 +620,43 @@ test("a build that is done is ready, even when the profiles still say it is bein
 
   expect(await screen.findByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
 });
+
+test("a build paused by the budget is not said to be able to go on while the budget cannot be read", async () => {
+  serve(defineFixture("llmBudgetList", respond(403, problem(403, "account_inactive"))));
+  serveJobs(stopped("llm_budget_exceeded", "2099-01-05T12:00:00Z"));
+
+  openApp("/profile");
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your AI budget is used up.");
+  expect(screen.getByText(/The build can go on from Monday, January 5/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Continue/ })).not.toBeInTheDocument();
+});
+
+test("a budget refusal that the budget does not confirm is said to a build that goes on", async () => {
+  serveJobs(stopped("llm_budget_exceeded"));
+  serve(defineFixture("tasteProfileBuild", respond(429, problem(429, "llm_budget_exceeded"))));
+  openApp("/profile");
+  expect(await screen.findByText(/Your AI budget had run out\./)).toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: /Continue the build/ }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your AI budget is used up.");
+  expect(screen.queryByText(/had run out/)).not.toBeInTheDocument();
+});
+
+test("the focus stays with a build that went on, until it is ready", async () => {
+  serveJobs(stopped("taste_build_paused"));
+  serveBuild();
+  servePortrait(null, null);
+  openApp("/");
+  const button = await screen.findByRole("button", { name: /Continue the build/ });
+  button.focus();
+  fireEvent.click(button);
+  await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Your profile is being built" })).toHaveFocus());
+
+  serveJobs(buildJob({ status: "done", result: { name: "night-harbour", tracks_count: 120 } }));
+  serveProfiles(profile());
+  fireEvent(window, new Event("visibilitychange"));
+
+  await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Your profile is ready" })).toHaveFocus());
+});

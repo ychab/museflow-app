@@ -2,9 +2,18 @@ import type { ReactNode } from "react";
 
 import { isUsedUp, useBudget } from "./data/useBudget.ts";
 
-/** Hands to a paid action when its used up budget starts again, or null while some is left. */
-export function Renewal({ children }: { children: (renewsAt: string | null) => ReactNode }) {
-  const { mostUsed } = useBudget();
+type Props = {
+  /**
+   * `renewsAt`: when the used up budget starts again, or null. `isLeft`: the budget was read and some is left, which a
+   * null `renewsAt` alone does not say.
+   */
+  children: (renewsAt: string | null, isLeft: boolean) => ReactNode;
+};
 
-  return children(mostUsed && isUsedUp(mostUsed.used_share) ? mostUsed.resets_at : null);
+/** Hands to a paid action where the budget stands. */
+export function Renewal({ children }: Props) {
+  const { periods, mostUsed } = useBudget();
+  const renewsAt = mostUsed && isUsedUp(mostUsed.used_share) ? mostUsed.resets_at : null;
+
+  return children(renewsAt, periods !== undefined && renewsAt === null);
 }

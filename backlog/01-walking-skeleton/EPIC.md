@@ -24,8 +24,7 @@ Settled with the owner on 2027-01-01.
   - the app on the home screen and a notification when a job ends (ADR 0014).
 - **Out, each for a later wave:**
   - the statistics, and their entry; on the phone, a list to choose from in place of the three tabs is to settle then;
-  - several profiles: their list, another default (the API has it since ychab/museflow#650), the deletion,
-    and what Discover and Profile show when the build of a second profile fails beside a ready one (today, the failure);
+  - several profiles: their list, another default (the API has it since ychab/museflow#650), the deletion;
   - the weights, the traits and the fingerprint of the profile on the desktop;
   - the swipe mode, the bar to move in a track, the two thumbs on a playlist (not urgent);
   - the theme, the language and the way to rate in the Account; the rest of the account (`backlog/02-account/`);

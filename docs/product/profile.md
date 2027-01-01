@@ -9,6 +9,7 @@ The build goes on without the user. Discover and the Profile entry say which era
 when it ends. A ready profile is announced on Discover by what the AI made of the user.
 
 A build can stop on the way: the budget used up, too many requests, a failure of the AI. What was read is kept, and sending
-the same name again goes on from there, so the app offers exactly that, and says from when it can work.
+the same name again goes on from there, so the app offers exactly that, and says from when it can work. When the API says
+the name is taken, it leads to another name instead.
 
 The screen that reads the whole profile, and the first playlist, are not built yet.

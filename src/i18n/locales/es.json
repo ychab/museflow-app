@@ -305,7 +305,7 @@
       "unavailable": "Un servicio que necesitamos no ha respondido. Inténtalo de nuevo en un momento.",
       "llm_budget_exceeded": "Tu presupuesto de IA se ha agotado.",
       "rate_limited": "La IA ha recibido demasiadas peticiones.",
-      "taste_build_paused": "La IA se ha detenido a mitad. Lo que ha leído se conserva.",
+      "taste_build_paused": "La IA se ha detenido a mitad de camino. Lo que ha leído se conserva.",
       "taste_build_failed": "La IA no ha podido crear tu perfil.",
       "taste_build_in_progress": "Espera a que termine la creación en curso y vuelve a intentarlo.",
       "taste_no_seed": "No hay escuchas a partir de las que crearlo. Importa primero tu historial.",

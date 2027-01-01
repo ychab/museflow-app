@@ -49,7 +49,7 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   // An end is announced only to who saw the job under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (isRunning && !hasRun) setHasRun(true);
-  const heading = useFocusAfterStop(profile.state === "stopped");
+  const heading = useFocusAfterStop(profile.state);
 
   const title = running
     ? t("discover.importing.title")
@@ -85,7 +85,7 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-6 md:justify-center md:gap-8">
       {profile.state === "ready" ? (
-        <ReadyProfile name={profile.name} />
+        <ReadyProfile name={profile.name} title={heading} />
       ) : (
         <div className="flex flex-col gap-2 text-center">
           <h2 ref={heading} tabIndex={-1} className="text-2xl font-extrabold text-balance outline-none md:text-4xl">

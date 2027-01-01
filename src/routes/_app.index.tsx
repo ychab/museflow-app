@@ -7,8 +7,10 @@ import { StoppedBuildAction } from "../features/profile/StoppedBuildAction.tsx";
 export const Route = createFileRoute("/_app/")({
   component: () => (
     <Renewal>
-      {(renewsAt) => (
-        <DiscoverScreen stoppedAction={(build) => <StoppedBuildAction {...build} renewsAt={renewsAt} />} />
+      {(renewsAt, isBudgetLeft) => (
+        <DiscoverScreen
+          stoppedAction={(build) => <StoppedBuildAction {...build} renewsAt={renewsAt} isBudgetLeft={isBudgetLeft} />}
+        />
       )}
     </Renewal>
   ),

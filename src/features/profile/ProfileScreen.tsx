@@ -33,7 +33,7 @@ export function ProfileScreen({ stoppedAction }: Props) {
 function Content({ stoppedAction }: Props) {
   const { t } = useTranslation();
   const { build, hasHistory, failure, retry } = useProfileBuild();
-  const title = useFocusAfterStop(build?.state === "stopped");
+  const title = useFocusAfterStop(build?.state);
   // An end is announced only to who saw the build under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (build?.state === "running" && !hasRun) setHasRun(true);
