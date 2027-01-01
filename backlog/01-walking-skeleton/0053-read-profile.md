@@ -2,7 +2,7 @@
 id: "0053"
 title: "Read the taste profile"
 epic: 01-walking-skeleton
-status: review
+status: done
 owner_only: false
 depends_on: ["0045", "0052"]
 decisions: []
