@@ -19,6 +19,11 @@ export function requireSession({ location }: { location: { href: string } }) {
   throw redirect({ to: "/login", replace: true, search: { ...back, ...(state === "ended" && { ended: true }) } });
 }
 
+/** A screen open logged in or not, which shows each one their way back: asked again when a session opens or ends. */
+export function readSession() {
+  return { isLoggedIn: sessionState() === "open" };
+}
+
 /** A screen to log in or register: a logged-in user has nothing to do there. */
 export function requireNoSession({ search }: { search: { redirect?: unknown } }) {
   // Checked here: a route that does not validate its parameters hands them over as the URL gave them.

@@ -73,6 +73,10 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 |---|---|
 | Open the app logged out | the login screen |
 | Open `/nothing-here`, logged in or not | "This page does not exist"; its link leads to the home page, or to the login when logged out |
+| On "Create an account", type an email, then follow "What happens to your data" | that an AI reads the history, said above the link; then "Your data", its four essentials without scrolling on a 390 x 844 phone (F12, device toolbar), the details folded, and a link back to "Create an account" |
+| Follow that link back | the email still in its field |
+| Open `/privacy` logged in | the same page with the four entries, Account marked, and a link back to the Account |
+| Open `/privacy` on a wide window | the essentials as two by two cards |
 | Log in with a wrong password | an error above the button, the email still there |
 | Do the same at 1344 x 800, then at 900 x 1344 (F12, device toolbar) | the screen centred in the height, the error and the button right under the password |
 | Log in, then reload the page | still logged in |

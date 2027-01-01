@@ -35,6 +35,8 @@ specification of the app. Write each one for a reader who knows no JavaScript. T
 - **In an e2e test, wait for the next screen's title** before filling a field that both screens have.
 - **Mock the API, never our own hooks nor components.** A spy is for what a test can't provoke (a clock, a slow router).
 - Each test stands alone: no order between them, no shared account.
+- **The accessibility check may refuse a control half hidden by the phone's bottom bar** (its rule `target-size`), though
+  a scroll would free it: on a long screen, give the test another height, with a comment.
 - A failing test is fixed in the test, unless the source is wrong: then fix the source on purpose, and say so.
 - Fictional data only. No paid call, ever.
 

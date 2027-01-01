@@ -43,3 +43,9 @@ export const AccountIcon = () => (
     <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
   </Icon>
 );
+
+export const ChevronIcon = () => (
+  <Icon>
+    <path d="M5 9l7 7 7-7" />
+  </Icon>
+);
