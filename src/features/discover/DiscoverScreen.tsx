@@ -16,14 +16,14 @@ type Props = {
 
 export function DiscoverScreen({ stoppedAction }: Props) {
   const { t } = useTranslation();
-  const { job, build, hasHistory, isReady, failure, retry } = useFirstSteps();
+  const { job, build, playlist, hasHistory, isReady, failure, retry } = useFirstSteps();
 
   return (
     <Screen isWide>
       <Heading title={t("discover.title")} isEntry />
       {/* A later reading that fails leaves what is already there. */}
       {isReady && build ? (
-        <FirstSteps job={job} build={build} hasHistory={hasHistory} stoppedAction={stoppedAction} />
+        <FirstSteps job={job} build={build} playlist={playlist} hasHistory={hasHistory} stoppedAction={stoppedAction} />
       ) : (
         // As tall as what replaces it, so that the title does not move on a desktop.
         <div className="flex flex-1 flex-col md:justify-center">

@@ -68,8 +68,8 @@ The screen never decides what an error says.
 3. `routes/_app.<path>.tsx` for a screen behind the login. `routes/_app.tsx`, the parent of all of them, guards them and
    shows the four entries around them, without adding to their address: `_app.rate.tsx` is `/rate`
    ([how](../concepts/screens.md#the-frame-around-the-screens)). A screen below an entry takes a `back` link from `Screen`.
-   If its address does not start with the entry's, add it to the entry's `below` in `ui/AppFrame.tsx`, which compares
-   exact addresses, so that the entry stays marked.
+   If its address does not start with the entry's, add it to the entry's `below` in `ui/AppFrame.tsx`, so that the entry stays marked: an address there covers
+   those that start with it.
    When its address extends the entry's, rename the entry's route to `.index`, or it would show in place of the new
    screen: `/profile/build` made `_app.profile.tsx` into `_app.profile.index.tsx`. A screen of a logged-out user stays out of `_app`: `routes/<path>.tsx`.
    So does a screen that needs a login but shows no entries, as `routes/connect.tsx`, with `requireSession` of its own.

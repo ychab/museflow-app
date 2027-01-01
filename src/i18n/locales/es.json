@@ -131,7 +131,9 @@
     "ready": {
       "create": "Crear mi primera playlist",
       "read": "Leer mi perfil",
-      "done": "Listo"
+      "done": "Listo",
+      "follow": "Seguirla",
+      "open": "Abrir «{{title}}»"
     }
   },
   "request": {
@@ -322,7 +324,14 @@
       "taste_build_in_progress": "Espera a que termine la creación en curso y vuelve a intentarlo.",
       "taste_no_seed": "No hay escuchas a partir de las que crearlo. Importa primero tu historial.",
       "taste_profile_already_exists": "Ya tienes un perfil con este nombre. Ponle otro.",
-      "taste_profile_rated_only_mismatch": "Un perfil con este nombre se empezó de otra forma. Ponle otro nombre."
+      "taste_profile_rated_only_mismatch": "Un perfil con este nombre se empezó de otra forma. Ponle otro nombre.",
+      "discovery_no_new_tracks": "No se ha encontrado nada nuevo. Prueba otro deseo u otra dirección.",
+      "discovery_strategy_failed": "La IA no ha podido elegir artistas para ti. Empieza de nuevo.",
+      "playlist_no_tracks": "No se ha encontrado ninguna canción para esta playlist. Prueba otro deseo u otra dirección.",
+      "playlist_in_progress": "Ya se está creando una playlist: Descubrir la muestra. Espera a que termine.",
+      "provider_not_connected": "Tu Spotify ya no está conectado. Conéctalo de nuevo.",
+      "taste_profile_not_found": "No tienes ningún perfil listo. Crea uno primero.",
+      "taste_profile_not_ready": "Tu perfil aún no está listo. Termina primero de crearlo."
     }
   },
   "privacy": {
@@ -596,5 +605,62 @@
     "euphoric": "Eufórico",
     "peaceful": "Apacible",
     "dark": "Oscuro"
+  },
+  "playlist": {
+    "new": {
+      "title": "Nueva playlist",
+      "optional": "Opcional",
+      "wish": {
+        "label": "¿Algo en mente?",
+        "placeholder": "Jazz lento para una tarde de lluvia"
+      },
+      "focus": {
+        "label": "¿En qué dirección?",
+        "expansion": {
+          "title": "Ampliar",
+          "text": "Géneros cercanos a los tuyos"
+        },
+        "roots_revival": {
+          "title": "Volver a mis raíces",
+          "text": "Novedades que suenan como tus comienzos"
+        },
+        "cultural_bridge": {
+          "title": "Tender un puente",
+          "text": "Entre tus comienzos y hoy"
+        },
+        "none": "Sin dirección, la playlist solo sigue tu deseo."
+      },
+      "count": {
+        "label": "Número de canciones",
+        "less": "Menos canciones",
+        "more": "Más canciones"
+      },
+      "submit": "Crear la playlist"
+    },
+    "making": {
+      "title": "Estamos componiendo tu playlist",
+      "intro": "Un minuto más o menos, en general. Puedes salir de esta pantalla.",
+      "leave": "Volver a Descubrir"
+    },
+    "step": {
+      "waiting": "Esperando para empezar",
+      "artists": "La IA elige artistas para ti",
+      "search": "Buscamos sus canciones",
+      "picks": "La IA se queda con las mejores",
+      "create": "Creamos la playlist en tu proveedor de música",
+      "unknown": "Estamos componiendo tu playlist"
+    },
+    "made": {
+      "text_one": "{{count, number}} canción de artistas que no conoces. También está en tu biblioteca de música.",
+      "text_many": "{{count, number}} de canciones de artistas que no conoces. También está en tu biblioteca de música.",
+      "text_other": "{{count, number}} canciones de artistas que no conoces. También está en tu biblioteca de música.",
+      "open": "Abrir la playlist"
+    },
+    "ready": "Tu playlist está lista",
+    "failed": {
+      "title": "Tu playlist no se ha creado",
+      "startAgain": "Empezar de nuevo",
+      "retryAt": "Podrás empezar de nuevo el {{date}} a las {{time}}."
+    }
   }
 }

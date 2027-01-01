@@ -2,15 +2,21 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { TrackHistoryImportJobResponse } from "../../api/generated/museflow.schemas.ts";
+import type {
+  PlaylistDiscoveryCreateJobResponse,
+  TrackHistoryImportJobResponse,
+} from "../../api/generated/museflow.schemas.ts";
 import type { ProfileBuild, StoppedBuild } from "../../api/profiles.ts";
 import { useLanguage } from "../../i18n/useLanguage.ts";
 import type { BuildStep } from "../../lib/buildStep.ts";
+import type { PlaylistStep } from "../../lib/playlistStep.ts";
 import { formatDaysAgo, formatShare } from "../../lib/format.ts";
 import { BuildBar, useBuildWords } from "../../ui/BuildProgress.tsx";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
+import { FailedPlaylist } from "../../ui/FailedPlaylist.tsx";
 import { CheckIcon } from "../../ui/icons.tsx";
+import { PlaylistBar, usePlaylistWords } from "../../ui/PlaylistProgress.tsx";
 import { ProgressBar } from "../../ui/ProgressBar.tsx";
 import { RetryDate } from "../../ui/RetryDate.tsx";
 import { useFocusAfterStop } from "../../ui/useFocusAfterStop.ts";
@@ -29,11 +35,13 @@ type Props = {
   job: Job | undefined;
   hasHistory: boolean;
   build: ProfileBuild;
+  /** The latest discovery playlist asked for, if the API still has its job. */
+  playlist: (PlaylistDiscoveryCreateJobResponse & { making: PlaylistStep | null }) | undefined;
   stoppedAction: (build: StoppedBuild) => ReactNode;
 };
 
 /** The way to the first playlist, where the user is on it, and how the jobs on that way go. */
-export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
+export function FirstSteps({ job, hasHistory, build, playlist, stoppedAction }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const running = job?.status === "pending" || job?.status === "running" ? job : null;
@@ -43,9 +51,16 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   const profile: ProfileBuild = isImported ? build : { state: "none" };
   const next: Step = !isImported ? "history" : profile.state === "ready" ? "playlist" : "profile";
   const result = isImported ? job?.result : null;
+  // A playlist comes after a profile, as the profile after a history.
+  const asked = profile.state === "ready" ? playlist : undefined;
+  const making = asked?.making ?? null;
+  const made = asked?.result;
+  const notMade = asked?.status === "failed" ? asked : null;
+  // The screen of 0055: until then, the app says that the page does not exist.
+  const madeAddress: string = `/playlists/${made?.playlist_id}`;
   // Done with nothing in it: said, or the first step would come back as if nothing had been sent.
   const isEmpty = !hasHistory && job?.status === "done" && job.result?.unique_track_ids === 0;
-  const isRunning = running !== null || profile.state === "running";
+  const isRunning = running !== null || profile.state === "running" || making !== null;
   // An end is announced only to who saw the job under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (isRunning && !hasRun) setHasRun(true);
@@ -85,7 +100,11 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   return (
     <div className="flex flex-1 flex-col gap-6 md:justify-center md:gap-8">
       {profile.state === "ready" ? (
-        <ReadyProfile name={profile.name} title={heading} />
+        <ReadyProfile
+          name={profile.name}
+          title={heading}
+          ask={making !== null || notMade ? null : made ? "new" : "first"}
+        />
       ) : (
         <div className="flex flex-col gap-2 text-center">
           <h2 ref={heading} tabIndex={-1} className="text-2xl font-extrabold text-balance outline-none md:text-4xl">
@@ -99,8 +118,13 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
       <ol className="list-[''] flex flex-col gap-1 rounded-3xl border border-line bg-card px-4.5 py-4 md:grid md:grid-cols-3 md:gap-4 md:border-0 md:bg-transparent md:p-0">
         {STEPS.map((step, index) => {
           const isRunningStep =
-            (step === "history" && running !== null) || (step === "profile" && profile.state === "running");
-          const isDone = (step === "history" && isImported) || (step === "profile" && profile.state === "ready");
+            (step === "history" && running !== null) ||
+            (step === "profile" && profile.state === "running") ||
+            (step === "playlist" && making !== null);
+          const isDone =
+            (step === "history" && isImported) ||
+            (step === "profile" && profile.state === "ready") ||
+            (step === "playlist" && made != null);
 
           return (
             <li
@@ -129,6 +153,16 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
                   <RunningImport job={running} />
                 ) : step === "profile" && profile.state === "running" ? (
                   <RunningBuild step={profile.step} />
+                ) : step === "playlist" && asked && making ? (
+                  <RunningPlaylist jobId={asked.id} step={making} />
+                ) : step === "playlist" && made ? (
+                  // The title comes from the AI: shown as text only.
+                  <Link
+                    to={madeAddress}
+                    className="flex min-h-11 items-center underline underline-offset-4 wrap-anywhere"
+                  >
+                    {t("discover.ready.open", { title: made.title })}
+                  </Link>
                 ) : (
                   <p className="text-sm text-soft">
                     {step === "history" && isImported
@@ -148,9 +182,15 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
       <Announcement
         running={running}
         build={profile.state === "running" ? profile.step : null}
-        ended={hasRun ? title : null}
+        playlist={making}
+        ended={hasRun ? (made ? t("playlist.ready") : notMade ? t("playlist.failed.title") : title) : null}
       />
       {failed && <FailedImport job={failed} />}
+      {notMade && (
+        <div className="mt-auto md:mt-0">
+          <FailedPlaylist jobId={notMade.id} error={notMade.error} title={t("playlist.failed.title")} />
+        </div>
+      )}
       {profile.state === "stopped" && <div className="mt-auto md:mt-0">{stoppedAction(profile)}</div>}
       {!running && !failed && !isImported && (
         <div className="mt-auto flex flex-col gap-3 md:mt-0 md:flex-row md:justify-center">
@@ -183,6 +223,29 @@ function RunningBuild({ step }: { step: BuildStep }) {
       <BuildBar step={step} />
     </div>
   );
+}
+
+function RunningPlaylist({ jobId, step }: { jobId: string; step: PlaylistStep }) {
+  const { t } = useTranslation();
+  const words = usePlaylistWords(step);
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <p className="text-sm text-soft">{words}</p>
+      <PlaylistBar />
+      <Link
+        to="/playlists/new/$jobId"
+        params={{ jobId }}
+        className="flex min-h-11 items-center underline underline-offset-4"
+      >
+        {t("discover.ready.follow")}
+      </Link>
+    </div>
+  );
+}
+
+function PlaylistAnnouncement({ step }: { step: PlaylistStep }) {
+  return usePlaylistWords(step);
 }
 
 function BuildAnnouncement({ step }: { step: BuildStep }) {
@@ -233,15 +296,25 @@ function RunningImport({ job }: { job: Job }) {
 function Announcement({
   running,
   build,
+  playlist,
   ended,
 }: {
   running: Job | null;
   build: BuildStep | null;
+  playlist: PlaylistStep | null;
   ended: string | null;
 }) {
   return (
     <output className="sr-only">
-      {running ? <RunningAnnouncement job={running} /> : build ? <BuildAnnouncement step={build} /> : ended}
+      {running ? (
+        <RunningAnnouncement job={running} />
+      ) : build ? (
+        <BuildAnnouncement step={build} />
+      ) : playlist ? (
+        <PlaylistAnnouncement step={playlist} />
+      ) : (
+        ended
+      )}
     </output>
   );
 }

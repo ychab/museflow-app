@@ -6,7 +6,7 @@ import type { Failure } from "../lib/failure.ts";
 type Props = {
   failure: Failure;
   /** What did not work, above the reason, when the screen alone does not say it. */
-  title?: string;
+  title?: string | undefined;
 };
 
 /** An action that failed: what happened, then what to do (ADR 0015). It stays until the user acts again. */
