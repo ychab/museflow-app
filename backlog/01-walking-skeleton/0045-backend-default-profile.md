@@ -2,7 +2,7 @@
 id: "0045"
 title: "The backend with the default profile"
 epic: 01-walking-skeleton
-status: in_progress
+status: review
 owner_only: false
 depends_on: []
 decisions: []
