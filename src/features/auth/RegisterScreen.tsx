@@ -8,7 +8,7 @@ import { Form } from "../../ui/Form.tsx";
 import { Heading } from "../../ui/Heading.tsx";
 import { LanguagePicker } from "../../ui/LanguagePicker.tsx";
 import { Screen } from "../../ui/Screen.tsx";
-import { keepSentAddress, readSentAddress } from "./data/sentAddress.ts";
+import { keepSentAddress, keepTypedAddress, readTypedAddress } from "./data/sentAddress.ts";
 import { useRegister } from "./data/useRegister.ts";
 import { EmailField } from "./EmailField.tsx";
 
@@ -17,8 +17,8 @@ export function RegisterScreen() {
   const locale = useLanguage();
   const { register, isPending, isSent, failure } = useRegister();
   const navigate = useNavigate();
-  // Typed before: the user came back to correct it.
-  const [address] = useState(readSentAddress);
+  // Typed before: the user came back to finish or correct it.
+  const [address] = useState(readTypedAddress);
 
   function showMailbox(email: string) {
     keepSentAddress(email);
@@ -41,7 +41,7 @@ export function RegisterScreen() {
       >
         {(refused) => (
           <>
-            <EmailField refused={refused} defaultValue={address ?? undefined} />
+            <EmailField refused={refused} defaultValue={address ?? undefined} onType={keepTypedAddress} />
             <LanguagePicker />
             <div className="text-sm text-soft">
               <p>{t("register.ai")}</p>

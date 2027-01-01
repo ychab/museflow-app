@@ -121,7 +121,7 @@
       },
       "readers": {
         "title": "Una persona puede leerlas",
-        "text": "La que te dio acceso: es todo el equipo de administración. Puede verlo todo, menos tu contraseña. Pero tranquilo, ¡tiene cosas mejores que hacer que espiar tu última canción!"
+        "text": "La que te dio acceso: es todo el equipo de administración. Puede verlo todo, menos tu contraseña. Pero no te preocupes, ¡tiene cosas mejores que hacer que espiar tu última canción!"
       },
       "leave": {
         "title": "Puedes eliminar tu cuenta",
@@ -140,14 +140,14 @@
     "file": {
       "title": "Tu archivo de escuchas",
       "content": "El que pides a tu proveedor de música es muy hablador: también contiene tu dirección IP, tu país y tus dispositivos. MuseFlow no se queda con nada de eso.",
-      "storage": "Pero el archivo entero se almacena en un alojamiento mientras dura la importación: unos minutos por lo general, 3 días como máximo. Después se borra."
+      "storage": "Pero el archivo entero se almacena en una empresa de alojamiento web mientras dura la importación: unos minutos por lo general, 3 días como máximo. Después se borra."
     },
     "receivers": {
       "title": "Quién recibe qué",
       "ai": "<strong>La IA:</strong> un intermediario, y luego la empresa que hace funcionar la IA. Reciben tus canciones, la época en que las escuchabas, tus notas, tus exclusiones, tu perfil y lo que escribes para una playlist. Un antojo de jazz, sí; un secreto, no.",
       "aiKeeps": "<strong>Lo que la IA se queda:</strong> MuseFlow solo elige empresas que se comprometen a no entrenar su IA con tus datos. Algunas pueden conservar un tiempo lo que reciben, para detectar abusos: cada una tiene sus reglas. Son sus compromisos: MuseFlow no puede comprobarlos.",
       "provider": "<strong>Tu proveedor de música:</strong> las canciones buscadas, tus playlists, lo que pones. Las portadas vienen de allí: ve la dirección IP de tu dispositivo.",
-      "hosts": "<strong>Los alojamientos:</strong> hacen funcionar el servidor y guardan la app, las copias de seguridad y el archivo enviado. Técnicamente podrían leer lo que almacenan.",
+      "hosts": "<strong>Las empresas de alojamiento web:</strong> hacen funcionar el servidor y guardan la app, las copias de seguridad y el archivo enviado. Técnicamente podrían leer lo que almacenan.",
       "messages": "<strong>Los mensajes:</strong> el servicio de envío de correos ve tu dirección y el mensaje. Con las notificaciones, el servicio de tu navegador sabe que se avisa a tu dispositivo y cuándo, pero no de qué."
     },
     "deletion": {

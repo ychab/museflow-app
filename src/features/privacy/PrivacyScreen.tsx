@@ -77,7 +77,7 @@ export function PrivacyScreen({ isLoggedIn }: { isLoggedIn: boolean }) {
         {DETAILS.map(({ title, paragraphs }) => (
           <details key={title} className="group border-t border-line">
             <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
-              {t(title)}
+              <h3>{t(title)}</h3>
               <span className="group-open:rotate-180">
                 <ChevronIcon />
               </span>

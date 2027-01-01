@@ -22,6 +22,7 @@ test("a visitor learns at the registration that an AI will read their history, a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/register");
   await expect(page.getByText("an AI will read what you listen to")).toBeVisible();
+  await page.getByLabel("Email").fill("visitor@example.com");
 
   await page.getByRole("link", { name: "What happens to your data" }).click();
 
@@ -46,6 +47,8 @@ test("a visitor learns at the registration that an AI will read their history, a
   await expect(page.getByRole("heading", { level: 1, name: "Your data" })).toBeVisible();
   await page.getByRole("link", { name: "Create an account" }).click();
   await expect(page).toHaveURL("/register");
+  // The address typed before reading is still there.
+  await expect(page.getByLabel("Email")).toHaveValue("visitor@example.com");
 });
 
 for (const device of [
@@ -54,7 +57,7 @@ for (const device of [
   { name: "a phone", width: 412, height: 915 },
   { name: "a desktop", width: 1344, height: 900 },
 ]) {
-  test(`on ${device.name}, a logged-in user reads their data below the Account, and goes back to it`, async ({
+  test(`on ${device.name}, a logged-in user opens Your data, with Account as the current entry, and goes back to it`, async ({
     page,
   }) => {
     const account = await createAccount();
@@ -68,7 +71,9 @@ for (const device of [
     await expect(page.getByRole("heading", { level: 1, name: "Your data" })).toBeVisible();
     const menu = page.getByRole("navigation", { name: "Main menu" });
     await expect(menu.locator("[aria-current=page]")).toHaveText("Account");
-    await page.locator(".back").getByRole("link", { name: "Account" }).click();
+    // The back link, outside the menu which has an "Account" too.
+    const back = page.getByRole("navigation").filter({ hasNotText: "Discover" });
+    await back.getByRole("link", { name: "Account" }).click();
     await expect(page).toHaveURL("/account");
     await expect(page.getByText(account.email)).toBeVisible();
   });

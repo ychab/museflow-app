@@ -68,6 +68,7 @@ The screen never decides what an error says.
    ([how](../concepts/screens.md#the-frame-around-the-screens)). A screen below an entry takes a `back` link from `Screen`.
    When its address extends the entry's (`/profile/build`), rename `_app.profile.tsx` to `_app.profile.index.tsx`, or it
    would show in place of the new screen. A screen of a logged-out user stays out of `_app`: `routes/<path>.tsx`.
+   A screen open logged in or not follows `routes/privacy.tsx`, which shows the entries only once logged in.
 4. The texts, in the three languages.
 5. An e2e test of the journey, then unit tests of the errors only.
 

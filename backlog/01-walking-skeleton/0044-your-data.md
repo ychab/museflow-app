@@ -66,3 +66,55 @@ Never the word "compliant", nor a legal text: it informs relatives.
   anything.
 - The page reads in the three languages, and says how to have the account deleted and what stays after it.
 - No sentence of the page contradicts the backend's privacy page.
+
+## Review
+Five reviewers against `origin/wave/1`, one pass. None ran again: the fixes are small and reshape nothing. `pnpm check`,
+`pnpm build` and `pnpm test` are green after them.
+
+| Reviewer | Verdict | Findings | Fixed |
+|---|---|---|---|
+| architecture | pass | 2 info | 2 |
+| security | pass | 1 info | 1, by a check |
+| test | changes needed | 1 blocker, 1 warning, 5 info | 4, 3 rejected |
+| ux | changes needed | 1 blocker, 1 warning, 2 info | 4 |
+| docs | pass | 4 info | 4 |
+
+What was fixed (a finding made by two reviewers counts for each):
+- **Blocker:** an email typed at the registration was lost by following the new link. It is now kept for the tab as it is
+  typed, apart from the address already sent, and forgotten when a session opens or ends.
+- **Blocker:** no test held the French page to the accepted text. One now compares the whole screen with the text of the
+  wireframe.
+- **Warnings:** a test found the back link by its CSS class; in Spanish, "alojamiento" read as lodgings.
+- **Info:** "Pero tranquilo" addressed a man; the titles of the details are now headings; the walk-through names the screens
+  open logged in or not; a test name, `tests/AGENTS.md` and `try-it.md` are clearer.
+
+**Checked by hand, once:**
+- The backend's privacy page, on its `main`, against the three languages: no sentence contradicts it. The reviewers could
+  only check against the ticket or the pinned commit.
+- "Without scrolling" at 390 x 844, in the three languages: the last essential ends at 660 px at most, the bar of a logged-in
+  user starts at 779 px. The test checks English, logged out.
+
+**Choices of the owner:** none of the findings needs a decision.
+
+### Rejected findings
+- **The 412 x 915 phone of the logged-in test hides a refusal of the accessibility check** (test, info): what is refused is
+  a folded title half under the bar at the top of the scroll, which one scroll frees. The test and `tests/AGENTS.md` say why.
+- **The English unit test repeats the visitor's journey** (test, info): it is one row of a table that reads the same facts in
+  the three languages; without it the table would skip one.
+- **No test of `/privacy` failing to load with the menu kept** (test, info): no link in the app leads to the page once logged
+  in, so the journey that would fail cannot be walked. It can be with the line of the Account (0060).
+
+## How to test by hand
+`pnpm qa`, then http://127.0.0.1:3000. The account is `ada@example.com` / `fictional-password`. Emails:
+http://127.0.0.1:8035 (none needed here). Logs: `pnpm qa:logs`.
+
+1. Logged out, open "Create an account". Under the fields, you read that an AI will read what you listen to.
+2. Type any email, then follow "What happens to your data". "Your data" opens; in a phone window (390 x 844), its four
+   essentials show without scrolling.
+3. Unfold each detail: its text shows.
+4. Follow "Create an account" at the top: the email you typed is still there.
+5. Change the language to French, open the page again: it reads as the text you accepted.
+6. Log in, then open http://127.0.0.1:3000/privacy: the same page, the four entries with Account marked, and a link back
+   to the Account.
+
+`pnpm qa:down` when you are done.
