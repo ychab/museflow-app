@@ -124,6 +124,27 @@ With `pnpm loop all`, they come once, after the last ticket.
   box wrote where it should not. The wave did not move, so `/wave <N> read` would not see them: ask Claude the sentence that the
   loop prints.
 
+## Test a part before the end
+
+You need not wait for the whole wave. While the loop waits for your quota, or whenever you like, `/qa <N>` in Claude prepares the
+test of what is finished (not to be confused with `pnpm qa`, which starts the app).
+
+```mermaid
+flowchart LR
+  cut["/qa 1<br/>Claude proposes where to cut,<br/>and reads the diff"] --> test["you test<br/>on the branch qa/1-…"]
+  test -- "something to change" --> fix["/qa 1<br/>small defects fixed there,<br/>the rest becomes tickets"] --> test
+  test -- "all good" --> pr["/pr 1<br/>the pull request"] --> merge["you merge"] --> back["/post-merge<br/>main goes back into the wave"]
+  back --> loop["pnpm loop all"]
+```
+
+- **A part is all that comes before one finished ticket.** A ticket under way is never in it. One in the middle can't be left out:
+  it is fixed, or the part waits.
+- **The loop may go on meanwhile:** the part has its own branch. But it shares your quota, and `/post-merge` is refused until it
+  is stopped. Ctrl+C stops it, even in the middle of a ticket; `pnpm loop all` resumes there.
+- **One part at a time**, and `/wave <N>` still ends the wave, with what is left.
+
+The decision: [ADR 0028](../adr/0028-wave-merged-in-parts.md).
+
 ## The end of a wave
 
 When no ticket of the wave is ready nor waits for you, the loop asks you to type `/wave <N>` in Claude. From there, each step ends with what

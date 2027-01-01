@@ -9,6 +9,8 @@ rather than forcing it.
 
 Then:
 
-- Except for a wave, whose tickets are already `done`, the merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
+- Except for a wave or a part of one (`qa/<N>-…`), whose tickets are already `done`, the merged ticket is still in `review`: the first commit of the next ticket sets it to `done`, in its file and in
   `STATUS.md`.
-- Tell the owner the next ticket, from `STATUS.md`, and wait for his go. Change no file on the base.
+- After a part, the script also merged `main` into the wave. If it could not, it says what to do. Then the next step is `pnpm loop all`,
+  the owner's to type, or `/wave <N>` if no ticket of the wave is left.
+- Otherwise, tell the owner the next ticket, from `STATUS.md`, and wait for his go. Change no file on the base.

@@ -186,6 +186,7 @@ after_merge() {
     if [[ -n $ready ]]; then
         printf 'Your turn, the tickets of %s that are ready:\n%s' "$wanted" "$ready"
         printf '    # or all of them, one after the other:\n    pnpm loop all\n'
+        printf '    # to test what is done already, in Claude: /qa %s\n' "${wanted#wave/}"
         printf '    # once the wave is complete, in Claude:\n    /wave %s\n' "${wanted#wave/}"
     fi
     if ((${#waiting[@]})); then
@@ -701,6 +702,7 @@ wait_for_window() {
     local left=$((until - $(date +%s)))
     ((left > 0)) || return 1
     printf '\nThe 5 hours are past %s%%: the next ticket waits until %s\n' "$window_floor" "$(date -d "@$until" +'%F %R')"
+    echo "Meanwhile, you can test what is done. In Claude: /qa ${target#wave/}"
     echo "$until" >"$paused"
     # Without the lock: a killed loop must not leave it held. Ctrl+C ends it, a `kill` of the script alone waits for its end
     sleep "$((left + 5))" 7>&-

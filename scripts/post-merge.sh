@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Once the pull request of the current branch is merged: back on its base, up to date, the branch deleted. GitHub
-# deletes the remote branch by itself (a setting of the repository).
+# deletes the remote branch by itself (a setting of the repository). After a part of a wave, `main` also goes back into the
+# wave, with what the owner had fixed (ADR 0028).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -37,3 +38,16 @@ git pull --quiet --ff-only || {
 # Merged by squash or rebase, its commits have new IDs: git can't see it merged, hence -D
 git branch --quiet -D "$branch"
 echo "On $base at $(git log --oneline -1), $branch deleted"
+
+[[ $branch =~ ^qa/([0-9]+)- ]] || exit 0
+wave=wave/${BASH_REMATCH[1]}
+# Nothing of the wave is left out of its base: the loop starts it again from there
+! git merge-base --is-ancestor "refs/heads/$wave" "$base" || exit 0
+# Without a checkout: what the box wrote since the cut was not read, and may run here (ADR 0025)
+tree=$(git merge-tree --write-tree --no-messages "refs/heads/$wave" "$base") || {
+    echo "$wave conflicts with $base and did not move. In Claude: \`/wave ${wave#wave/} read\`, then ask it to merge $base into $wave" >&2
+    exit 1
+}
+old=$(git rev-parse "refs/heads/$wave")
+git update-ref "refs/heads/$wave" "$(git commit-tree "$tree" -p "$old" -p "$base" -m "Merge $base into $wave")" "$old"
+echo "$base merged into $wave"

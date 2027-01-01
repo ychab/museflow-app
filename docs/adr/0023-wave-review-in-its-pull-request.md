@@ -2,7 +2,7 @@
 title: "0023. A wave is reviewed in its pull request"
 ---
 
-- **Status:** Accepted, amended by [0025](0025-claude-reads-what-leaves-the-box.md) (the read before the tests)
+- **Status:** Accepted, amended by [0025](0025-claude-reads-what-leaves-the-box.md) (the read before the tests) and [0028](0028-wave-merged-in-parts.md) (a wave may reach `main` in parts)
 - **Date:** 2026-12-28
 - **Decided by:** owner
 
