@@ -27,12 +27,13 @@ flowchart LR
 
 | Command | What it does |
 |---|---|
-| `pnpm loop` | lists the tickets that are left: ready, or why not |
+| `pnpm loop` | shows these commands |
+| `pnpm loop tree` | what is left, each ticket under what it waits for, the running one marked |
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
 | `pnpm loop all` | runs the ready tickets of a wave one after the other, under a [cap](#several-tickets-in-a-row) on your week and your 5 hours |
 | `pnpm loop all 5` | the same, but past 80% of the week it stops after 5 points instead of 10. Under 80%, the number changes nothing |
-| `pnpm loop status` | the step it is at, and what the last tickets used |
 | `pnpm loop watch` | live, in a terminal you leave open: does it run, on what, what comes next. Not the tokens used |
+| `pnpm loop usage` | what the tickets used |
 
 In its own terminal, a session of Claude says nothing until it ends, ten minutes or more for a long review. To know that the
 loop is not stuck, open `pnpm loop watch` in another one.
@@ -53,6 +54,23 @@ stops the loop and its box.
 - **`Next` is a forecast**, as if every ticket were merged. A blocked ticket, or your quota, may change it.
 - **The duration of a ticket** is that of its last launch, its waits for your quota included. It is missing for the tickets that ran before
   this screen existed.
+
+## The tree
+
+```text
+wave/1
+✔  0001  A first screen
+▶  ├─ 0002  A second one   ◀ review, 12 min
+   │  └─ 0004  What needs both   +0003
+●  └─ 0003  A third one
+
+Outside these waves: 0005
+For you: 0006
+```
+
+`pnpm loop tree` shows the open waves. Under them: the tickets of an epic that you have not accepted into a wave, then yours
+from the other waves. A ticket is drawn once, under the longest chain it waits for: after `+` come the others
+it still waits for. The done tickets stay, to show how far the wave is. It is a picture of the moment: `watch` is the live one.
 
 ## Several tickets in a row
 
@@ -75,7 +93,7 @@ flowchart LR
 - **The 5 hours:** the same rule, but the loop waits for the reset before the next ticket, then goes on.
 - Your own sessions count too. Both are looked at between two tickets: the last one may go past them.
 - **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
-  For both waits, `pnpm loop status` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
+  For both waits, `pnpm loop watch` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
 - **Leave the lid open:** the laptop does not fall asleep by itself meanwhile, but a closed lid still puts it to sleep.
 - `/post-merge`, the trial of the loop and a second `pnpm loop all` are refused until the last ticket ends. A ticket you name
   meanwhile waits for the current one only.

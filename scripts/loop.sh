@@ -2,11 +2,12 @@
 # The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026). It runs on the host; the
 # sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
-#   pnpm loop             the tickets that are ready, and why the others are not
+#   pnpm loop             these commands (--help, help)
+#   pnpm loop tree        what is left, each ticket under what it waits for (loop-tree.sh)
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
 #   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
-#   pnpm loop status      where it is, and what the last ones used
 #   pnpm loop watch       live: does it run, on what, what comes next (loop-watch.sh)
+#   pnpm loop usage       what the tickets used
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -773,21 +774,22 @@ waits_until() {
     ((until <= $(date +%s))) || echo ", waits for your usage limit until $(date -d "@$until" +'%F %R')"
 }
 
-status() {
-    local file at
-    if [[ -f $running ]] && ! flock --nonblock "$logs/lock" true; then
-        echo "Running: $(<"$running")$(waits_until "$(<"$running")")"
-    else
-        local until=''
-        [[ ! -f $paused ]] || flock --nonblock "$all_lock" true || until=$(<"$paused")
-        echo "Running: nothing${until:+, \`all\` waits for the 5 hours until $(date -d "@$until" +'%F %R')}"
-    fi
-    for file in "$logs"/*/step; do
-        [[ -f $file ]] || continue
-        at=$(dirname "$file")
-        echo "$(basename "$at"): at $(<"$file") since $(date -r "$file" +'%F %R')"
-    done
-    [[ ! -f $logs/usage.csv ]] || { echo && column -s, -t "$logs/usage.csv"; }
+usage_report() {
+    [[ -f $logs/usage.csv ]] || { echo "No ticket has ended yet" && return; }
+    column -s, -t "$logs/usage.csv"
+}
+
+help() {
+    cat <<'TEXT'
+pnpm loop <command>
+
+  See     tree          what is left, and in which order
+          watch         what happens, live
+          usage         what it cost
+
+  Run     <NNNN>        one ticket, or resume it                 spends your quota
+          all [<cap>]   the ready tickets, one after the other   spends your quota
+TEXT
 }
 
 # Read by the steps and by `finish`, which runs once `run` has ended
@@ -795,13 +797,22 @@ id='' step='' before='' outcome=stopped told='' copies='' your_turn='' reason=''
 # Set by the forecast of `watch` alone: not by what the shell of the owner exports
 assumed='' pool=''
 case ${1:-} in
-    '') list ;;
+    '' | help | --help | -h) help ;;
+    tree)
+        # shellcheck source=scripts/loop-watch.sh
+        source "$from/loop-watch.sh"
+        # shellcheck source=scripts/loop-tree.sh
+        source "$from/loop-tree.sh"
+        tree
+        ;;
     all) all "${2:-}" ;;
-    status) status ;;
+    usage) usage_report ;;
     watch)
         # shellcheck source=scripts/loop-watch.sh
         source "$from/loop-watch.sh"
         watch_loop
         ;;
-    *) id=$1 && run ;;
+    # `run` says what a ticket looks like
+    [0-9]*) id=$1 && run ;;
+    *) help >&2 && exit 1 ;;
 esac

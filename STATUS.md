@@ -3,9 +3,9 @@
 Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop watch`.
 
 - **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
-- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026); 0034, 0020, 0039, 0042 and 0043 went through it; its 80% floors are done (0089), its live screen is in review (0090)
+- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026); 0034, 0020, 0039, 0042 and 0043 went through it; its 80% floors are done (0089), its live screen is in review (0090), its tree too (0091)
 - **Running:** nothing
-- **Waiting for the owner:** the launch of wave 1; one ticket followed with `pnpm loop watch` (0090); the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project
+- **Waiting for the owner:** the launch of wave 1; one ticket followed with `pnpm loop watch` (0090), the tree read once with `pnpm loop tree` (0091); the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
