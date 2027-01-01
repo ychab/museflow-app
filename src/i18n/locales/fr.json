@@ -49,11 +49,31 @@
     },
     "newLink": "Recevoir un nouveau lien"
   },
+  "nav": "Menu principal",
+  "discover": {
+    "title": "Découvrir"
+  },
+  "rate": {
+    "title": "Noter",
+    "empty": {
+      "title": "Rien à noter pour l'instant",
+      "text": "Vous noterez ici les titres de vos playlists, de 0 à 10. Il vous manque d'abord votre historique Spotify."
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "empty": {
+      "title": "Votre portrait musical",
+      "text": "Vos époques, vos genres, la façon dont votre goût a bougé. Il se dessine à partir de votre historique Spotify, qui manque encore."
+    }
+  },
   "account": {
     "title": "Compte",
-    "back": "Découvrir",
     "email": "Email",
     "logout": "Se déconnecter"
+  },
+  "history": {
+    "import": "Importer mon historique"
   },
   "loading": "Chargement",
   "pending": "Un instant…",

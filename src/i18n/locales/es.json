@@ -49,11 +49,31 @@
     },
     "newLink": "Recibir un enlace nuevo"
   },
+  "nav": "Menú principal",
+  "discover": {
+    "title": "Descubrir"
+  },
+  "rate": {
+    "title": "Puntuar",
+    "empty": {
+      "title": "Nada que puntuar por ahora",
+      "text": "Aquí puntuarás las canciones de tus playlists, de 0 a 10. Primero falta tu historial de Spotify."
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "empty": {
+      "title": "Tu retrato musical",
+      "text": "Tus épocas, tus géneros, cómo ha cambiado tu gusto. Se dibuja a partir de tu historial de Spotify, que todavía falta."
+    }
+  },
   "account": {
     "title": "Cuenta",
-    "back": "Descubrir",
     "email": "Correo electrónico",
     "logout": "Cerrar sesión"
+  },
+  "history": {
+    "import": "Importar mi historial"
   },
   "loading": "Cargando",
   "pending": "Un momento…",

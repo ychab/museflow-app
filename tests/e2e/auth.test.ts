@@ -41,7 +41,7 @@ test("a visitor registers through the link of the email, logs out, and logs in a
 
   await page.getByLabel("Password").fill(account.password);
   await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAGLINE);
+  await expect(page.getByText(TAGLINE)).toBeVisible();
 
   await page.getByRole("link", { name: "Account" }).click();
   await expect(page.getByText(account.email)).toBeVisible();
@@ -50,7 +50,7 @@ test("a visitor registers through the link of the email, logs out, and logs in a
   await expect(page).toHaveURL("/login");
 
   await logIn(page, account);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(TAGLINE);
+  await expect(page.getByText(TAGLINE)).toBeVisible();
 });
 
 test("a user who opens a screen logs in, lands on it, and stays logged in after a reload", async ({ page }) => {

@@ -14,6 +14,8 @@ export function createAppRouter(history?: RouterHistory) {
     routeTree,
     defaultErrorComponent: ScreenError,
     defaultNotFoundComponent: NotFoundScreen,
+    // An unknown address takes the whole screen: under an entry's address, it would otherwise show inside its frame.
+    notFoundMode: "root",
     ...(history && { history }),
   });
 }

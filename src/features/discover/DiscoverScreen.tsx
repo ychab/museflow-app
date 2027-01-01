@@ -1,18 +1,15 @@
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { Heading } from "../../ui/Heading.tsx";
+import { Screen } from "../../ui/Screen.tsx";
 
 export function DiscoverScreen() {
   const { t } = useTranslation();
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6">
-      <Heading title={t("shell.tagline")} />
-      {/* Until the bar of the five entries (ADR 0015), which comes with wave 1. */}
-      <Link to="/account" className="flex min-h-11 items-center underline underline-offset-4">
-        {t("account.title")}
-      </Link>
-    </main>
+    <Screen>
+      <Heading title={t("discover.title")} isEntry />
+      <p className="flex flex-1 items-center justify-center text-center text-xl text-balance">{t("shell.tagline")}</p>
+    </Screen>
   );
 }

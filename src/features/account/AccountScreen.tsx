@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { buttonStyle } from "../../ui/buttonStyle.ts";
@@ -16,8 +15,8 @@ export function AccountScreen() {
   const { logOut, isPending } = useLogout();
 
   return (
-    <Screen back={<Link to="/">{t("account.back")}</Link>}>
-      <Heading title={t("account.title")} />
+    <Screen>
+      <Heading title={t("account.title")} isEntry />
       {failure ? (
         <>
           <ErrorBlock failure={failure} />

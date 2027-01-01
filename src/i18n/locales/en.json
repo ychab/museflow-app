@@ -49,11 +49,31 @@
     },
     "newLink": "Get a new link"
   },
+  "nav": "Main menu",
+  "discover": {
+    "title": "Discover"
+  },
+  "rate": {
+    "title": "Rate",
+    "empty": {
+      "title": "Nothing to rate yet",
+      "text": "You will rate here the tracks of your playlists, from 0 to 10. First, your Spotify history is missing."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "empty": {
+      "title": "Your musical portrait",
+      "text": "Your eras, your genres, the way your taste has moved. It is drawn from your Spotify history, which is still missing."
+    }
+  },
   "account": {
     "title": "Account",
-    "back": "Discover",
     "email": "Email",
     "logout": "Log out"
+  },
+  "history": {
+    "import": "Import my history"
   },
   "loading": "Loading",
   "pending": "One moment…",
