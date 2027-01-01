@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type {
   TasteBuildJobResponse,
+  TasteProfileDataResponse,
   TasteProfileSummaryResponse,
   TrackHistoryImportJobResponse,
 } from "../../src/api/generated/museflow.schemas.ts";
@@ -74,6 +75,34 @@ function serveJobs(...jobs: (TasteBuildJobResponse | TrackHistoryImportJobRespon
 
 function serveProfiles(...profiles: TasteProfileSummaryResponse[]) {
   server.use(mock.get(`${API}/taste-profiles`, () => HttpResponse.json({ items: profiles })));
+}
+
+/** A profile in full, whose portrait the AI left empty but for what is given. */
+function serveReading(
+  drawn: Partial<TasteProfileDataResponse> = {},
+  summary: Partial<TasteProfileSummaryResponse> = {},
+) {
+  const asked: unknown[] = [];
+  server.use(
+    mock.get(`${API}/taste-profiles/:name`, ({ params }) => {
+      asked.push(params.name);
+      return HttpResponse.json({
+        ...profile(summary),
+        profile: {
+          taste_timeline: [],
+          core_identity: {},
+          current_vibe: {},
+          personality_archetype: null,
+          life_phase_insights: [],
+          musical_identity_summary: null,
+          behavioral_traits: {},
+          discovery_style: null,
+          ...drawn,
+        },
+      });
+    }),
+  );
+  return asked;
 }
 
 /** What the AI drew: a null is a part it left empty. */
@@ -387,12 +416,123 @@ test("a profile left unfinished is not said to be paused while the jobs cannot b
   expect(screen.queryByRole("button", { name: /Continue the build/ })).not.toBeInTheDocument();
 });
 
-test("of two finished profiles, the default one is shown", async () => {
-  serveProfiles(profile({ is_default: false, title: "Old Harbour" }), profile({ title: "Quiet Orchard" }));
+test("of two finished profiles, the default one is read, even when it is the older", async () => {
+  // The newest first.
+  serveProfiles(
+    profile({ name: "old-harbour", is_default: false, created_at: "2027-01-01T11:00:00Z" }),
+    profile({ name: "quiet-orchard", created_at: "2026-06-01T11:00:00Z" }),
+  );
+  const asked = serveReading({ personality_archetype: "The Patient Explorer" }, { title: "Quiet Orchard" });
 
   openApp("/profile");
 
-  expect(await screen.findByText("Quiet Orchard")).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 2, name: "The Patient Explorer" })).toBeVisible();
+  expect(screen.getByText(/^Quiet Orchard · Default · 120 tracks · January 1$/)).toBeVisible();
+  expect(asked).toEqual(["quiet-orchard"]);
+});
+
+const era = {
+  era_label: "The jazz turn",
+  started_on: "2021-03-01",
+  ended_on: "2023-12-31",
+  technical_fingerprint: {
+    energy: 0.4,
+    acousticness: 0.6,
+    rhythmic_complexity: 0.4,
+    atmospheric: 0.8,
+    instrumentalness: 0.3,
+  },
+  dominant_moods: [] as string[],
+};
+
+test("a profile with holes shows what the AI filled, and no empty title", async () => {
+  serveProfiles(profile());
+  serveReading({ taste_timeline: [era] });
+
+  openApp("/profile");
+
+  // Without an archetype, the title of the profile takes its place.
+  expect(await screen.findByRole("heading", { level: 2, name: "Night Harbour" })).toBeVisible();
+  expect(screen.getByText(/^Default · 120 tracks/)).toBeVisible();
+  expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
+    "Night Harbour",
+    "Your eras",
+  ]);
+  expect(screen.getByText("The jazz turn")).toBeVisible();
+  expect(screen.getByText("Mar 2021 – Dec 2023")).toBeVisible();
+  expect(screen.queryByText(/way of discovering/)).not.toBeInTheDocument();
+});
+
+test("an era is said in its own months, wherever the device is", async () => {
+  vi.stubEnv("TZ", "America/Los_Angeles");
+  serveProfiles(profile());
+  serveReading({ taste_timeline: [era] });
+
+  openApp("/profile");
+
+  expect(await screen.findByText("Mar 2021 – Dec 2023")).toBeVisible();
+});
+
+test.each([
+  { language: "en", genre: "Alternative rock", mood: "Peaceful · Dark" },
+  { language: "fr", genre: "Rock alternatif", mood: "Paisible · Sombre" },
+  { language: "es", genre: "Rock alternativo", mood: "Apacible · Oscuro" },
+])("genres and moods are named in $language, the heaviest genre first", async ({ language, genre, mood }) => {
+  await i18n.changeLanguage(language);
+  serveProfiles(profile());
+  serveReading({
+    current_vibe: { "sea shanty": 0.2, "alternative-rock": 0.9, constructor: 0.1 },
+    taste_timeline: [{ ...era, dominant_moods: ["peaceful", "dark"] }],
+  });
+
+  openApp("/profile");
+
+  expect(await screen.findByText(mood)).toBeVisible();
+  const genres = screen.getAllByRole("listitem").filter((item) => item.closest("main ul"));
+  // A genre the app does not know shows as it is.
+  expect(genres.map((item) => item.textContent)).toEqual([genre, "sea shanty", "constructor"]);
+});
+
+test("everything the AI wrote is shown as text only", async () => {
+  serveProfiles(profile());
+  serveReading({
+    personality_archetype: "<b>archetype</b>",
+    musical_identity_summary: "<b>summary</b>",
+    discovery_style: "<b>discovery</b>",
+    life_phase_insights: ["<b>insight</b>"],
+    core_identity: { "<b>genre</b>": 1 },
+    taste_timeline: [{ ...era, era_label: "<b>era</b>", dominant_moods: ["<b>mood</b>"] }],
+  });
+
+  openApp("/profile");
+
+  expect(await screen.findByRole("heading", { level: 2, name: "<b>archetype</b>" })).toBeVisible();
+  for (const text of ["summary", "discovery", "insight", "genre", "era", "mood"]) {
+    expect(screen.getByText(`<b>${text}</b>`), text).toBeVisible();
+  }
+});
+
+test("the profile leads to a new playlist, and says that it costs", async () => {
+  serveProfiles(profile());
+  serveReading();
+
+  openApp("/profile");
+
+  const link = await screen.findByRole("link", { name: /New playlist/ });
+  expect(link).toHaveAttribute("href", "/playlists/new");
+  expect(link).toHaveAccessibleName(/uses your AI budget/);
+});
+
+test("a portrait that cannot be read is said on the profile, and can be asked again", async () => {
+  serveProfiles(profile());
+  serve(defineFixture("tasteProfileGet", respond(403, problem(403, "account_inactive"))));
+  openApp("/profile");
+  expect(await screen.findByRole("alert")).toHaveTextContent("This account is disabled. Please contact the team.");
+  serveReading({ personality_archetype: "The Patient Explorer" });
+
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+  expect(await screen.findByRole("heading", { level: 2, name: "The Patient Explorer" })).toBeVisible();
 });
 
 test.each([
@@ -446,6 +586,7 @@ test("the end of a build watched on the profile is announced", async () => {
 
   serveJobs(buildJob({ status: "done", result: { name: "night-harbour", tracks_count: 120 } }));
   serveProfiles(profile());
+  serveReading();
   // As when the window gets the focus back.
   fireEvent(window, new Event("visibilitychange"));
 
@@ -453,6 +594,7 @@ test("the end of a build watched on the profile is announced", async () => {
 });
 
 test("a build that is done is not said to be paused when the profiles cannot be read again", async () => {
+  serveReading();
   serveProfiles(profile({ status: "building" }));
   serveJobs(buildJob());
   openApp("/profile");
@@ -462,7 +604,7 @@ test("a build that is done is not said to be paused when the profiles cannot be 
   serve(defineFixture("tasteProfileList", respond(403, problem(403, "account_inactive"))));
   fireEvent(window, new Event("visibilitychange"));
 
-  expect(await screen.findByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 2, name: "Night Harbour" })).toBeVisible();
 });
 
 test("a ready profile is announced on Discover with what the AI drew, shown as text only", async () => {
@@ -487,7 +629,8 @@ test("a ready profile whose portrait is empty is still announced", async () => {
 });
 
 test("the title typed by the user is shown as text only", async () => {
-  serveProfiles(profile({ title: "<img src=x onerror=alert(1)>" }));
+  serveProfiles(profile());
+  serveReading({}, { title: "<img src=x onerror=alert(1)>" });
 
   openApp("/profile");
 
@@ -603,22 +746,24 @@ test("a build that failed for good is said on Discover, with how to start again"
 });
 
 test("a profile finished by other means after its build failed is ready", async () => {
+  serveReading();
   serveJobs(stopped("taste_build_paused"));
   serveProfiles(profile());
 
   openApp("/profile");
 
-  expect(await screen.findByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 2, name: "Night Harbour" })).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
 test("a build that is done is ready, even when the profiles still say it is being built", async () => {
+  serveReading();
   serveProfiles(profile({ status: "building" }));
   serveJobs(buildJob({ status: "done", result: { name: "night-harbour", tracks_count: 120 } }));
 
   openApp("/profile");
 
-  expect(await screen.findByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 2, name: "Night Harbour" })).toBeVisible();
 });
 
 test("a build paused by the budget is not said to be able to go on while the budget cannot be read", async () => {
@@ -659,4 +804,21 @@ test("the focus stays with a build that went on, until it is ready", async () =>
   fireEvent(window, new Event("visibilitychange"));
 
   await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Your profile is ready" })).toHaveFocus());
+});
+
+test("the focus goes to the portrait of a build that went on from the profile", async () => {
+  serveJobs(stopped("taste_build_paused"));
+  serveBuild();
+  serveReading({ personality_archetype: "The Patient Explorer" });
+  openApp("/profile");
+  const button = await screen.findByRole("button", { name: /Continue the build/ });
+  button.focus();
+  fireEvent.click(button);
+  await vi.waitFor(() => expect(screen.getByRole("heading", { name: "Your profile is being built" })).toHaveFocus());
+
+  serveJobs(buildJob({ status: "done", result: { name: "night-harbour", tracks_count: 120 } }));
+  serveProfiles(profile());
+  fireEvent(window, new Event("visibilitychange"));
+
+  await vi.waitFor(() => expect(screen.getByRole("heading", { name: "The Patient Explorer" })).toHaveFocus());
 });

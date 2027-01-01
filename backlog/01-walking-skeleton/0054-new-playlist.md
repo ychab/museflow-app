@@ -24,7 +24,8 @@ Wireframes: [`V1-NouvellePlaylist`](wireframes/V1-NouvellePlaylist.dc.html), [`V
 
 The button is `PaidButton` (`ui/PaidButton.tsx`, or `Form` with its `paid` prop). The route hands it `renewsAt` with
 `features/budget/Renewal.tsx`, as `/profile/build` does. "Create my first playlist", on a ready Discover
-(`features/discover/ReadyProfile.tsx`, 0052), already leads to `/playlists/new` by a plain string: make it a typed link.
+(`features/discover/ReadyProfile.tsx`, 0052), already leads to `/playlists/new` by a plain string, as "New playlist" at the bottom of the profile does
+(`features/profile/Portrait.tsx`, 0053): make both typed links.
 
 ## Done when
 - An e2e test asks for a playlist, reloads during the making, and reaches `/playlists/:id`.

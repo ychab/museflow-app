@@ -28,3 +28,12 @@ export function formatDaysAgo(date: string, language: string) {
   const days = (calendarDay(new Date(date)) - calendarDay(new Date())) / 86_400_000;
   return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(days, "day");
 }
+
+/** The months from one day of the API to another, as "Jan 2024 – Dec 2026". */
+export function formatMonths(from: string, to: string, language: string) {
+  // A day without a time is read as midnight UTC: said in another zone, the 1st could fall in the month before.
+  return new Intl.DateTimeFormat(language, { month: "short", year: "numeric", timeZone: "UTC" }).formatRange(
+    new Date(from),
+    new Date(to),
+  );
+}

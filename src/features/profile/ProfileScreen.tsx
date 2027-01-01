@@ -12,7 +12,9 @@ import { ProfileIcon } from "../../ui/icons.tsx";
 import { LoadError } from "../../ui/LoadError.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { useFocusAfterStop } from "../../ui/useFocusAfterStop.ts";
+import { useProfile } from "./data/useProfile.ts";
 import { useProfileBuild } from "./data/useProfileBuild.ts";
+import { Portrait } from "./Portrait.tsx";
 
 type Props = {
   /** How to go on with a build that stopped. */
@@ -22,29 +24,29 @@ type Props = {
 export function ProfileScreen({ stoppedAction }: Props) {
   const { t } = useTranslation();
 
+  const profileBuild = useProfileBuild();
+
   return (
-    <Screen>
+    // A portrait is long: a page to read.
+    <Screen isReading={profileBuild.build?.state === "ready"}>
       <Heading title={t("profile.title")} isEntry />
-      <Content stoppedAction={stoppedAction} />
+      <Content {...profileBuild} stoppedAction={stoppedAction} />
     </Screen>
   );
 }
 
-function Content({ stoppedAction }: Props) {
+function Content({ build, hasHistory, failure, retry, stoppedAction }: Props & ReturnType<typeof useProfileBuild>) {
   const { t } = useTranslation();
-  const { build, hasHistory, failure, retry } = useProfileBuild();
-  const title = useFocusAfterStop(build?.state);
+  const portrait = useProfile(build?.state === "ready" ? build.name : undefined);
+  // The title of a ready profile comes with its portrait, which is read after the end of the build.
+  const title = useFocusAfterStop(build?.state === "ready" && !portrait.profile ? "reading" : build?.state);
   // An end is announced only to who saw the build under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (build?.state === "running" && !hasRun) setHasRun(true);
 
   // A later reading that fails leaves what is already there.
   if (!build) {
-    return failure ? (
-      <LoadError failure={failure} retry={retry} />
-    ) : (
-      <output aria-label={t("loading")} className="block h-52 rounded-3xl bg-line" />
-    );
+    return failure ? <LoadError failure={failure} retry={retry} /> : <Loading />;
   }
 
   const ended =
@@ -70,12 +72,13 @@ function Content({ stoppedAction }: Props) {
           {stoppedAction(build)}
         </div>
       ) : build.state === "ready" ? (
-        <div className="flex flex-1 flex-col justify-center gap-2 text-center">
-          <h2 ref={title} tabIndex={-1} className="text-2xl font-extrabold text-balance outline-none">
-            {ended}
-          </h2>
-          <p className="text-soft wrap-anywhere">{build.title}</p>
-        </div>
+        portrait.profile ? (
+          <Portrait profile={portrait.profile} title={title} />
+        ) : portrait.failure ? (
+          <LoadError failure={portrait.failure} retry={portrait.retry} />
+        ) : (
+          <Loading />
+        )
       ) : (
         <EmptyState
           icon={<ProfileIcon />}
@@ -89,6 +92,12 @@ function Content({ stoppedAction }: Props) {
       )}
     </>
   );
+}
+
+function Loading() {
+  const { t } = useTranslation();
+
+  return <output aria-label={t("loading")} className="block h-52 rounded-3xl bg-line" />;
 }
 
 function BuildAnnouncement({ step }: { step: BuildStep }) {
