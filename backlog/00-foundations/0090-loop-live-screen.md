@@ -4,7 +4,7 @@ title: "A live screen for the loop"
 epic: 00-foundations
 status: review
 owner_only: true
-depends_on: ["0036"]
+depends_on: ["0036", "0066"]
 decisions: []
 ---
 

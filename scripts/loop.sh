@@ -6,7 +6,7 @@
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
 #   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
 #   pnpm loop status      where it is, and what the last ones used
-#   pnpm loop watch       the same live, with what comes next (loop-watch.sh)
+#   pnpm loop watch       live: does it run, on what, what comes next (loop-watch.sh)
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -45,10 +45,10 @@ value() { awk -v key="$1:" '/^---$/ && ++fence == 2 { exit } $1 == key { sub(/^[
 
 ids() { grep -oE '[0-9]{4}' <<<"$1" || true; }
 
-# <ticket, or -> <event> [<detail>]
+# <ticket, or -> <event> [<detail>]. A screen that misses a line must not stop the loop, nor its cleanup
 note() {
     local detail=${3:-}
-    printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$2" "${detail//[$'\t\n']/ }" >>"$events"
+    printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$2" "${detail//[$'\t\n']/ }" >>"$events" || true
 }
 
 # <ref> <folder> <id>: the path of a ticket or of a decision
@@ -109,7 +109,7 @@ look_at() {
     [[ $(value status "$epic") =~ ^(accepted|running)$ ]] || { refusal="its epic is not accepted" && return; }
     for other in $(ids "$(value depends_on "$text")"); do
         # The forecast of `watch` takes the ones before it for done
-        [[ ${assumed:-} != *" $other "* ]] || continue
+        [[ $assumed != *" $other "* ]] || continue
         path=$(path_of "$ref" backlog "$other")
         [[ -n $path && $(value status "$(git show "$ref:$path")") == "done" ]] || { refusal="waits for $other" && return; }
     done
@@ -223,7 +223,7 @@ in_box() { box run bash -euo pipefail -c "$(cat)" in_box "$@" </dev/null 2> >(pl
 # --- What the owner sees ---
 
 # What comes from the box is not trusted: it could hide an order to the terminal
-plain() { tr -d '\000-\010\013-\037\177'; }
+plain() { tr -d '\000-\010\013-\037\177' | LC_ALL=C sed 's/\xc2[\x80-\x9f]//g'; }
 
 notify() {
     printf '\n%s\n' "$1"
@@ -607,6 +607,7 @@ run() {
 
     mkdir -p "$state"
     echo "$id" >"$running"
+    note "$id" run
     trap finish EXIT
     trap 'exit 130' INT TERM HUP
     wake_box
@@ -791,6 +792,8 @@ status() {
 
 # Read by the steps and by `finish`, which runs once `run` has ended
 id='' step='' before='' outcome=stopped told='' copies='' your_turn='' reason=''
+# Set by the forecast of `watch` alone: not by what the shell of the owner exports
+assumed='' pool=''
 case ${1:-} in
     '') list ;;
     all) all "${2:-}" ;;

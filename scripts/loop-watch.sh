@@ -34,7 +34,8 @@ noted() {
 times() {
     [[ -f $events ]] || { echo "0 0" && return; }
     awk -F'\t' -v id="$1" '$2 != id { next }
-        $3 == "step" { if (!start) start = $1; next }
+        $3 == "run" { start = $1; next }
+        $3 == "step" { next }
         { took = start ? $1 - start : 0; start = 0 }
         END { print start + 0, took + 0 }' "$events"
 }
@@ -58,20 +59,24 @@ ending() {
     esac
 }
 
+# <step> <log> <gates.log>: a session of Claude is at work, and not a command. The gates empty their log when they start, and
+# a session writes after them if it has to fix them
+in_session() { [[ $1 =~ ^(implement|review)$ || ($1 == gates* && $2 -nt $3) ]]; }
+
 # <ticket>: the last thing that Claude, or a reviewer, started
 last_action() {
-    local log
-    log=$(session_log "$1")
-    # Emptied when the gates start, and the session writes after it if it has to fix them
-    if [[ -z $log || $logs/$1/gates.log -nt $log ]] && [[ $(<"$logs/$1/step") == gates* ]]; then
-        echo "pnpm check, build, test" && return
+    local log step
+    log=$(session_log "$1") step=$(<"$logs/$1/step")
+    if ! in_session "$step" "$log" "$logs/$1/gates.log"; then
+        [[ $step != gates* ]] || echo "pnpm check, build, test"
+        return 0
     fi
     [[ -n $log ]] || return 0
     tail -n 300 "$log" | jq -Rr --arg here "$PWD/" 'fromjson? | (
             select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")
             | .name + ": " + (.input | .description // .file_path // .command // .skill // .pattern // "" | tostring)
         ), (select(.subtype? == "task_progress") | "\(.subagent_type // "subagent"): \(.description)")
-        | gsub("cd [^ ;&]+ *(&&|;) *"; "") | gsub($here; "") | gsub("\\s+"; " ")' | tail -n 1
+        | gsub("cd [^ ;&]+ *(&&|;) *"; "") | gsub($here; "") | gsub("\\s+"; " ") | .[:200]' | tail -n 1
 }
 
 # <ticket> <step> <how long it has lasted>
@@ -98,7 +103,10 @@ bar() {
 # The last figures that Claude gave, whatever the ticket
 quotas() {
     local log figures week week_reset five five_reset cap base limit text=''
-    log=$(find "$logs" -mindepth 2 -maxdepth 2 -name '*.jsonl' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+    while read -r _ log; do
+        ! grep -q '"rate_limit_event"' "$log" || break
+        log=''
+    done < <(find "$logs"/[0-9]* -name '*.jsonl' -printf '%T@ %p\n' | sort -rn)
     [[ -n $log ]] || return 0
     figures=$(grep '"rate_limit_event"' "$log" | tail -n 1 | jq -Rr 'fromjson? | .rate_limit_info.unifiedWindows
         | [.seven_day, .five_hour] | map((.utilization * 100 | round), (.resetsAt | floor)) | join(" ")')
@@ -187,7 +195,7 @@ legend() {
     cat <<'TEXT'
 ● WORKING     a ticket runs, or the next one starts
 ◌ WAITING     a limit of your quota is near or reached: it goes on alone at the time shown
-▲ SILENT      nothing was written for 5 minutes, 30 outside of a session of Claude: look at the terminal of the loop
+▲ SILENT      nothing was written for 5 minutes, 30 when no session of Claude runs: look at the terminal of the loop
 ■ STOPPED     nothing runs, and why
 merged        in the wave           blocked   waits for you
 stopped       it resumes where it was, by `pnpm loop all` or `pnpm loop <NNNN>`
@@ -197,15 +205,17 @@ TEXT
 
 # <running ticket, or nothing>
 compose() {
-    local id=$1 step='' log seen=0 age limit state began title branch file
+    local id=$1 step='' log seen=0 age limit state began since title branch file
     if [[ -n $id ]]; then
         step=$(<"$logs/$id/step")
         log=$(session_log "$id")
-        for file in "$logs/$id/step" "$logs/$id/gates.log" $log; do
+        # Resumed, its files are those of the run before, until the box is ready
+        since=$(stat -c %Y "$logs/$id/step" "$running" | sort -n | tail -n 1)
+        for file in "$running" "$logs/$id/step" "$logs/$id/gates.log" $log; do
             [[ ! -f $file ]] || (($(stat -c %Y "$file") <= seen)) || seen=$(stat -c %Y "$file")
         done
         age=$(($(now) - seen)) limit=$silence_other
-        [[ ! $step =~ ^(implement|review)$ ]] || limit=$silence_session
+        ! in_session "$step" "$log" "$logs/$id/gates.log" || limit=$silence_session
         state=$(waits_until "$id")
         if [[ -n $state ]]; then
             state="◌ WAITING   ${state#, }"
@@ -223,19 +233,20 @@ compose() {
     fi
 
     printf 'MuseFlow loop %s   %s\n%s\n' "$(date +%R)" "$state" "$rule"
+    # In place of the rest: both are too high for a small terminal
+    [[ -z $help ]] || { legend && printf '%s\n? back   q quit (the loop goes on)\n' "$rule" && return; }
     [[ -z $before_it ]] || printf '%s\n\n' "$(beside Done <<<"$before_it")"
     if [[ -n $id ]]; then
         { read -r title && read -r branch; } <<<"$about_it"
         read -r began _ <<<"$(times "$id")"
         printf '▶ %-12s%s%s\n' "$id" "$title" "$( ((began == 0)) || echo "   $(lasted $(($(now) - began)))")"
-        printf '%14s%s\n' '' "$branch" '' "$(steps "$id" "$step" "$(lasted $(($(now) - $(stat -c %Y "$logs/$id/step"))))")"
+        printf '%14s%s\n' '' "$branch" '' "$(steps "$id" "$step" "$(lasted $(($(now) - since)))")"
         printf '%14snow: %s\n\n' '' "$(last_action "$id")"
     fi
     printf '%s\n\n' "$(beside Next <<<"${next_ones:-nothing is ready}")"
     quotas
     printf '%s\n' "$(beside 'Waits for you' <<<"${for_you:-nothing}")"
     echo "$rule"
-    [[ -z $help ]] || { legend && echo "$rule"; }
     echo "? legend   q quit (the loop goes on)"
 }
 
@@ -260,7 +271,7 @@ paint() {
         line=${line/▲ SILENT/$'\033[1;31m▲ SILENT\033[0m'}
         line=${line/■ STOPPED/$'\033[1;31m■ STOPPED\033[0m'}
         printf '%s\033[K\n' "$line"
-    done
+    done < <(head -n "$(($(tput lines) - 1))")
     printf '\033[J'
 }
 

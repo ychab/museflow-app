@@ -2,7 +2,7 @@
 title: "0022. The loop starts semi-automatic: one ticket per launch"
 ---
 
-- **Status:** Accepted, amended by [0025](0025-claude-reads-what-leaves-the-box.md) (who reads the changed files) and [0024](0024-loop-ready-tickets-under-a-cap.md) (several tickets per launch, the wait for the limit)
+- **Status:** Accepted, amended by [0025](0025-claude-reads-what-leaves-the-box.md) (who reads the changed files) and [0024](0024-loop-ready-tickets-under-a-cap.md) (several tickets per launch, the wait for the limit). The live state is also `pnpm loop watch` since ticket 0090
 - **Date:** 2026-12-28
 - **Decided by:** owner (the script and its steps are the agent's)
 
