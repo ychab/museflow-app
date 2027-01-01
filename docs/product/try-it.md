@@ -61,6 +61,13 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
   MUSEFLOW_BACKEND_CORS_ALLOW_ORIGINS='["http://127.0.0.1:3000"]'
   ```
 
+- To connect Spotify, the backend must accept the way back: `SPOTIFY_REDIRECT_URIS` (set by its `.envrc`, empty
+  otherwise) holds the app's address, which is also listed under "Redirect URIs" in your Spotify dashboard:
+
+  ```
+  SPOTIFY_REDIRECT_URIS='["http://127.0.0.1:3000/spotify/callback"]'
+  ```
+
 - Log out before switching between `pnpm qa` and `pnpm demo`: both open on the same address, so the browser keeps one
   session for the two.
 - Its emails are in its own Mailpit, `http://127.0.0.1:8025`, unless its `.env` names a real relay.
@@ -90,9 +97,10 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | On "Your AI budget" | a gauge for each capped period with when it starts again, in your time zone; Account marked, and a link back to it |
 | Log in as `grace@example.com` (same password), then open the budget | 100%, "Your budget is used up." |
 | Log in as `joan@example.com` (same password) | "Connect Spotify", without the entries; `/rate` and `/account` lead back to it, `/privacy` opens |
-| On "Connect Spotify", "Continue to Spotify" | the stack's fake Spotify agrees at once: Discover |
+| On "Connect Spotify", "Continue to Spotify" | the stack's fake Spotify agrees at once: Discover. `joan` stays connected until `pnpm qa:down` |
 | Logged in as `ada@example.com`, open `/connect`, then "Continue to Spotify" | connected again: Discover |
 | Open `/spotify/callback?error=access_denied`, logged in | "The connection did not go through", and "Try again", which leads back to Discover |
+| Logged in as `ada@example.com`, open `/spotify/callback` alone, as a reload on the way back does | Discover |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |
 | Register an address, open the link of its email, choose a password | logged in at once, on "Connect Spotify" |

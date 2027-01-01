@@ -1,7 +1,8 @@
 /** What the provider sends the browser back with: its secrets, or nothing to send when the access was not given. */
 export type Callback = { code: string; state: string } | "refused";
 
-// In memory only, for the time of the page: never stored, logged nor shown.
+// In memory only, for the time of the page: never stored, logged nor shown. It outlasts a login: should another user log
+// in, the API refuses it, as the state is bound to the user who started the connection.
 let callback: Callback | null = null;
 
 export function keepCallback(query: string) {

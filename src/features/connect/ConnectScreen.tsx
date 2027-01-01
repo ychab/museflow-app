@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
@@ -26,12 +26,15 @@ export function ConnectScreen({ failed, logout }: Props) {
   const { t } = useTranslation();
   const { connect, isPending, failure } = useConnectSpotify();
 
+  // The failure the user came back with stays until they act again.
+  const [hasTried, setHasTried] = useState(false);
+
   return (
     <Screen>
       <Heading title={t("connect.title")}>
         <p>{t("connect.intro")}</p>
       </Heading>
-      {failed && !failure && (
+      {failed && !hasTried && (
         <ErrorBlock title={t("connect.failed")} failure={{ code: failed, waitSeconds: null, fields: [] }} />
       )}
       <ul className="flex flex-col gap-5">
@@ -48,7 +51,14 @@ export function ConnectScreen({ failed, logout }: Props) {
       <p className="text-pretty text-soft">{t("connect.agreement")}</p>
       <div className="mt-auto flex flex-col gap-2 md:mt-0">
         {failure && <ErrorBlock failure={failure} />}
-        <PendingButton kind="main" isPending={isPending} onClick={connect}>
+        <PendingButton
+          kind="main"
+          isPending={isPending}
+          onClick={() => {
+            setHasTried(true);
+            connect();
+          }}
+        >
           {failed || failure ? t("error.retry") : t("connect.submit")}
         </PendingButton>
         {logout}

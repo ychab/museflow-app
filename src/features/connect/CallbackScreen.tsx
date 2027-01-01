@@ -16,7 +16,7 @@ export function CallbackScreen() {
 
   return (
     <Screen>
-      <Heading title={t("connect.title")}>
+      <Heading title={t("connect.completing")}>
         <p>
           <output>{t("pending")}</output>
         </p>

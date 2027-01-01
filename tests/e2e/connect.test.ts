@@ -7,6 +7,13 @@ import { expect, test } from "./test.ts";
 
 const AUTHORIZE = "http://127.0.0.1:8090/spotify/authorize*";
 
+// Discover shows for a moment even without Spotify, until the account is read: the Account's email tells them apart.
+async function expectConnected(page: Page, { email }: Account) {
+  await expect(page.getByRole("heading", { name: "Discover" })).toBeVisible();
+  await page.getByRole("link", { name: "Account" }).click();
+  await expect(page.getByText(email)).toBeVisible();
+}
+
 async function logIn(page: Page, { email, password }: Account) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
@@ -32,7 +39,7 @@ test("a user who refuses at Spotify reads what happened, and connects at the sec
   await expect(page.getByRole("alert")).toContainText("Access was refused or has expired.");
   await page.unroute(AUTHORIZE);
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("heading", { name: "Discover" })).toBeVisible();
+  await expectConnected(page, account);
 });
 
 test("a user who reloads while Spotify's answer is sent is not stuck", async ({ page }) => {
@@ -46,6 +53,8 @@ test("a user who reloads while Spotify's answer is sent is not stuck", async ({ 
   await page.getByRole("button", { name: "Continue to Spotify" }).click();
 
   await expect.poll(() => sent.length).toBe(1);
+  await expect(page.getByRole("heading", { name: "Connecting Spotify" })).toBeVisible();
+  await expect(page.getByText("One moment…")).toBeVisible();
   // The code and the state have left the address.
   await expect(page).toHaveURL("/spotify/callback");
   await page.reload();
@@ -58,20 +67,28 @@ test("a user already connected may connect again", async ({ page }) => {
   await page.goto("/connect");
   await logIn(page, account);
 
+  const completed = page.waitForResponse("**/spotify/connect/complete*");
+
   await page.getByRole("button", { name: "Continue to Spotify" }).click();
 
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { name: "Discover" })).toBeVisible();
+  expect((await completed).ok()).toBe(true);
+  await expectConnected(page, account);
 });
 
 test("a code already used is refused by the API, and the user can start again", async ({ page }) => {
-  const account = await createAccount();
+  const account = await createAccount({ connected: false });
   await page.goto("/login");
   await logIn(page, account);
+  await expect(page).toHaveURL("/connect");
+  const visited = await page.evaluate(() => history.length);
+  const answered = page.waitForRequest("**/spotify/callback?*");
+  await page.getByRole("button", { name: "Continue to Spotify" }).click();
+  const answer = (await answered).url();
   await expect(page.getByRole("heading", { name: "Discover" })).toBeVisible();
+  // One page more: the address with the secrets was replaced, not left behind.
+  expect(await page.evaluate(() => history.length)).toBe(visited + 1);
 
-  // A state the API never gave, as one already used.
-  await page.goto("/spotify/callback?code=fictional&state=fictional");
+  await page.goto(answer);
 
   await expect(page.getByRole("alert")).toContainText("The connection did not go through");
   await expect(page.getByRole("alert")).toContainText("Access was refused or has expired.");

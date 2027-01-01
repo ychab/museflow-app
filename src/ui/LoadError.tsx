@@ -1,10 +1,10 @@
-import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Failure } from "../lib/failure.ts";
 import { buttonStyle } from "./buttonStyle.ts";
 import { ErrorBlock } from "./ErrorBlock.tsx";
 
-type Props = ComponentProps<typeof ErrorBlock> & { retry: () => unknown };
+type Props = { failure: Failure; retry: () => unknown };
 
 /** What a screen shows in place of what it could not read (ADR 0015): why, and a button to ask again. */
 export function LoadError({ failure, retry }: Props) {

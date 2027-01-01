@@ -4,10 +4,11 @@ title: "Product"
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, and
 logs out from the Account. Behind the login, four entries: the Account works, the three others have no content yet. The AI budget is in sight on every
-logged-in screen. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
+screen with the four entries. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
 - **Spotify comes first:** a logged-in user without it lands on `/connect` from every screen but "Your data", and may
-  still log out. The way back from Spotify takes its secrets out of the address at once; a refusal or an expired
+  still log out. `/connect` shows neither the entries nor the budget. The way back from Spotify takes the one-time `code`
+  and `state` out of the address at once ([why they are there](../concepts/single-page-app.md#leaving-the-app-and-coming-back)); a refusal or an expired
   agreement says so, with "Try again". A connected user may open `/connect` to connect again.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.

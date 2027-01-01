@@ -12,4 +12,6 @@ export const Route = createFileRoute("/spotify/callback")({
     requireCallback();
   },
   component: CallbackScreen,
+  // Downloaded with the app: Spotify's answer is in memory only, and "Try again" after a failed download would lose it.
+  codeSplitGroupings: [],
 });

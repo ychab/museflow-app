@@ -53,6 +53,7 @@
   },
   "connect": {
     "title": "Connect Spotify",
+    "completing": "Connecting Spotify",
     "intro": "MuseFlow needs your Spotify account to work.",
     "playlists": {
       "title": "Create your playlists",

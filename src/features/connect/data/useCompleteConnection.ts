@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 
 import { toFailure } from "../../../api/failure.ts";
@@ -12,8 +11,6 @@ import { redirectUri } from "./redirectUri.ts";
  * Not a mutation: its state would be lost when React mounts the screen twice, as it does in development.
  */
 export function useCompleteConnection(onEnd: (failed: string | null) => void) {
-  const queryClient = useQueryClient();
-
   const complete = useEffectEvent(async (callback: Callback) => {
     // For the user, a refusal at Spotify reads as an agreement that expired.
     if (callback === "refused") {
@@ -25,13 +22,8 @@ export function useCompleteConnection(onEnd: (failed: string | null) => void) {
       () => null,
       (error: Error) => toFailure(error).code ?? "unknown",
     );
-    if (failed !== null) {
-      onEnd(failed);
-      return;
-    }
-    // What was read before says "not connected": the next screen must not believe it.
-    queryClient.removeQueries({ queryKey: ["me"] });
-    onEnd(null);
+    // The guards already lead to the login: this is not a failed connection.
+    if (failed !== "user_session_ended") onEnd(failed);
   });
 
   useEffect(() => {
