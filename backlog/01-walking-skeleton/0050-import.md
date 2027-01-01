@@ -49,7 +49,7 @@ vos appareils, n'est pas retenu, et le fichier est effacé une fois l'import fin
 1. Log in, press "I have my Spotify file". "Import your history", with what MuseFlow keeps of the file.
 2. Choose a photo. "This file does not hold your listening", with "Choose another file".
 3. Make a file to watch a long sending: `head -c 50M /dev/urandom > /tmp/big.zip`. Slow the upload down (F12, Network,
-   throttling), then choose it. The bar moves with its percentage, and "Keep the app open".
+   throttling, a custom profile with an upload of 8000 kbit/s), then choose it. The bar moves with its percentage, and "Keep the app open".
 4. While it is sent, press "Rate": "Stop sending the file?". "Keep sending" stays. Reload: the browser asks too; stay.
 5. At the end it is refused as not a readable ZIP. Remove the throttling.
 6. Choose `.e2e/museflow/e2e/assets/streaming-history.zip`: "you can close the app". "Continue" leads to Discover; reload a

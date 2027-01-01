@@ -1,9 +1,7 @@
 import { Link, useBlocker } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLanguage } from "../../i18n/useLanguage.ts";
-import type { Failure } from "../../lib/failure.ts";
 import { formatMegabytes, formatShare } from "../../lib/format.ts";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ConfirmDialog } from "../../ui/ConfirmDialog.tsx";
@@ -13,7 +11,6 @@ import { Screen } from "../../ui/Screen.tsx";
 import { useImportHistory } from "./data/useImportHistory.ts";
 import { FileCard } from "./FileCard.tsx";
 import { FileInput } from "./FileInput.tsx";
-import { refusal } from "./refusal.ts";
 
 // What is wrong with the file itself: another one is the only way on.
 const TITLES_OF_A_WRONG_FILE = {
@@ -31,17 +28,7 @@ function isWrongFile(code: string | null): code is keyof typeof TITLES_OF_A_WRON
 export function ImportScreen() {
   const { t } = useTranslation();
   const language = useLanguage();
-  const [file, setFile] = useState<File | null>(null);
-  const { send, forget, share, isSending, isSent, failure: sendingFailure } = useImportHistory();
-
-  const refused = file && refusal(file);
-  const failure: Failure | null = refused ? { code: refused, waitSeconds: null, fields: [] } : sendingFailure;
-
-  function choose(chosen: File) {
-    forget();
-    setFile(chosen);
-    if (refusal(chosen) === null) send(chosen);
-  }
+  const { file, attempt, send, share, isSending, isSent, failure } = useImportHistory();
 
   const size = file ? formatMegabytes(file.size, language) : "";
   const state = isSent
@@ -57,14 +44,14 @@ export function ImportScreen() {
 
         {file === null ? (
           <FileInput
-            onChoose={choose}
+            onChoose={send}
             className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-edge bg-card p-5 text-center"
           >
             <span className="text-lg font-semibold">{t("import.choose")}</span>
             <span className="text-sm text-soft">{t("import.chooseHint")}</span>
           </FileInput>
         ) : (
-          <FileCard name={file.name} state={state}>
+          <FileCard key={attempt} name={file.name} state={state}>
             {(isSending || isSent) && (
               <>
                 <progress
@@ -107,7 +94,7 @@ export function ImportScreen() {
               {t("error.retry")}
             </button>
           )}
-          <FileInput onChoose={choose} className={buttonStyle(isWrongFile(failure.code) ? "main" : "ghost")}>
+          <FileInput onChoose={send} className={buttonStyle(isWrongFile(failure.code) ? "main" : "ghost")}>
             {t("import.chooseOther")}
           </FileInput>
         </div>
@@ -150,11 +137,6 @@ function AskBeforeLeaving({ isSending }: { isSending: boolean }) {
     withResolver: true,
   });
 
-  // The sending ended during the question: the user stays, and reads how it went.
-  useEffect(() => {
-    if (!isSending) reset?.();
-  }, [isSending, reset]);
-
   return (
     status === "blocked" && (
       <ConfirmDialog
@@ -162,6 +144,8 @@ function AskBeforeLeaving({ isSending }: { isSending: boolean }) {
         text={t("import.leave.text")}
         keep={t("import.leave.keep")}
         destroy={t("import.leave.stop")}
+        // The sending ended during the question: the user stays, and reads how it went.
+        isMoot={!isSending}
         onKeep={reset}
         onDestroy={proceed}
       />

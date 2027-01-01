@@ -8,7 +8,8 @@ import { endSession, getAccessToken } from "./session.ts";
  */
 export async function http<T>(path: string, init: ApiInit): Promise<T> {
   let token = await getAccessToken();
-  // The API reads the token once the whole file has arrived, and a token lasts 15 minutes: a file starts with a new one.
+  // The proxy of the API keeps the whole file before the token is read, and a token lasts 15 minutes: a file starts with
+  // a new one.
   // An upload longer than that is refused, and sent a second time: a risk accepted (backend request 31).
   if (token !== null && init.onProgress) token = await getAccessToken(token);
   if (token === null) return request<T>(path, init);

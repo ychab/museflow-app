@@ -18,12 +18,16 @@ hands back the same `Response` as `fetch`: the token, its renewal and the errors
 
 The request belongs to the page: closed or reloaded, it is cut, and nothing resumes it. A page may ask the browser to
 check first (`beforeunload`), which shows its own words, not ours. A move inside the app loads no page, so the browser sees
-nothing: the router holds it, and the app asks with a `<dialog>`.
+nothing: the router, the code of the app that changes the screen, holds it, and the app asks with a `<dialog>`, the
+browser's own modal window.
 
 ## The token
 
-The API reads the body before it checks the token. A token that expires during a long upload is refused once everything
-is sent: the app renews it just before it starts.
+The API checks the token before it reads the body, but the proxy in front of it keeps the whole body first. A token that
+expires during a long upload is therefore refused once everything is sent: the app renews it just before it starts.
+
+That only buys the 15 minutes a token lasts ([the session](browser-session.md)). A longer upload is still refused, sent a
+second time, then fails: a risk accepted until the API changes.
 
 ## In the tests
 

@@ -28,15 +28,23 @@ test("a user imports their history, is asked before leaving while it is sent, th
   await expect(page.getByRole("main")).toContainText("Keep the app open until the file is sent.");
   await expect(page).toHaveURL("/import");
 
-  // Another screen of the app: asked first.
-  await page.getByRole("link", { name: "Rate" }).click();
-  await page
-    .getByRole("dialog", { name: "Stop sending the file?" })
-    .getByRole("button", { name: "Keep sending" })
-    .click();
+  // Another screen of the app: asked first. Escape keeps, as the button does, and the focus goes back where it was.
+  const rate = page.getByRole("link", { name: "Rate" });
+  const leave = page.getByRole("dialog", { name: "Stop sending the file?" });
+  await rate.click();
+  await expect(leave).toHaveAccessibleDescription(
+    "If you leave now, the file is not sent: you will have to send it again from the start.",
+  );
+  await page.keyboard.press("Escape");
+  await expect(leave).toBeHidden();
+  await rate.click();
+  await leave.getByRole("button", { name: "Keep sending" }).click();
+  await expect(leave).toBeHidden();
+  await expect(rate).toBeFocused();
   await expect(page).toHaveURL("/import");
 
   // A reload: the browser asks with its own question, and the user stays.
+  // Reloaded a moment later: `evaluate` must return before the question blocks the page.
   const question = page.waitForEvent("dialog");
   await page.evaluate(() => setTimeout(() => location.reload()));
   const asked = await question;

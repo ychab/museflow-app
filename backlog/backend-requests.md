@@ -376,11 +376,12 @@ Noted to avoid surprises, none needed for wave 1:
 - playing a track from the client (ychab/museflow#343, done since: entry 20).
 
 ### 31. A history upload longer than the access token lasts (2027-01-01, ticket 0050)
-`POST /tracks/streaming-history` reads the whole body before it checks the access token, which lasts 15 minutes
-(`JWT_EXPIRE_MINUTES`). A file of 100 MB over a slow phone connection, under about 1 Mbit/s, takes longer: it is refused
+`POST /tracks/streaming-history` checks the access token, which lasts 15 minutes (`JWT_EXPIRE_MINUTES`), before it reads
+the body, but nginx receives the whole body before the API sees the request (`proxy_request_buffering on`). A file of 100 MB over a slow phone connection, under about 1 Mbit/s, takes longer: it is refused
 (`access_token_expired`) once entirely sent. The app renews the token right before the upload and, refused, sends the file
 once more (`src/api/http.ts`), to no use in this case.
-Asked: the token checked when the request arrives, before the body is read.
+Asked: the token checked when the request arrives, for instance with no request buffering on this route of the proxy, or
+an upload allowed to outlast the token.
 
 ### Follow-ups on the milestone's plans (2026-12-12)
 Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on

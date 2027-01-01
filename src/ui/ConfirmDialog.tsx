@@ -11,15 +11,23 @@ type Props = {
   destroy: string;
   onKeep: () => void;
   onDestroy: () => void;
+  /** What was asked about is over: the question closes by itself, as if kept. */
+  isMoot: boolean;
 };
 
-/** The question before something is destroyed (ADR 0015). Shown while it is mounted; Escape keeps. */
-export function ConfirmDialog({ title, text, keep, destroy, onKeep, onDestroy }: Props) {
+/**
+ * The question before something is destroyed (ADR 0015). Shown while it is mounted; Escape keeps. Keeping goes through
+ * `close()`, which alone gives the focus back to where it was.
+ */
+export function ConfirmDialog({ title, text, keep, destroy, onKeep, onDestroy, isMoot }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const textId = useId();
 
   useEffect(() => dialog.current?.showModal(), []);
+  useEffect(() => {
+    if (isMoot) dialog.current?.close();
+  }, [isMoot]);
 
   return (
     <dialog
@@ -37,7 +45,7 @@ export function ConfirmDialog({ title, text, keep, destroy, onKeep, onDestroy }:
           {text}
         </p>
         {/* First, so that it has the focus: a hasty Enter keeps. */}
-        <button type="button" onClick={onKeep} className={buttonStyle("main")}>
+        <button type="button" onClick={() => dialog.current?.close()} className={buttonStyle("main")}>
           {keep}
         </button>
         <button type="button" onClick={onDestroy} className={buttonStyle("danger")}>

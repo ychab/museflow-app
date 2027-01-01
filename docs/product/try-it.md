@@ -94,7 +94,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | "I have my Spotify file", or "I got the file" under the four gestures | "Import your history", Discover still marked, and what MuseFlow keeps of the file |
 | Choose `.e2e/museflow/e2e/assets/streaming-history.zip` | "sent", "you can close the app", then "Continue" leads to Discover; reload a few seconds later: the first steps are gone |
 | On `/import`, choose a photo | "This file does not hold your listening", and "Choose another file" |
-| Make a big file that is no ZIP (`head -c 50M /dev/urandom > big.zip`), slow the upload down (F12, Network, throttling), choose it | the bar moves with its percentage; at the end of the sending, it is refused as not a readable ZIP |
+| Make a big file that is no ZIP (`head -c 50M /dev/urandom > /tmp/big.zip`), slow the upload down (F12, Network, throttling, a custom profile with an upload of 8000 kbit/s), choose it | the bar moves with its percentage; at the end of the sending, it is refused as not a readable ZIP |
 | While it is sent, press "Rate" | "Stop sending the file?"; "Keep sending" stays, "Stop sending" leaves |
 | While it is sent, reload the page | the browser asks before leaving |
 | Go offline (F12, Network), then choose the history | "We cannot reach MuseFlow", "Try again", "Choose another file" |

@@ -7,7 +7,10 @@ type Props = {
   children?: ReactNode;
 };
 
-/** The file that was chosen. It takes the focus: the button that chose it is gone. */
+/**
+ * The file that was chosen. It takes the focus when mounted, once for each choice or new try (its `key`): the button that
+ * was pressed is gone.
+ */
 export function FileCard({ name, state, children }: Props) {
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => card.current?.focus(), []);

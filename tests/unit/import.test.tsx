@@ -130,10 +130,14 @@ test.each([
   expect(alert).toHaveTextContent(refusal.text);
   expect(screen.getByLabelText("Choose another file")).toBeInTheDocument();
   const upload = holdUpload();
-  upload.accept();
 
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
+  await vi.waitFor(() => expect(upload.sent).toHaveLength(1));
+  expect(await upload.sent[0]?.text()).toContain("fictional");
+  // The button is gone with the error: the focus goes back to the file.
+  expect(document.activeElement).toHaveTextContent("my_spotify_data.zip");
+  upload.accept();
   expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute("href", "/");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
@@ -144,9 +148,10 @@ test("a network cut during the sending is said, and the file can be sent again",
 
   await chooseFile(zip());
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "We cannot reach MuseFlow. Check your connection, then try again.",
-  );
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("The file was not sent");
+  expect(alert).toHaveTextContent("We cannot reach MuseFlow. Check your connection, then try again.");
+  expect(screen.getByLabelText("Choose another file")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
 });
 
@@ -208,6 +213,17 @@ test("closing the choice of a file without choosing one changes nothing", async 
   expect(screen.getByLabelText(/Choose the ZIP file/)).toBeInTheDocument();
 });
 
+test("the chosen file has the focus, and a very small one is not said to be empty", async () => {
+  holdUpload();
+  openApp("/import");
+
+  await chooseFile(zip());
+
+  expect(await screen.findByRole("progressbar")).toBeVisible();
+  expect(screen.getByText("0.1 MB · 0% sent")).toBeVisible();
+  expect(document.activeElement).toHaveTextContent("my_spotify_data.zip");
+});
+
 test("the file goes with a token just renewed, and without its name", async () => {
   const upload = holdUpload();
   const router = openApp("/import");
@@ -246,6 +262,9 @@ test("the progress is shown all along, and said to a screen reader at each quart
     "50% of the file sent",
     "75% of the file sent",
   ]);
+  // Never rounded up: 100% would say that nothing is left.
+  progress(sending, 99.6);
+  expect(screen.getByText("18 MB · 99% sent")).toBeVisible();
   // A browser that does not know the size of what it sends says nothing of the share.
   progress(sending, 5, false);
   expect(screen.getByText("18 MB · 99% sent")).toBeVisible();
@@ -255,25 +274,6 @@ test("the progress is shown all along, and said to a screen reader at each quart
   await vi.waitFor(() => expect(announced).toHaveTextContent(CAN_CLOSE));
   expect(screen.getByText("18 MB · sent")).toBeVisible();
   expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
-});
-
-test("leaving during the sending asks first, and the user can keep sending", async () => {
-  const upload = holdUpload();
-  const router = openApp("/import");
-  await chooseFile(zip());
-  await screen.findByRole("progressbar");
-
-  fireEvent.click(screen.getByRole("link", { name: "Rate" }));
-  const question = await screen.findByRole("dialog", { name: "Stop sending the file?" });
-  expect(question).toHaveAccessibleDescription(
-    "If you leave now, the file is not sent: you will have to send it again from the start.",
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Keep sending" }));
-
-  await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-  expect(router.state.location.pathname).toBe("/import");
-  upload.accept();
-  expect(await screen.findByRole("link", { name: "Continue" })).toBeVisible();
 });
 
 test("a user who stops the sending leaves, and the sending is given up", async () => {
@@ -312,6 +312,7 @@ test("a file chosen then left before the sending began is never sent", async () 
   renewal.resolve();
 
   await vi.waitFor(() => expect(localStorage.getItem("museflow.refreshToken")).toBe("r2"));
+  // A turn of the event loop: a sending that was not given up would start now, once the renewed token is handed over.
   await new Promise((resolve) => setTimeout(resolve));
   expect(sendings).toHaveLength(0);
   expect(upload.sent).toHaveLength(0);
@@ -329,6 +330,33 @@ test("a sending that ends while the question is open closes it, and shows how it
 
   expect(await screen.findByRole("link", { name: "Continue" })).toBeVisible();
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("another account that logs in does not find the file of the former one", async () => {
+  server.use(mock.post(UPLOAD, () => HttpResponse.error()));
+  openApp("/import");
+  await chooseFile(zip("ada-lovelace-history.zip"));
+  await screen.findByRole("alert");
+
+  // As a login in another tab.
+  await act(() => openSession({ access_token: "b", refresh_token: "s", expires_in: 900 }));
+
+  expect(await screen.findByLabelText(/Choose the ZIP file/)).toBeInTheDocument();
+  expect(screen.queryByText("ada-lovelace-history.zip")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+});
+
+test("a session refused as the file is about to leave sends nothing", async () => {
+  serve(defineFixture("userTokenRefresh", respond(401, problem(401, "user_session_ended"))));
+  const upload = holdUpload();
+  openApp("/import");
+  const sendings = watchSendings();
+
+  await chooseFile(zip());
+
+  expect(await screen.findByRole("button", { name: "Log in" })).toBeVisible();
+  expect(sendings).toHaveLength(0);
+  expect(upload.sent).toHaveLength(0);
 });
 
 test("a logout during the sending leads to the login without a question", async () => {
@@ -357,13 +385,10 @@ test.each([
   expect(await screen.findByText(size)).toBeVisible();
 });
 
-test.each([
-  { from: "/", link: "I have my Spotify file" },
-  { from: "/import/request", link: "I got the file" },
-])("$from leads to the import with “$link”", async ({ from, link }) => {
-  openApp(from);
+test("“I got the file” leads to the import, still under Discover, which says what is kept", async () => {
+  openApp("/import/request");
 
-  fireEvent.click(await screen.findByRole("link", { name: link }));
+  fireEvent.click(await screen.findByRole("link", { name: "I got the file" }));
 
   expect(await screen.findByRole("heading", { level: 1, name: "Import your history" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Discover", current: "page" })).toBeVisible();

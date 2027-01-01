@@ -9,7 +9,9 @@ type Props = {
 /** The browser's own choice of a file, drawn as a button: the input is there for the keyboard, out of sight. */
 export function FileInput({ className, onChoose, children }: Props) {
   return (
-    <label className={`relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-ink ${className}`}>
+    <label
+      className={`relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${className}`}
+    >
       {children}
       <input
         type="file"

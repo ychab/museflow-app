@@ -254,7 +254,7 @@
       "archive_too_large": "Choisissez un fichier de 100 Mo au plus.",
       "history_files_not_found": "Choisissez le ZIP « Historique de streaming étendu » reçu de Spotify, sans le décompresser.",
       "job_already_active": "Attendez qu'il se termine, puis réessayez.",
-      "storage_unavailable": "Le fichier n'a pas pu être rangé, et aucun import n'a commencé. Réessayez dans un instant."
+      "storage_unavailable": "Le fichier n'a pas pu être enregistré, et aucun import n'a commencé. Réessayez dans un instant."
     }
   },
   "privacy": {
