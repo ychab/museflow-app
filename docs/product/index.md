@@ -3,7 +3,7 @@ title: "Product"
 ---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, reads on
-Discover how to ask Spotify for the history, imports its file, and logs out from the Account. It then builds the taste profile from that history, and reads it. Behind the login, four
+Discover how to ask Spotify for the history, imports its file, and logs out from the Account. It then builds the taste profile from that history, and reads it. It then asks for a discovery playlist, and follows its making. Behind the login, four
 entries: the Account works, Rate has no content yet. The AI budget is in sight on every
 screen with the four entries. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
@@ -20,6 +20,8 @@ screen with the four entries. The first journey, from Spotify to a first playlis
 - **[The profile](profile.md)**, at `/profile/build`: a name, the cost said first, then the build, followed on Discover
   and Profile. A build that stopped says why, and goes on. The Profile entry then opens the portrait of the default
   profile.
+- **[The playlist](playlist.md)**, at `/playlists/new`: a wish, a direction and a number of tracks, then the making,
+  followed on its screen and on Discover. The screen of the playlist itself is still to come.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column

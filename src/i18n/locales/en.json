@@ -128,7 +128,9 @@
     "ready": {
       "create": "Create my first playlist",
       "read": "Read my profile",
-      "done": "Ready"
+      "done": "Ready",
+      "follow": "Follow it",
+      "open": "Open “{{title}}”"
     }
   },
   "request": {
@@ -317,7 +319,14 @@
       "taste_build_in_progress": "Wait for the build under way to end, then try again.",
       "taste_no_seed": "There is no listening to build from. Import your history first.",
       "taste_profile_already_exists": "You already have a profile of this name. Give it another one.",
-      "taste_profile_rated_only_mismatch": "A profile of this name was started another way. Give it another name."
+      "taste_profile_rated_only_mismatch": "A profile of this name was started another way. Give it another name.",
+      "discovery_no_new_tracks": "Nothing new was found. Try another wish or another direction.",
+      "discovery_strategy_failed": "The AI could not choose artists for you. Start again.",
+      "playlist_no_tracks": "No track was found for this playlist. Try another wish or another direction.",
+      "playlist_in_progress": "A playlist is already being made: Discover shows it. Wait for it to end.",
+      "provider_not_connected": "Your Spotify is no longer connected. Connect it again.",
+      "taste_profile_not_found": "You have no profile ready. Build one first.",
+      "taste_profile_not_ready": "Your profile is not ready yet. Finish building it first."
     }
   },
   "privacy": {
@@ -591,5 +600,62 @@
     "euphoric": "Euphoric",
     "peaceful": "Peaceful",
     "dark": "Dark"
+  },
+  "playlist": {
+    "label": "Your playlist",
+    "new": {
+      "title": "New playlist",
+      "optional": "Optional",
+      "wish": {
+        "label": "Anything in mind?",
+        "placeholder": "Slow jazz for a rainy evening"
+      },
+      "focus": {
+        "label": "Which direction?",
+        "expansion": {
+          "title": "Widen",
+          "text": "Genres close to yours"
+        },
+        "roots_revival": {
+          "title": "Back to my roots",
+          "text": "New music that sounds like your early days"
+        },
+        "cultural_bridge": {
+          "title": "Build a bridge",
+          "text": "Between your early days and today"
+        },
+        "none": "Without a direction, the playlist only follows your wish."
+      },
+      "count": {
+        "label": "Number of tracks",
+        "less": "Fewer tracks",
+        "more": "More tracks"
+      },
+      "submit": "Create the playlist"
+    },
+    "making": {
+      "title": "We are putting your playlist together",
+      "intro": "About a minute in general. You can leave this screen.",
+      "leave": "Back to Discover"
+    },
+    "step": {
+      "waiting": "Waiting to start",
+      "artists": "The AI is choosing artists for you",
+      "search": "Looking for their tracks",
+      "picks": "The AI keeps the best ones",
+      "create": "Creating the playlist at your music provider",
+      "unknown": "Putting your playlist together"
+    },
+    "made": {
+      "text_one": "{{count, number}} track by an artist you don't know. It is also in your music library.",
+      "text_other": "{{count, number}} tracks by artists you don't know. It is also in your music library.",
+      "open": "Open the playlist"
+    },
+    "ready": "Your playlist is ready",
+    "failed": {
+      "title": "Your playlist was not created",
+      "startAgain": "Start again",
+      "retryAt": "You can start again on {{date}} at {{time}}."
+    }
   }
 }

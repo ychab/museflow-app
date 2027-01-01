@@ -5,11 +5,15 @@ import { useTranslation } from "react-i18next";
 import { portraitCard, portraitTitle } from "../../ui/portraitStyle.ts";
 import { usePortrait } from "./data/usePortrait.ts";
 
-// The screen of 0054, whose address ADR 0015 settles: until then, the app says that the page does not exist.
-const NEW_PLAYLIST: string = "/playlists/new";
+type Props = {
+  name: string;
+  title: Ref<HTMLHeadingElement>;
+  /** The button that asks for a playlist: none while the latest one is being made, or failed and says how to go on. */
+  ask: "first" | "new" | null;
+};
 
 /** The profile is ready: who the AI says the user is, and what to do with it. */
-export function ReadyProfile({ name, title }: { name: string; title: Ref<HTMLHeadingElement> }) {
+export function ReadyProfile({ name, title, ask }: Props) {
   const { t } = useTranslation();
   const { portrait, isReading } = usePortrait(name);
   const archetype = portrait?.personality_archetype;
@@ -28,13 +32,15 @@ export function ReadyProfile({ name, title }: { name: string; title: Ref<HTMLHea
           <p className="text-pretty wrap-anywhere">{portrait.musical_identity_summary}</p>
         )}
       </div>
-      <Link
-        to={NEW_PLAYLIST}
-        className="flex min-h-13 w-full flex-col items-center justify-center rounded-full bg-white px-5 py-1.5 text-center font-semibold text-[#3a1812] outline-white md:w-auto md:px-7"
-      >
-        {t("discover.ready.create")}
-        <span className="text-sm font-normal">{t("budget.paid")}</span>
-      </Link>
+      {ask && (
+        <Link
+          to="/playlists/new"
+          className="flex min-h-13 w-full flex-col items-center justify-center rounded-full bg-white px-5 py-1.5 text-center font-semibold text-[#3a1812] outline-white md:w-auto md:px-7"
+        >
+          {t(ask === "first" ? "discover.ready.create" : "profile.portrait.newPlaylist")}
+          <span className="text-sm font-normal">{t("budget.paid")}</span>
+        </Link>
+      )}
       <Link
         to="/profile"
         className="flex min-h-11 items-center justify-center underline underline-offset-4 outline-white"

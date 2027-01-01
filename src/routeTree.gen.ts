@@ -26,6 +26,8 @@ import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppImportRequestRouteImport } from './routes/_app.import.request'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppProfileBuildRouteImport } from './routes/_app.profile.build'
+import { Route as AppPlaylistsNewIndexRouteImport } from './routes/_app.playlists.new.index'
+import { Route as AppPlaylistsNewJobIdRouteImport } from './routes/_app.playlists.new.$jobId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -111,6 +113,16 @@ const AppProfileBuildRoute = AppProfileBuildRouteImport.update({
   path: '/profile/build',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlaylistsNewIndexRoute = AppPlaylistsNewIndexRouteImport.update({
+  id: '/playlists/new/',
+  path: '/playlists/new/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaylistsNewJobIdRoute = AppPlaylistsNewJobIdRouteImport.update({
+  id: '/playlists/new/$jobId',
+  path: '/playlists/new/$jobId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -129,6 +141,8 @@ export interface FileRoutesByFullPath {
   '/profile/build': typeof AppProfileBuildRoute
   '/import/': typeof AppImportIndexRoute
   '/profile/': typeof AppProfileIndexRoute
+  '/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/playlists/new/': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
@@ -146,6 +160,8 @@ export interface FileRoutesByTo {
   '/profile/build': typeof AppProfileBuildRoute
   '/import': typeof AppImportIndexRoute
   '/profile': typeof AppProfileIndexRoute
+  '/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/playlists/new': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -166,6 +182,8 @@ export interface FileRoutesById {
   '/_app/profile/build': typeof AppProfileBuildRoute
   '/_app/import/': typeof AppImportIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
+  '/_app/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/_app/playlists/new/': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -186,6 +204,8 @@ export interface FileRouteTypes {
     | '/profile/build'
     | '/import/'
     | '/profile/'
+    | '/playlists/new/$jobId'
+    | '/playlists/new/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/connect'
@@ -203,6 +223,8 @@ export interface FileRouteTypes {
     | '/profile/build'
     | '/import'
     | '/profile'
+    | '/playlists/new/$jobId'
+    | '/playlists/new'
   id:
     | '__root__'
     | '/_app'
@@ -222,6 +244,8 @@ export interface FileRouteTypes {
     | '/_app/profile/build'
     | '/_app/import/'
     | '/_app/profile/'
+    | '/_app/playlists/new/$jobId'
+    | '/_app/playlists/new/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -356,6 +380,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileBuildRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/playlists/new/': {
+      id: '/_app/playlists/new/'
+      path: '/playlists/new'
+      fullPath: '/playlists/new/'
+      preLoaderRoute: typeof AppPlaylistsNewIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/playlists/new/$jobId': {
+      id: '/_app/playlists/new/$jobId'
+      path: '/playlists/new/$jobId'
+      fullPath: '/playlists/new/$jobId'
+      preLoaderRoute: typeof AppPlaylistsNewJobIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -368,6 +406,8 @@ interface AppRouteChildren {
   AppProfileBuildRoute: typeof AppProfileBuildRoute
   AppImportIndexRoute: typeof AppImportIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
+  AppPlaylistsNewJobIdRoute: typeof AppPlaylistsNewJobIdRoute
+  AppPlaylistsNewIndexRoute: typeof AppPlaylistsNewIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -379,6 +419,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppProfileBuildRoute: AppProfileBuildRoute,
   AppImportIndexRoute: AppImportIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
+  AppPlaylistsNewJobIdRoute: AppPlaylistsNewJobIdRoute,
+  AppPlaylistsNewIndexRoute: AppPlaylistsNewIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -20,4 +20,4 @@ beyond that, the two oldest become one. The app shows only what the AI filled, a
 from a list of the API, so the app names them in its three languages; one it does not know yet shows as it is. The API also
 files moods among the genres: the app leaves them out of the genres, as each era says its own.
 
-Several profiles, their deletion, and the weights and traits on a desktop come later. The first playlist is not built yet.
+Several profiles, their deletion, and the weights and traits on a desktop come later. From there, [a playlist](playlist.md) can be asked for.

@@ -106,9 +106,15 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | "Start the build" | Discover: "Your profile is being built" (the fake AI is quick, it may already be over), then "Your profile is ready" with what the AI says of you, and a dot on Profile |
 | Open Profile | the dot is gone; the name you gave, "Default", the number of tracks and today's date, then "The Night Harbour Keeper", its summary and "The Deep Diver"; what the history tells, the genres "Right now" and "Since the beginning" (no mood among them), and the eras with their months and moods |
 | Read it on a phone, then on a wide window (F12, device toolbar) | the same content, on a wider column on the desktop |
-| At the bottom of the profile, "New playlist" | "uses your AI budget" on the button, then "This page does not exist": the screen is not built yet |
 | In the browser's settings, set French or Spanish first, then reload the profile (set English back after) | the genres and the moods in that language, unless a language was chosen at a registration on this browser; the AI's sentences stay in English |
-| "Create my first playlist" on Discover | "This page does not exist": the screen is not built yet |
+| "Create my first playlist" on Discover, or "New playlist" at the bottom of the profile | "New playlist": a wish, three directions with "Widen" chosen, 10 tracks, and "uses your AI budget" on the button; Discover still marked |
+| Type a wish, press a direction twice | no direction chosen, and "Without a direction, the playlist only follows your wish." |
+| `docker stop museflow-e2e-worker-interactive-1`, then "Create the playlist" | "We are putting your playlist together", "Waiting to start", a bar with no end; the same after a reload |
+| "Back to Discover" | the third step says "Waiting to start", with "Follow it", which leads back; no button to ask for another |
+| `docker start museflow-e2e-worker-interactive-1`, and stay on the screen of the playlist | within seconds (the fake AI is quick), the title of the playlist, the number of its tracks and "Open the playlist", which says "This page does not exist": the screen is not built yet; a dot on Discover |
+| Go to Discover | "Open “…”" in the third step, and "New playlist" |
+| As `grace@example.com`, open `/playlists/new` | the button disabled, with "Your AI budget is used up" and the renewal day under it |
+| Open `/playlists/new/abc` | "This page does not exist" |
 | Open `/profile/build` again and send the same name | "You already have a profile of this name." above the button |
 | As `grace@example.com`, once the history is imported, "Build my profile" | the button disabled, with "Your AI budget is used up" and the renewal day under it |
 | As `grace@example.com`, import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |
@@ -140,4 +146,4 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
 The history to import is the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`. Once
-imported, an account keeps it: `pnpm qa:down` brings the first day back. There is no playlist yet.
+imported, an account keeps it: `pnpm qa:down` brings the first day back. The screen of a playlist is not built yet.

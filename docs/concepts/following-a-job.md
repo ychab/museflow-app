@@ -18,11 +18,14 @@ flowchart LR
   cache --> card["The card on Discover"]
   cache --> profile["The Profile screen"]
   cache --> dot["The dot on an entry"]
+  cache --> making["The screen of a playlist being made"]
 ```
 
 - A **follower** reads each running job, with a delay between two readings that the answer gives (`Retry-After`). It is
   in the frame of the screens, so it goes on whatever screen is open. It writes what it read into the list.
 - The card, the Profile screen and the dot only read the list.
+- The screen of a playlist being made reads it too. Its address names one job, which may be too old for the list, or
+  asked for while the list cannot be read: that job is then read alone, at the same pace, until it ends.
 - An ended job has no follower. The cache is then told that the budget is out of date. So are the tracks after an import,
   and the profiles after a build: whatever shows them reads them again.
 

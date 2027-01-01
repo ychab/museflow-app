@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { PlaylistDiscoveryCreateJobResponse } from "../../api/generated/museflow.schemas.ts";
 import type { StoppedBuild } from "../../api/profiles.ts";
 
 import { Heading } from "../../ui/Heading.tsx";
@@ -10,20 +11,29 @@ import { useFirstSteps } from "./data/useFirstSteps.ts";
 import { FirstSteps } from "./FirstSteps.tsx";
 
 type Props = {
+  /** Why a playlist was not made, and how to ask again. */
+  failedPlaylist: (job: PlaylistDiscoveryCreateJobResponse) => ReactNode;
   /** How to go on with a build that stopped. */
   stoppedAction: (build: StoppedBuild) => ReactNode;
 };
 
-export function DiscoverScreen({ stoppedAction }: Props) {
+export function DiscoverScreen({ failedPlaylist, stoppedAction }: Props) {
   const { t } = useTranslation();
-  const { job, build, hasHistory, isReady, failure, retry } = useFirstSteps();
+  const { job, build, playlist, hasHistory, isReady, failure, retry } = useFirstSteps();
 
   return (
     <Screen isWide>
       <Heading title={t("discover.title")} isEntry />
       {/* A later reading that fails leaves what is already there. */}
       {isReady && build ? (
-        <FirstSteps job={job} build={build} hasHistory={hasHistory} stoppedAction={stoppedAction} />
+        <FirstSteps
+          job={job}
+          build={build}
+          playlist={playlist}
+          hasHistory={hasHistory}
+          failedPlaylist={failedPlaylist}
+          stoppedAction={stoppedAction}
+        />
       ) : (
         // As tall as what replaces it, so that the title does not move on a desktop.
         <div className="flex flex-1 flex-col md:justify-center">

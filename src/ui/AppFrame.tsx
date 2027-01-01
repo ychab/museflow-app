@@ -6,10 +6,10 @@ import { APP_NAME } from "../lib/appName.ts";
 import { BudgetPillSlot } from "./budgetPill.ts";
 import { AccountIcon, DiscoverIcon, ProfileIcon, RateIcon } from "./icons.tsx";
 
-// The entries of ADR 0015, in its order. Stats comes with its screen. `below`: the screens under an entry whose address
-// does not start with the entry's.
+// The entries of ADR 0015, in its order. Stats comes with its screen. `below`: the addresses under an entry that do not
+// start with the entry's, each with those that start with it.
 const ENTRIES = [
-  { to: "/", label: "discover.title", Icon: DiscoverIcon, below: ["/import", "/import/request"] },
+  { to: "/", label: "discover.title", Icon: DiscoverIcon, below: ["/import", "/playlists"] },
   { to: "/rate", label: "rate.title", Icon: RateIcon, below: [] },
   { to: "/profile", label: "profile.title", Icon: ProfileIcon, below: [] },
   { to: "/account", label: "account.title", Icon: AccountIcon, below: ["/budget", "/privacy"] },
@@ -55,7 +55,7 @@ export function AppFrame({ budgetPill, budgetCard, newOn, children }: Props) {
                 <Link
                   to={to}
                   activeOptions={{ exact: to === "/" }}
-                  aria-current={below.some((address) => address === pathname) ? "page" : undefined}
+                  aria-current={below.some((address) => `${pathname}/`.startsWith(`${address}/`)) ? "page" : undefined}
                   className={ENTRY}
                 >
                   <span className="md:hidden">

@@ -9,9 +9,6 @@ import { formatDate, formatMonths } from "../../lib/format.ts";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { portraitCard, portraitTitle } from "../../ui/portraitStyle.ts";
 
-// The screen of 0054, whose address ADR 0015 settles: until then, the app says that the page does not exist.
-const NEW_PLAYLIST: string = "/playlists/new";
-
 type Props = {
   profile: TasteProfileResponse;
   title: Ref<HTMLHeadingElement>;
@@ -87,7 +84,7 @@ export function Portrait({ profile, title }: Props) {
         </Section>
       )}
 
-      <Link to={NEW_PLAYLIST} className={`${buttonStyle("main")} flex-col py-1.5 md:max-w-md md:self-center`}>
+      <Link to="/playlists/new" className={`${buttonStyle("main")} flex-col py-1.5 md:max-w-md md:self-center`}>
         {t("profile.portrait.newPlaylist")}
         <span className="text-sm font-normal">{t("budget.paid")}</span>
       </Link>
