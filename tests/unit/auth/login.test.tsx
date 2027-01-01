@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
@@ -10,6 +10,10 @@ import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
 import { serve, server } from "../api/server.ts";
 import { openApp } from "../app.tsx";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 beforeEach(async () => {
   closeSession();
@@ -213,5 +217,4 @@ test("a wait that the API gives as a date is said in minutes", async () => {
   await logIn({ email: "ada@example.com", password: "a-password" });
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Try again in 2 minutes.");
-  vi.restoreAllMocks();
 });

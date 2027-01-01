@@ -63,13 +63,15 @@ The screen never decides what an error says.
 
 1. `features/<name>/data/use<Action>.ts`: one hook per call, which gives `isPending` and `failure`.
 2. `features/<name>/<Name>Screen.tsx`: `Screen`, `Heading`, `Form`, `TextField`, `ErrorBlock` from `ui/`, and `PendingButton` for an action outside a form.
+   An action the AI is paid for says it: the `paid` prop of `Form`, or `PaidButton`, and the route places `Renewal` to
+   hand it the renewal date.
 3. `routes/_app.<path>.tsx` for a screen behind the login. `routes/_app.tsx`, the parent of all of them, guards them and
    shows the four entries around them, without adding to their address: `_app.rate.tsx` is `/rate`
    ([how](../concepts/screens.md#the-frame-around-the-screens)). A screen below an entry takes a `back` link from `Screen`.
    If its address does not start with the entry's, add it to the entry's `below` in `ui/AppFrame.tsx`, which compares
    exact addresses, so that the entry stays marked.
-   When its address extends the entry's (`/profile/build`), rename `_app.profile.tsx` to `_app.profile.index.tsx`, or it
-   would show in place of the new screen. A screen of a logged-out user stays out of `_app`: `routes/<path>.tsx`.
+   When its address extends the entry's, rename the entry's route to `.index`, or it would show in place of the new
+   screen: `/profile/build` made `_app.profile.tsx` into `_app.profile.index.tsx`. A screen of a logged-out user stays out of `_app`: `routes/<path>.tsx`.
    So does a screen that needs a login but shows no entries, as `routes/connect.tsx`, with `requireSession` of its own.
    `_app` also sends a user without Spotify to `/connect`.
    A screen open logged in or not follows `routes/privacy.tsx`, which shows the entries only once logged in.

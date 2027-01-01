@@ -399,6 +399,8 @@
     "failed": "No se ha creado tu perfil",
     "resume": "Continuar la creación",
     "startAgain": "Volver a empezar",
-    "retryAt": "La creación podrá continuar el {{date}} ({{time}})."
+    "retryAt": "La creación podrá continuar el {{date}} ({{time}}).",
+    "budgetRenewed": "Tu presupuesto de IA se había agotado. Lo leído se conserva: la creación puede continuar.",
+    "rename": "Elegir otro nombre"
   }
 }

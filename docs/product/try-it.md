@@ -90,6 +90,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in, narrow the window to a phone (F12, device toolbar) | Discover, Rate, Profile and Account in a bar at the bottom, no Stats |
 | Widen the window | the same four in a column on the left, the screen centred beside it |
 | Logged in as `ada@example.com`, look at Discover | "Let's start with your listening", three steps, the first one marked as next; one under the other on a phone, three cards side by side on a wide window |
+| As `ada@example.com`, before any import, open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to "Import your history" |
 | "How do I get it?" | four gestures to ask Spotify for the file, Discover still marked; "Open Spotify's page" opens it in a new tab: the real Spotify site, even with `pnpm qa`, nothing to ask for there |
 | "I have my Spotify file", or "I got the file" under the four gestures | "Import your history", Discover still marked, and what MuseFlow keeps of the file |
 | Choose `.e2e/museflow/e2e/assets/streaming-history.zip` | "sent", "you can close the app", then "Continue" leads to Discover; a few seconds later, "… tracks found", the history ticked and the profile next |
@@ -100,7 +101,6 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Go offline (F12, Network), then choose the history | "We cannot reach MuseFlow", "Try again", "Choose another file" |
 | As `grace@example.com`, who has no history, `docker stop museflow-e2e-worker-batch-1`, then import the history and "Continue" | "Your history is being imported", "Waiting to start", a bar with no end |
 | Still on it, `docker start museflow-e2e-worker-batch-1`, and press "Rate" at once | within seconds, a dot on Discover; open it: the tracks found, and the dot is gone |
-| Import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |
 | As `ada@example.com`, once the history is imported, "Build my profile" | "Build your profile": the name "My profile" filled in, what is used of the budget, and a button that says it takes a larger share of it |
 | Empty the name, or type only `🎵`, then "Start the build" | "Give a name with a letter or a digit." under the field, nothing sent |
 | "Start the build" | Discover: "Your profile is being built" (the fake AI is quick, it may already be over), then "Your profile is ready" with what the AI says of you, and a dot on Profile |
@@ -108,8 +108,8 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | "Create my first playlist" on Discover | "This page does not exist": the screen is not built yet |
 | Open `/profile/build` again and send the same name | "You already have a profile of this name." above the button |
 | As `grace@example.com`, once the history is imported, "Build my profile" | the button disabled, with "Your AI budget is used up" and the renewal day under it |
+| As `grace@example.com`, import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |
 | Open each entry, then reload | the same screen, its entry marked |
-| Before any import, open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to "Import your history" |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |
 | On a screen just opened, Shift+Tab back from its title into the entries, then Enter | a visible outline on each one, and the screen changes |
 | Logged in, look at the top right on a phone, under the entries on a wide window | "AI 0%" in the pill, "AI budget: 0%" and the renewal day in the card; each opens "Your AI budget" |

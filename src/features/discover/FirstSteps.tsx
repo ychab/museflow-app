@@ -2,9 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { TasteBuildJobResponse, TrackHistoryImportJobResponse } from "../../api/generated/museflow.schemas.ts";
+import type { TrackHistoryImportJobResponse } from "../../api/generated/museflow.schemas.ts";
 import type { ProfileBuild, StoppedBuild } from "../../api/profiles.ts";
 import { useLanguage } from "../../i18n/useLanguage.ts";
+import type { BuildStep } from "../../lib/buildStep.ts";
 import { formatDaysAgo, formatShare } from "../../lib/format.ts";
 import { BuildBar, useBuildWords } from "../../ui/BuildProgress.tsx";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
@@ -12,6 +13,7 @@ import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
 import { CheckIcon } from "../../ui/icons.tsx";
 import { ProgressBar } from "../../ui/ProgressBar.tsx";
 import { RetryDate } from "../../ui/RetryDate.tsx";
+import { useFocusAfterStop } from "../../ui/useFocusAfterStop.ts";
 import { ReadyProfile } from "./ReadyProfile.tsx";
 
 const STEPS = ["history", "profile", "playlist"] as const;
@@ -47,6 +49,7 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   // An end is announced only to who saw the job under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (isRunning && !hasRun) setHasRun(true);
+  const heading = useFocusAfterStop(profile.state === "stopped");
 
   const title = running
     ? t("discover.importing.title")
@@ -85,7 +88,9 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
         <ReadyProfile name={profile.name} />
       ) : (
         <div className="flex flex-col gap-2 text-center">
-          <h2 className="text-2xl font-extrabold text-balance md:text-4xl">{title}</h2>
+          <h2 ref={heading} tabIndex={-1} className="text-2xl font-extrabold text-balance outline-none md:text-4xl">
+            {title}
+          </h2>
           {intro && <p className="text-pretty text-soft">{intro}</p>}
         </div>
       )}
@@ -123,7 +128,7 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
                 {step === "history" && running ? (
                   <RunningImport job={running} />
                 ) : step === "profile" && profile.state === "running" ? (
-                  <RunningBuild job={profile.job} />
+                  <RunningBuild step={profile.step} />
                 ) : (
                   <p className="text-sm text-soft">
                     {step === "history" && isImported
@@ -142,7 +147,7 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
       </ol>
       <Announcement
         running={running}
-        build={profile.state === "running" ? profile.job : null}
+        build={profile.state === "running" ? profile.step : null}
         ended={hasRun ? title : null}
       />
       {failed && <FailedImport job={failed} />}
@@ -169,19 +174,19 @@ export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   );
 }
 
-function RunningBuild({ job }: { job: TasteBuildJobResponse }) {
-  const words = useBuildWords(job);
+function RunningBuild({ step }: { step: BuildStep }) {
+  const words = useBuildWords(step);
 
   return (
     <div className="flex flex-col gap-2.5">
       <p className="text-sm text-soft">{words}</p>
-      <BuildBar job={job} />
+      <BuildBar step={step} />
     </div>
   );
 }
 
-function BuildAnnouncement({ job }: { job: TasteBuildJobResponse }) {
-  return useBuildWords(job);
+function BuildAnnouncement({ step }: { step: BuildStep }) {
+  return useBuildWords(step);
 }
 
 /** The step the import is at, in words. One the app does not know is still an import under way. */
@@ -231,12 +236,12 @@ function Announcement({
   ended,
 }: {
   running: Job | null;
-  build: TasteBuildJobResponse | null;
+  build: BuildStep | null;
   ended: string | null;
 }) {
   return (
     <output className="sr-only">
-      {running ? <RunningAnnouncement job={running} /> : build ? <BuildAnnouncement job={build} /> : ended}
+      {running ? <RunningAnnouncement job={running} /> : build ? <BuildAnnouncement step={build} /> : ended}
     </output>
   );
 }

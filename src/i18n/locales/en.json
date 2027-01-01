@@ -395,6 +395,8 @@
     "failed": "Your profile was not built",
     "resume": "Continue the build",
     "startAgain": "Start again",
-    "retryAt": "The build can go on from {{date}} at {{time}}."
+    "retryAt": "The build can go on from {{date}} at {{time}}.",
+    "budgetRenewed": "Your AI budget had run out. What was read is kept: the build can go on.",
+    "rename": "Choose another name"
   }
 }

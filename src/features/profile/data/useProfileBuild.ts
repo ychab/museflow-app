@@ -15,7 +15,7 @@ export function useProfileBuild() {
   return {
     build:
       history.data && jobs.data && profiles.data
-        ? profileBuildOf(jobs.data.items, profiles.data.items, profiles.isFetching)
+        ? profileBuildOf(jobs.data.items, profiles.data.items, profiles.isFetching || profiles.isError)
         : null,
     hasHistory: (history.data?.items.length ?? 0) > 0,
     failure: error && toFailure(error),

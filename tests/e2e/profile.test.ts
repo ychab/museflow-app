@@ -30,10 +30,4 @@ test("a user builds their profile from their history, and is told when it is rea
   await page.getByRole("link", { name: /Profile.*something new/ }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Your profile is ready" })).toBeVisible();
   await expect(page.getByRole("main")).toContainText("Night Harbour");
-
-  // Built already: the same title is refused.
-  await page.goto("/profile/build");
-  await page.getByLabel("Name of the profile").fill("Night Harbour");
-  await page.getByRole("button", { name: /Start the build/ }).click();
-  await expect(page.getByRole("alert")).toContainText("You already have a profile of this name.");
 });

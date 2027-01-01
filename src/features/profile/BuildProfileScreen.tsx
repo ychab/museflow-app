@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { text } from "../../lib/text.ts";
+import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { Form } from "../../ui/Form.tsx";
 import { Heading } from "../../ui/Heading.tsx";
 import { Screen } from "../../ui/Screen.tsx";
@@ -20,12 +21,7 @@ type Props = {
 export function BuildProfileScreen({ renewsAt, cost }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { build, isPending, failure } = useBuildProfile();
-
-  // The button already says that the budget is used up: not twice.
-  const isSaid = renewsAt !== null && failure?.code === "llm_budget_exceeded";
-  // The API's code for "a job of this kind is already there" does not name the build.
-  const shown = failure?.code === "job_already_active" ? { ...failure, code: "taste_build_in_progress" } : failure;
+  const { build, isPending, failure } = useBuildProfile(renewsAt);
 
   return (
     <Screen back={<Link to="/">{t("discover.title")}</Link>}>
@@ -36,7 +32,7 @@ export function BuildProfileScreen({ renewsAt, cost }: Props) {
         submitLabel={t("build.submit")}
         paid={{ renewsAt, isLarge: true }}
         isPending={isPending}
-        failure={isSaid ? null : shown}
+        failure={failure}
         onSubmit={(values) => build(text(values, "title"), { onSuccess: () => void navigate({ to: "/" }) })}
       >
         {(refused) => (
@@ -49,10 +45,18 @@ export function BuildProfileScreen({ renewsAt, cost }: Props) {
               refused={refused}
               defaultValue={t("build.field.default")}
               required
+              // Not a civility, which a browser may suggest for a field of this name.
+              autoComplete="off"
               maxLength={255}
               // The API makes the address of the profile out of it: a letter or a digit is needed.
               pattern=".*[\p{L}\p{N}].*"
             />
+            {failure?.code === "taste_no_seed" && (
+              <Link to="/import" className={buttonStyle("ghost")}>
+                {t("history.import")}
+              </Link>
+            )}
+            {/* Its link leaves the screen, and a name typed is then lost: accepted, it is quick to type again. */}
             {cost}
           </>
         )}

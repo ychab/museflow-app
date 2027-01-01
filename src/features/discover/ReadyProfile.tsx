@@ -9,7 +9,7 @@ const NEW_PLAYLIST: string = "/playlists/new";
 /** The profile is ready: who the AI says the user is, and what to do with it. */
 export function ReadyProfile({ name }: { name: string }) {
   const { t } = useTranslation();
-  const portrait = usePortrait(name);
+  const { portrait, isReading } = usePortrait(name);
   const archetype = portrait?.personality_archetype;
 
   return (
@@ -21,6 +21,8 @@ export function ReadyProfile({ name }: { name: string }) {
         <h2 className="text-3xl font-extrabold text-balance text-white wrap-anywhere md:text-4xl">
           {archetype ?? t("build.ready")}
         </h2>
+        {/* Holds the place of the summary, so that the buttons do not move under a finger. */}
+        {isReading && <div className="h-12 w-full rounded-2xl bg-white/15" />}
         {portrait?.musical_identity_summary && (
           <p className="text-pretty wrap-anywhere">{portrait.musical_identity_summary}</p>
         )}

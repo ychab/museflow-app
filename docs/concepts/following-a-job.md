@@ -16,14 +16,15 @@ flowchart LR
   list["GET /jobs"] --> cache["The cache<br/>[jobs]"]
   one["GET /jobs/{id}<br/>at the pace of Retry-After"] -- writes the job into --> cache
   cache --> card["The card on Discover"]
+  cache --> profile["The Profile screen"]
   cache --> dot["The dot on an entry"]
 ```
 
 - A **follower** reads each running job, with a delay between two readings that the answer gives (`Retry-After`). It is
   in the frame of the screens, so it goes on whatever screen is open. It writes what it read into the list.
-- The card and the dot only read the list.
-- An ended job has no follower. The cache is then told that the budget, for an import the tracks, and for a build the profiles, are out of date:
-  whatever shows them reads them again.
+- The card, the Profile screen and the dot only read the list.
+- An ended job has no follower. The cache is then told that the budget is out of date. So are the tracks after an import,
+  and the profiles after a build: whatever shows them reads them again.
 
 ## A hidden tab
 
@@ -35,4 +36,5 @@ only a push notification, not built yet, will tell the user
 ## What a screen reader hears
 
 A screen reader announces what changes in a region marked as live. The counts change at each reading, so they are not in
-it: a hidden region says the step, then each quarter of its count, then how the import ended.
+it: a hidden region says the step, then each quarter of the count of an import or each era of a
+build, then how it ended.
