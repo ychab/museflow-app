@@ -2,7 +2,7 @@
 id: "0054"
 title: "Ask for a discovery playlist"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0045", "0052"]
 decisions: []
