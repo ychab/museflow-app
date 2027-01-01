@@ -24,7 +24,7 @@ of the account.
   changes one of them?
 
 ## Wireframes
-To come (ADR 0011). The page "Your data" is drawn, and waits for the owner: page "0044 : Vos données" of the
+To come (ADR 0011). The page "Your data" is drawn, its layout accepted, its text to write again (ticket 0044): page "0044 : Vos données" of the
 [canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU).
 
 ## Done when

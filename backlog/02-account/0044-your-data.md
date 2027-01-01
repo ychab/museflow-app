@@ -15,10 +15,17 @@ facts come from the backend's
 [privacy page](https://github.com/ychab/museflow/blob/main/docs/technical/privacy-and-data.md), on `main`: read its latest version
 first, it wins over this ticket. No API route is needed.
 
-**Mockup** (2026-12-31), waiting for the owner: page "0044 : Vos données" of the
-[canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU), with the French text. Two layouts: A, the four essentials then the details
-to unfold (recommended); B, one text to read in a row. He accepted the address `/privacy` (2027-01-01); the layout, the text and the
-links are a proposal until he has seen them: no code before.
+**Mockup** (2026-12-31): page "0044 : Vos données" of the [canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU), with the French
+text. The owner accepted (2027-01-01) the address `/privacy`, layout A (the four essentials, then the details to unfold) and the line in
+the Account. Layout B is dropped. The text is to be written again with his remarks, and shown to him: no code before.
+
+**His remarks on the text:**
+- **It must age well:** a context rather than names that may change, even if less precise. "The host" and not Cloudflare nor Hetzner;
+  "your music provider" rather than Spotify where the sentence allows it, as the app may support others. The same goes for the
+  companies behind the AI. Less precise, never false: the facts below stay the reference.
+- **A touch of humour,** first on "One person can read them": "Mais ne vous inquiétez pas, l'équipe d'administration a mieux à faire que
+  d'espionner votre dernière écoute !" Humour never replaces the fact it follows.
+- The same two rules are for the texts of the whole app, in a later pass.
 
 ## Plan
 1. A page `/privacy`, "Your data", readable logged in or not, in the three languages, in plain words and short. The essentials show
@@ -49,7 +56,7 @@ links are a proposal until he has seen them: no code before.
 Never the word "compliant", nor a legal text: it informs relatives.
 
 ## Done when
-- The owner accepted the layout and the text.
+- The owner accepted the text.
 - A logged-out user reaches the page from the registration, and learns there that their history goes to an AI model, before they give
   anything.
 - The page reads in the three languages, and says how to have the account deleted and what stays after it.
