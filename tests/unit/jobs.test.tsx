@@ -7,7 +7,6 @@ import { openSession } from "../../src/api/session.ts";
 import { i18n } from "../../src/i18n/i18n.ts";
 import { server } from "./api/server.ts";
 import { openApp } from "./app.tsx";
-import { deferred } from "./deferred.ts";
 
 const API = "http://api.test/api/v1";
 
@@ -60,13 +59,16 @@ function finished(tracks: number, plays: number) {
   });
 }
 
-function failed(code: "archive_invalid" | "unexpected" | "stalled", retryAt: string | null = null) {
+function failed(
+  code: "archive_invalid" | "history_invalid_format" | "unexpected" | "stalled",
+  retryAt: string | null = null,
+) {
   return importJob({ status: "failed", error: { code, retry_at: retryAt, message: "Never shown" } });
 }
 
 /** The API holds one import: the test moves it forward, and reads how often it was asked for. */
 function serveImport(first: TrackHistoryImportJobResponse, { retryAfter = "5" } = {}) {
-  const api = { job: first, readings: 0, budgetReadings: 0, trackReadings: 0 };
+  const api = { job: first, usedShare: 0, readings: 0, budgetReadings: 0, trackReadings: 0 };
   server.use(
     mock.get(`${API}/jobs`, () => HttpResponse.json({ items: [api.job] })),
     mock.get(`${API}/jobs/:id`, () => {
@@ -76,8 +78,9 @@ function serveImport(first: TrackHistoryImportJobResponse, { retryAfter = "5" } 
     }),
     mock.get(`${API}/llm-budgets`, () => {
       api.budgetReadings += 1;
-      const used_share = api.job.status === "done" ? 0.13 : 0;
-      return HttpResponse.json({ items: [{ period: "week", used_share, resets_at: "2027-01-08T00:00:00Z" }] });
+      return HttpResponse.json({
+        items: [{ period: "week", used_share: api.usedShare, resets_at: "2027-01-08T00:00:00Z" }],
+      });
     }),
     mock.get(`${API}/tracks`, () => {
       api.trackReadings += 1;
@@ -114,6 +117,7 @@ test.each([
     job: importJob({ progress: saving(1240) }),
     words: "1,240 tracks saved of 3,214",
   },
+  { what: "with a single track saved", job: importJob({ progress: saving(1) }), words: "1 track saved of 3,214" },
 ])("an import $what says so on Discover", async ({ job, words }) => {
   serveImport(job);
 
@@ -142,7 +146,7 @@ test("a screen reader hears the step and each quarter, not each reading", async 
   vi.useFakeTimers({ shouldAdvanceTime: true });
   openApp("/");
   await screen.findByText("10 tracks saved of 3,214");
-  const announced = screen.getByText("Saving your tracks");
+  const announced = screen.getByText("Saving your tracks", { selector: "output" });
 
   api.job = importJob({ progress: saving(700) });
   await wait(5);
@@ -236,26 +240,95 @@ test("with a former import still listed, Discover follows the latest one", async
   expect(await screen.findByRole("heading", { name: "3,214 tracks found" })).toBeVisible();
 });
 
-test("another account that logs in finds nothing of the former one's import, and no mark", async () => {
-  serveImport(importJob());
+test("another account that logs in finds nothing of the former one's running import, and no mark", async () => {
+  const api = serveImport(importJob());
   openApp("/rate");
-  await screen.findByRole("heading", { level: 1, name: "Rate" });
-  // The readings of the new account are slower than the follow-up of the former one's job.
-  const list = deferred();
+  await vi.waitFor(() => expect(api.readings).toBe(1));
+  const other = { ...importJob(), id: "9d2b7c51-3f0e-4a2b-8a55-1c9d0e4f7a22" };
+  let otherReadings = 0;
   server.use(
-    mock.get(`${API}/jobs`, async () => {
-      await list.promise;
-      return HttpResponse.json({ items: [finished(3214, 41_870)] });
+    mock.get(`${API}/jobs`, () => HttpResponse.json({ items: [other, finished(3214, 41_870)] })),
+    mock.get(`${API}/jobs/${other.id}`, () => {
+      otherReadings += 1;
+      return HttpResponse.json(other);
     }),
   );
 
   await act(() => openSession({ access_token: "b", refresh_token: "s", expires_in: 900 }));
-  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-  list.resolve();
+  // Followed: the list of the new account is read.
+  await vi.waitFor(() => expect(otherReadings).toBe(1));
 
-  fireEvent.click(screen.getByRole("link", { name: "Discover" }));
-  expect(await screen.findByRole("heading", { name: "3,214 tracks found" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Discover" })).toBeVisible();
+});
+
+test("another account that logs in does not see the mark the former one had", async () => {
+  const api = serveImport(importJob());
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  openApp("/rate");
+  await vi.waitFor(() => expect(api.readings).toBe(1));
+  api.job = finished(3214, 41_870);
+  await wait(5);
+  await screen.findByRole("link", { name: "Discover, something new" });
+  server.use(mock.get(`${API}/jobs`, () => HttpResponse.json({ items: [] })));
+
+  await act(() => openSession({ access_token: "b", refresh_token: "s", expires_in: 900 }));
+
+  expect(await screen.findByRole("link", { name: "Discover" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: "Discover, something new" })).not.toBeInTheDocument();
+});
+
+test("a mark not yet seen is still there on Your data and back", async () => {
+  const api = serveImport(importJob());
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const router = openApp("/rate");
+  await vi.waitFor(() => expect(api.readings).toBe(1));
+  api.job = finished(3214, 41_870);
+  await wait(5);
+  await screen.findByRole("link", { name: "Discover, something new" });
+
+  await act(() => router.navigate({ to: "/privacy" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "Your data" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Discover, something new" })).toBeVisible();
+
+  await act(() => router.navigate({ to: "/rate" }));
+  expect(await screen.findByRole("heading", { level: 1, name: "Rate" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Discover, something new" })).toBeVisible();
+});
+
+test("an import that fails while the user is elsewhere marks Discover, and is read no more", async () => {
+  const api = serveImport(importJob());
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  openApp("/rate");
+  await vi.waitFor(() => expect(api.readings).toBe(1));
+  const budgetReadings = api.budgetReadings;
+
+  api.job = failed("archive_invalid");
+  await wait(5);
+  const marked = await screen.findByRole("link", { name: "Discover, something new" });
+  expect(screen.getByText("Discover, something new", { selector: "output" })).toBeInTheDocument();
+  expect(api.budgetReadings).toBeGreaterThan(budgetReadings);
+  await wait(60);
+  expect(api.readings).toBe(2);
+  fireEvent.click(marked);
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("This file is not a ZIP that can be read.");
+});
+
+test("an import that found no track says so, and another file can be chosen", async () => {
+  serveImport(finished(0, 0));
+
+  openApp("/");
+
+  expect(await screen.findByRole("heading", { name: "No listening found in your file" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "I have my Spotify file" })).toHaveAttribute("href", "/import");
+});
+
+test("a history that cannot be read leads to how to ask for a new file", async () => {
+  serveImport(failed("history_invalid_format"));
+
+  openApp("/");
+
+  expect(await screen.findByRole("link", { name: "How do I get it?" })).toHaveAttribute("href", "/import/request");
 });
 
 test("a hidden tab reads nothing, and catches up as soon as it is back", async () => {
@@ -286,6 +359,7 @@ test("when the import ends, Discover says what was found, and the budget in sigh
   const trackReadings = api.trackReadings;
 
   api.job = finished(3214, 41_870);
+  api.usedShare = 0.13;
   await wait(5);
 
   expect(await screen.findByRole("heading", { name: "3,214 tracks found" })).toBeVisible();
@@ -310,15 +384,19 @@ test("an import that ends while the user is elsewhere marks Discover, until it i
   expect(await screen.findByRole("heading", { name: "3,214 tracks found" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Discover" })).toBeVisible();
   fireEvent.click(screen.getByRole("link", { name: "Rate" }));
-  expect(await screen.findByRole("link", { name: "Discover" })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 1, name: "Rate" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Discover" })).toBeVisible();
 });
 
 test("an import already over when the app opens marks nothing", async () => {
-  serveImport(finished(3214, 41_870));
+  const api = serveImport(importJob());
+  // A second job, still running: once it is followed, the list has been read.
+  const former = { ...finished(3214, 41_870), id: "9d2b7c51-3f0e-4a2b-8a55-1c9d0e4f7a22" };
+  server.use(mock.get(`${API}/jobs`, () => HttpResponse.json({ items: [api.job, former] })));
 
   openApp("/rate");
+  await vi.waitFor(() => expect(api.readings).toBe(1));
 
-  await screen.findByRole("heading", { level: 1, name: "Rate" });
   expect(screen.getByRole("link", { name: "Discover" })).toBeVisible();
 });
 
@@ -360,7 +438,8 @@ test("a failed import that can only start again later says when, with no button"
 
   openApp("/");
 
-  expect(await screen.findByText(/^You can start again on Thursday, March 5 at/)).toBeVisible();
+  expect(await screen.findByText(/^You can start again on Thursday, March 5 at \d{1,2}:00\s[AP]M\.$/)).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent("It stopped before the end.");
   expect(screen.queryByRole("link", { name: "Start again" })).not.toBeInTheDocument();
 });
 
@@ -373,4 +452,16 @@ test("jobs that cannot be read are said to a user with no history, who can ask a
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
   expect(await screen.findByRole("heading", { name: "Let's start with your listening" })).toBeVisible();
+});
+
+test("jobs that cannot be read hide nothing from a user who has a history", async () => {
+  server.use(
+    mock.get(`${API}/tracks`, () => HttpResponse.json({ items: [{}], next_cursor: null })),
+    mock.get(`${API}/jobs`, () => HttpResponse.error()),
+  );
+
+  openApp("/");
+
+  expect(await screen.findByRole("heading", { name: "Your history is imported" })).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

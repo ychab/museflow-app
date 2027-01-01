@@ -12,7 +12,6 @@ export const Route = createFileRoute("/privacy")({
   beforeLoad: readSession,
   component: function Privacy() {
     return Route.useRouteContext().isLoggedIn ? (
-      // A badge not yet seen is forgotten on the way to this page: a risk accepted.
       <JobsWatcher>
         {(newOn) => (
           <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />} newOn={newOn}>

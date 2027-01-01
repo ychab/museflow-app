@@ -1,9 +1,10 @@
 import { useLocation } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import type { JobResponse } from "../../api/generated/museflow.schemas.ts";
 import { useFollowJob } from "./data/useFollowJob.ts";
 import { useRunningJobs } from "./data/useRunningJobs.ts";
+import { useUnseenEntries } from "./data/useUnseenEntries.ts";
 
 /** Where the end of each kind of job is told: the entry of what it makes, Discover for a playlist, which has none. */
 const ENTRY_OF: Record<JobResponse["kind"], string> = {
@@ -20,20 +21,23 @@ const ENTRY_OF: Record<JobResponse["kind"], string> = {
  */
 export function JobsWatcher({ children }: { children: (newOn: string[]) => ReactNode }) {
   const pathname = useLocation({ select: (location) => location.pathname });
-  const [unseen, setUnseen] = useState<string[]>([]);
+  const { unseen, setUnseen } = useUnseenEntries();
   const running = useRunningJobs((ended) =>
     setUnseen((former) => [...former, ...ended.map(({ kind }) => ENTRY_OF[kind])]),
   );
 
   // Seen as soon as its entry is open.
-  if (unseen.includes(pathname)) setUnseen(unseen.filter((entry) => entry !== pathname));
+  const isSeen = unseen.includes(pathname);
+  useEffect(() => {
+    if (isSeen) setUnseen((former) => former.filter((entry) => entry !== pathname));
+  });
 
   return (
     <>
       {running.map(({ id }) => (
         <Follow key={id} id={id} />
       ))}
-      {children(unseen)}
+      {children(unseen.filter((entry) => entry !== pathname))}
     </>
   );
 }

@@ -101,10 +101,14 @@
         "history_save": "Saving your tracks",
         "unknown": "Importing your history"
       },
-      "saved_one": "{{done, number}} track saved of {{count, number}}",
-      "saved_other": "{{done, number}} tracks saved of {{count, number}}",
+      "saved_one": "{{count, number}} track saved of {{total, number}}",
+      "saved_other": "{{count, number}} tracks saved of {{total, number}}",
       "count": "{{step}}: {{done, number}} of {{total, number}}",
       "announce": "{{step}}: {{share}}"
+    },
+    "empty": {
+      "title": "No listening found in your file",
+      "intro": "It holds nothing that counts as a track listened to. Choose another file."
     },
     "imported": {
       "title": "Your history is imported",

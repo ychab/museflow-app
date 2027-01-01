@@ -67,7 +67,7 @@ export function AppFrame({ budgetPill, budgetCard, newOn, children }: Props) {
                       {/* A mark and not a colour alone: it is there or not. */}
                       <span
                         aria-hidden="true"
-                        className="absolute top-2 left-1/2 ml-2.5 size-2.5 rounded-full bg-alert md:static md:ml-auto"
+                        className="absolute top-2 left-1/2 ml-2.5 size-2.5 rounded-full bg-alert md:static md:ml-auto md:in-aria-[current=page]:bg-ground"
                       />
                       <span className="sr-only">{`, ${t("jobs.new")}`}</span>
                     </>
@@ -77,6 +77,12 @@ export function AppFrame({ budgetPill, budgetCard, newOn, children }: Props) {
             ))}
           </ul>
           {budgetCard}
+          {/* Says the mark when it comes: always there, as a screen reader only announces what changes inside it. */}
+          <output className="sr-only">
+            {ENTRIES.filter(({ to }) => newOn.includes(to))
+              .map(({ label }) => `${t(label)}, ${t("jobs.new")}`)
+              .join(". ")}
+          </output>
         </div>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">

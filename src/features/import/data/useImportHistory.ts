@@ -28,7 +28,7 @@ export function useImportHistory() {
       const archive = sent.slice(0, sent.size, "application/zip");
       return trackStreamingHistoryImport({ archive }, { signal: sending.current.signal, onProgress: setShare });
     },
-    // The job it queued is to be followed.
+    // The job it queued is to be followed. Waited for: "Continue" then leads to a Discover that has it.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: jobsQuery.queryKey }),
   });
 

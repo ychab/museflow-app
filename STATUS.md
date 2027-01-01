@@ -33,4 +33,4 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0050, the import of the history file, with its progress;
   0051, a running job followed on Discover, and the mark of its end
 - **Backend:** one request to open, 31, a history upload longer than the token lasts (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 16 tickets, 0052 to 0062, 0064 to 0067 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 17 tickets, 0052 to 0062, 0064 to 0068 and 0018, for the loop. Parallel tickets are 0040, later

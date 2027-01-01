@@ -98,7 +98,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | While it is sent, press "Rate" | "Stop sending the file?"; "Keep sending" stays, "Stop sending" leaves |
 | While it is sent, reload the page | the browser asks before leaving |
 | Go offline (F12, Network), then choose the history | "We cannot reach MuseFlow", "Try again", "Choose another file" |
-| As an account with no history, `docker stop museflow-e2e-worker-batch-1`, then import the history and "Continue" | "Your history is being imported", "Waiting to start", a bar with no end |
+| As `grace@example.com`, who has no history, `docker stop museflow-e2e-worker-batch-1`, then import the history and "Continue" | "Your history is being imported", "Waiting to start", a bar with no end |
 | Still on it, `docker start museflow-e2e-worker-batch-1`, and press "Rate" at once | within seconds, a dot on Discover; open it: the tracks found, and the dot is gone |
 | Import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |
 | Open each entry, then reload | the same screen, its entry marked |

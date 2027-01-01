@@ -101,11 +101,15 @@
         "history_save": "Enregistrement de vos titres",
         "unknown": "Import de votre historique"
       },
-      "saved_one": "{{done, number}} titre enregistré sur {{count, number}}",
-      "saved_many": "{{done, number}} titres enregistrés sur {{count, number}}",
-      "saved_other": "{{done, number}} titres enregistrés sur {{count, number}}",
+      "saved_one": "{{count, number}} titre enregistré sur {{total, number}}",
+      "saved_many": "{{count, number}} titres enregistrés sur {{total, number}}",
+      "saved_other": "{{count, number}} titres enregistrés sur {{total, number}}",
       "count": "{{step}} : {{done, number}} sur {{total, number}}",
       "announce": "{{step}} : {{share}}"
+    },
+    "empty": {
+      "title": "Aucune écoute trouvée dans votre fichier",
+      "intro": "Il ne contient aucun titre écouté qui compte. Choisissez un autre fichier."
     },
     "imported": {
       "title": "Votre historique est importé",

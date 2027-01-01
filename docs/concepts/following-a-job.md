@@ -7,7 +7,7 @@ reads it without anyone writing a loop.
 
 ## A cache that reads again
 
-The app keeps what it read from the API in a cache (TanStack Query), under a key: `["jobs"]` for the list of the jobs. A
+The app keeps what it read from the API in a cache ([TanStack Query](screens.md#data-from-the-api)), under a key: `["jobs"]` for the list of the jobs. A
 screen does not call the API: it subscribes to a key. It draws again when the value changes, and several screens that
 subscribe to one key share one call.
 
@@ -29,7 +29,8 @@ flowchart LR
 
 A browser tells a page when its tab is hidden (`visibilityState`). The cache stops its timers then, and reads at once when
 the tab is back: a phone left in a pocket costs no call. It is not a background task: closed, the app reads nothing, and
-only a push notification can tell the user ([ADR 0014](../adr/0014-installable-app-and-push.md)).
+only a push notification, not built yet, will tell the user
+([ADR 0014](../adr/0014-installable-app-and-push.md)).
 
 ## What a screen reader hears
 

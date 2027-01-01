@@ -31,6 +31,8 @@ export function FirstSteps({ job, hasHistory }: Props) {
   const isImported = !running && !failed && hasHistory;
   const next: (typeof STEPS)[number] = isImported ? "profile" : "history";
   const result = isImported ? job?.result : null;
+  // Done with nothing in it: said, or the first step would come back as if nothing had been sent.
+  const isEmpty = !hasHistory && job?.status === "done" && job.result?.unique_track_ids === 0;
   // An end is announced only to who saw the import under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
   if (running && !hasRun) setHasRun(true);
@@ -39,21 +41,25 @@ export function FirstSteps({ job, hasHistory }: Props) {
     ? t("discover.importing.title")
     : failed
       ? t("discover.failed.title")
-      : !isImported
-        ? t("discover.start.title")
-        : result
-          ? t("discover.imported.found", { count: result.unique_track_ids })
-          : t("discover.imported.title");
+      : isEmpty
+        ? t("discover.empty.title")
+        : !isImported
+          ? t("discover.start.title")
+          : result
+            ? t("discover.imported.found", { count: result.unique_track_ids })
+            : t("discover.imported.title");
   // A failure says why above its button, where the user acts (ADR 0015).
   const intro = running
     ? t("discover.importing.intro")
     : failed
       ? null
-      : !isImported
-        ? t("discover.start.intro")
-        : result
-          ? t("discover.imported.listens", { count: result.plays_total })
-          : t("discover.imported.intro");
+      : isEmpty
+        ? t("discover.empty.intro")
+        : !isImported
+          ? t("discover.start.intro")
+          : result
+            ? t("discover.imported.listens", { count: result.plays_total })
+            : t("discover.imported.intro");
 
   return (
     <div className="flex flex-1 flex-col gap-6 md:justify-center md:gap-8">
@@ -144,7 +150,7 @@ function RunningImport({ job }: { job: Job }) {
   const text = !count
     ? words
     : count.step === "history_save"
-      ? t("discover.importing.saved", { done: count.done, count: count.total })
+      ? t("discover.importing.saved", { count: count.done, total: count.total })
       : t("discover.importing.count", { step: words, done: count.done, total: count.total });
 
   return (
@@ -195,6 +201,12 @@ function FailedImport({ job }: { job: Job }) {
       ) : (
         <Link to="/import" className={buttonStyle("main")}>
           {t("discover.failed.startAgain")}
+        </Link>
+      )}
+      {/* Its reason asks for a new file: the way to get one. */}
+      {job.error?.code === "history_invalid_format" && (
+        <Link to="/import/request" className={buttonStyle("ghost")}>
+          {t("discover.start.howTo")}
         </Link>
       )}
     </div>

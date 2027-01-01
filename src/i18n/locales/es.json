@@ -101,11 +101,15 @@
         "history_save": "Guardando tus canciones",
         "unknown": "Importando tu historial"
       },
-      "saved_one": "{{done, number}} canción guardada de {{count, number}}",
-      "saved_many": "{{done, number}} canciones guardadas de {{count, number}}",
-      "saved_other": "{{done, number}} canciones guardadas de {{count, number}}",
+      "saved_one": "{{count, number}} canción guardada de {{total, number}}",
+      "saved_many": "{{count, number}} canciones guardadas de {{total, number}}",
+      "saved_other": "{{count, number}} canciones guardadas de {{total, number}}",
       "count": "{{step}}: {{done, number}} de {{total, number}}",
       "announce": "{{step}}: {{share}}"
+    },
+    "empty": {
+      "title": "No hay ninguna escucha en tu archivo",
+      "intro": "No contiene ninguna canción escuchada que cuente. Elige otro archivo."
     },
     "imported": {
       "title": "Tu historial está importado",
@@ -122,7 +126,7 @@
     "failed": {
       "title": "Tu historial no se ha importado",
       "startAgain": "Volver a empezar",
-      "retryAt": "Podrás volver a empezar el {{date}} a las {{time}}."
+      "retryAt": "Podrás volver a empezar el {{date}} ({{time}})."
     }
   },
   "request": {
