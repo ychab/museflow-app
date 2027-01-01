@@ -89,6 +89,8 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Log in, then reload the page | still logged in |
 | Logged in, narrow the window to a phone (F12, device toolbar) | Discover, Rate, Profile and Account in a bar at the bottom, no Stats |
 | Widen the window | the same four in a column on the left, the screen centred beside it |
+| Logged in as `ada@example.com`, look at Discover | "Let's start with your listening", three steps, the first one marked as next; in a column on a wide window, three cards side by side |
+| "How do I get it?" | four gestures to ask Spotify for the file, Discover still marked; "Open Spotify's page" opens it in a new tab |
 | Open each entry, then reload | the same screen, its entry marked |
 | Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to Discover, until the import exists |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |

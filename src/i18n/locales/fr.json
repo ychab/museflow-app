@@ -73,7 +73,46 @@
   },
   "nav": "Menu principal",
   "discover": {
-    "title": "Découvrir"
+    "title": "Découvrir",
+    "start": {
+      "title": "Commençons par vos écoutes",
+      "intro": "Trois étapes jusqu'à votre première playlist. La première demande un fichier à Spotify.",
+      "history": {
+        "title": "Votre historique",
+        "text": "Le fichier de votre historique d'écoute"
+      },
+      "profile": {
+        "title": "Votre profil",
+        "text": "Ce que vos écoutes disent de vous"
+      },
+      "playlist": {
+        "title": "Votre première playlist",
+        "text": "Des artistes que vous ne connaissez pas"
+      },
+      "howTo": "Comment l'obtenir ?"
+    }
+  },
+  "request": {
+    "title": "Demander votre historique",
+    "intro": "Seul Spotify détient toutes vos écoutes, et il ne les donne qu'à vous.",
+    "open": {
+      "title": "Ouvrez la page de confidentialité de Spotify",
+      "text": "Rubrique « Télécharger vos données »."
+    },
+    "tick": {
+      "title": "Cochez « Historique de streaming étendu »",
+      "text": "Pas « Données du compte » : il ne contient que la dernière année."
+    },
+    "confirm": {
+      "title": "Confirmez dans l'email de Spotify",
+      "text": "Sans cela, la demande ne part pas."
+    },
+    "wait": {
+      "title": "Attendez l'email avec le fichier",
+      "text": "Jusqu'à 30 jours, souvent bien moins. Gardez le ZIP tel quel."
+    },
+    "submit": "Ouvrir la page de Spotify",
+    "newTab": "(nouvel onglet)"
   },
   "rate": {
     "title": "Noter",

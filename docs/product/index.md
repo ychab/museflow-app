@@ -2,14 +2,17 @@
 title: "Product"
 ---
 
-**Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, and
-logs out from the Account. Behind the login, four entries: the Account works, the three others have no content yet. The AI budget is in sight on every
+**Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, reads on
+Discover how to ask Spotify for the history, and logs out from the Account. Behind the login, four entries: the Account works,
+Rate and Profile have no content yet. The AI budget is in sight on every
 screen with the four entries. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
 - **Spotify comes first:** a logged-in user without it lands on `/connect` from every screen but "Your data", and may
   still log out. `/connect` shows neither the entries nor the budget. The way back from Spotify takes the one-time `code`
   and `state` out of the address at once ([why they are there](../concepts/single-page-app.md#leaving-the-app-and-coming-back)); a refusal or an expired
   agreement says so, with "Try again". A connected user may open `/connect` to connect again.
+- **Discover on the first day**: the three steps to the first playlist, the first one marked as next, and at
+  `/import/request` how to ask Spotify for the file. The steps show as long as the account has no history.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column

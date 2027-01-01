@@ -73,7 +73,46 @@
   },
   "nav": "Main menu",
   "discover": {
-    "title": "Discover"
+    "title": "Discover",
+    "start": {
+      "title": "Let's start with your listening",
+      "intro": "Three steps to your first playlist. The first one asks Spotify for a file.",
+      "history": {
+        "title": "Your history",
+        "text": "The file of your listening history"
+      },
+      "profile": {
+        "title": "Your profile",
+        "text": "What your listening says about you"
+      },
+      "playlist": {
+        "title": "Your first playlist",
+        "text": "Artists you don't know yet"
+      },
+      "howTo": "How do I get it?"
+    }
+  },
+  "request": {
+    "title": "Request your history",
+    "intro": "Only Spotify holds everything you have listened to, and it only gives it to you.",
+    "open": {
+      "title": "Open Spotify's privacy page",
+      "text": "Section “Download your data”."
+    },
+    "tick": {
+      "title": "Tick “Extended streaming history”",
+      "text": "Not “Account data”: it only holds the last year."
+    },
+    "confirm": {
+      "title": "Confirm in Spotify's email",
+      "text": "Without that, the request is not sent."
+    },
+    "wait": {
+      "title": "Wait for the email with the file",
+      "text": "Up to 30 days, often much less. Keep the ZIP as it is."
+    },
+    "submit": "Open Spotify's page",
+    "newTab": "(new tab)"
   },
   "rate": {
     "title": "Rate",

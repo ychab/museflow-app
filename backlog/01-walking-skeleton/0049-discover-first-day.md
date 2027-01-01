@@ -2,7 +2,7 @@
 id: "0049"
 title: "Discover on the first day"
 epic: 01-walking-skeleton
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0048"]
 decisions: []
