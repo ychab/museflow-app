@@ -2,10 +2,10 @@
 
 Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop status`.
 
-- **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is to be scoped with the owner (`backlog/01-walking-skeleton/`)
+- **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
 - **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024); 0034, 0020, 0039, 0042 and 0043 went through it
 - **Running:** nothing
-- **Waiting for the owner:** the mockup of the page "Your data" (0044): its layout, its text; the trial with a screen reader (0035, in `backlog/99-later/`), toward the end of the project
+- **Waiting for the owner:** the launch of wave 1; the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed
   by ADR 0015; 0004, the stack (ADR 0016) and the scaffold;
   0005, the layers (ADR 0017); 0006, the quality gates;
@@ -24,5 +24,4 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0042, a screen for an address the app does not know; 0043, the title of a screen that breaks;
   0036, the loop runs tickets one after the other, proved by 0042 and 0043
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: its wireframes and its tickets, with the owner, before the loop runs any. Parallel tickets are
-  0040, later
+- **Next:** wave 1, the walking skeleton: 21 tickets, from 0027 to 0062, for the loop. Parallel tickets are 0040, later
