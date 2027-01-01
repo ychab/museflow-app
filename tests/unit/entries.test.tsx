@@ -65,7 +65,7 @@ test.each([
   openApp(row.address);
 
   expect(await screen.findByRole("heading", { level: 1, name: row.entry })).toBeVisible();
-  expect(screen.getByRole("heading", { level: 2, name: row.title })).toBeVisible();
+  expect(await screen.findByRole("heading", { level: 2, name: row.title })).toBeVisible();
   expect(screen.getByText(row.text)).toBeVisible();
   expect(screen.getByRole("link", { name: row.button })).toHaveAttribute("href", "/import");
   expect(screen.getByRole("link", { name: row.entry })).toHaveAttribute("aria-current", "page");

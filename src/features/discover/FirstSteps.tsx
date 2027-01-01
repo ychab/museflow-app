@@ -1,16 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { TrackHistoryImportJobResponse } from "../../api/generated/museflow.schemas.ts";
+import type { TasteBuildJobResponse, TrackHistoryImportJobResponse } from "../../api/generated/museflow.schemas.ts";
+import type { ProfileBuild, StoppedBuild } from "../../api/profiles.ts";
 import { useLanguage } from "../../i18n/useLanguage.ts";
-import { formatDate, formatDaysAgo, formatShare } from "../../lib/format.ts";
+import { formatDaysAgo, formatShare } from "../../lib/format.ts";
+import { BuildBar, useBuildWords } from "../../ui/BuildProgress.tsx";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
 import { CheckIcon } from "../../ui/icons.tsx";
 import { ProgressBar } from "../../ui/ProgressBar.tsx";
+import { RetryDate } from "../../ui/RetryDate.tsx";
+import { ReadyProfile } from "./ReadyProfile.tsx";
 
 const STEPS = ["history", "profile", "playlist"] as const;
+
+type Step = (typeof STEPS)[number];
 
 const NUMBER = "flex size-8 shrink-0 items-center justify-center rounded-full text-sm md:size-9 md:text-base";
 
@@ -20,22 +26,27 @@ type Props = {
   /** The latest import, if the API still has one. */
   job: Job | undefined;
   hasHistory: boolean;
+  build: ProfileBuild;
+  stoppedAction: (build: StoppedBuild) => ReactNode;
 };
 
-/** The way to the first playlist, where the user is on it, and how the import of their history goes. */
-export function FirstSteps({ job, hasHistory }: Props) {
+/** The way to the first playlist, where the user is on it, and how the jobs on that way go. */
+export function FirstSteps({ job, hasHistory, build, stoppedAction }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const running = job?.status === "pending" || job?.status === "running" ? job : null;
   const failed = job?.status === "failed" ? job : null;
   const isImported = !running && !failed && hasHistory;
-  const next: (typeof STEPS)[number] = isImported ? "profile" : "history";
+  // A profile comes after a history: nothing is told of it while the history is not there.
+  const profile: ProfileBuild = isImported ? build : { state: "none" };
+  const next: Step = !isImported ? "history" : profile.state === "ready" ? "playlist" : "profile";
   const result = isImported ? job?.result : null;
   // Done with nothing in it: said, or the first step would come back as if nothing had been sent.
   const isEmpty = !hasHistory && job?.status === "done" && job.result?.unique_track_ids === 0;
-  // An end is announced only to who saw the import under way: the others read it as they read the screen.
+  const isRunning = running !== null || profile.state === "running";
+  // An end is announced only to who saw the job under way: the others read it as they read the screen.
   const [hasRun, setHasRun] = useState(false);
-  if (running && !hasRun) setHasRun(true);
+  if (isRunning && !hasRun) setHasRun(true);
 
   const title = running
     ? t("discover.importing.title")
@@ -45,71 +56,97 @@ export function FirstSteps({ job, hasHistory }: Props) {
         ? t("discover.empty.title")
         : !isImported
           ? t("discover.start.title")
-          : result
-            ? t("discover.imported.found", { count: result.unique_track_ids })
-            : t("discover.imported.title");
+          : profile.state === "running"
+            ? t("build.running.title")
+            : profile.state === "stopped"
+              ? t(profile.isPaused ? "build.paused" : "build.failed")
+              : profile.state === "ready"
+                ? t("build.ready")
+                : result
+                  ? t("discover.imported.found", { count: result.unique_track_ids })
+                  : t("discover.imported.title");
   // A failure says why above its button, where the user acts (ADR 0015).
-  const intro = running
-    ? t("discover.importing.intro")
-    : failed
+  const intro =
+    failed || profile.state === "stopped"
       ? null
-      : isEmpty
-        ? t("discover.empty.intro")
-        : !isImported
-          ? t("discover.start.intro")
-          : result
-            ? t("discover.imported.listens", { count: result.plays_total })
-            : t("discover.imported.intro");
+      : running || profile.state === "running"
+        ? t("discover.importing.intro")
+        : isEmpty
+          ? t("discover.empty.intro")
+          : !isImported
+            ? t("discover.start.intro")
+            : result
+              ? t("discover.imported.listens", { count: result.plays_total })
+              : t("discover.imported.intro");
 
   return (
     <div className="flex flex-1 flex-col gap-6 md:justify-center md:gap-8">
-      <div className="flex flex-col gap-2 text-center">
-        <h2 className="text-2xl font-extrabold text-balance md:text-4xl">{title}</h2>
-        {intro && <p className="text-pretty text-soft">{intro}</p>}
-      </div>
+      {profile.state === "ready" ? (
+        <ReadyProfile name={profile.name} />
+      ) : (
+        <div className="flex flex-col gap-2 text-center">
+          <h2 className="text-2xl font-extrabold text-balance md:text-4xl">{title}</h2>
+          {intro && <p className="text-pretty text-soft">{intro}</p>}
+        </div>
+      )}
       {/* One card on a phone, one for each step on a desktop. */}
       {/* An empty marker, not none: Safari stops announcing as a list one without a marker. */}
       <ol className="list-[''] flex flex-col gap-1 rounded-3xl border border-line bg-card px-4.5 py-4 md:grid md:grid-cols-3 md:gap-4 md:border-0 md:bg-transparent md:p-0">
-        {STEPS.map((step, index) => (
-          <li
-            key={step}
-            aria-current={step === next ? "step" : undefined}
-            className="group flex min-h-14 items-center gap-3.5 md:flex-col md:items-start md:rounded-3xl md:border md:border-line md:p-5.5 md:aria-[current=step]:border-edge md:aria-[current=step]:bg-card"
-          >
-            {step === "history" && running ? (
-              <span aria-hidden="true" className={`${NUMBER} border-3 border-line border-t-ink`} />
-            ) : step === "history" && isImported ? (
-              <span className={`${NUMBER} bg-line`}>
-                <CheckIcon />
-              </span>
-            ) : (
-              <span
-                className={`${NUMBER} border border-edge text-soft group-aria-[current=step]:border-ink group-aria-[current=step]:bg-ink group-aria-[current=step]:font-extrabold group-aria-[current=step]:text-ground`}
-              >
-                {index + 1}
-              </span>
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:w-full md:flex-none">
-              <p className="font-semibold text-soft group-aria-[current=step]:text-ink md:text-lg">
-                {t(`discover.start.${step}.title`)}
-              </p>
-              {step === "history" && running ? (
-                <RunningImport job={running} />
+        {STEPS.map((step, index) => {
+          const isRunningStep =
+            (step === "history" && running !== null) || (step === "profile" && profile.state === "running");
+          const isDone = (step === "history" && isImported) || (step === "profile" && profile.state === "ready");
+
+          return (
+            <li
+              key={step}
+              aria-current={step === next ? "step" : undefined}
+              className="group flex min-h-14 items-center gap-3.5 md:flex-col md:items-start md:rounded-3xl md:border md:border-line md:p-5.5 md:aria-[current=step]:border-edge md:aria-[current=step]:bg-card"
+            >
+              {isRunningStep ? (
+                <span aria-hidden="true" className={`${NUMBER} border-3 border-line border-t-ink`} />
+              ) : isDone ? (
+                <span className={`${NUMBER} bg-line`}>
+                  <CheckIcon />
+                </span>
               ) : (
-                <p className="text-sm text-soft">
-                  {step === "history" && isImported
-                    ? job?.finished_at
-                      ? t("discover.imported.when", { when: formatDaysAgo(job.finished_at, language) })
-                      : t("discover.imported.done")
-                    : t(`discover.start.${step}.text`)}
-                </p>
+                <span
+                  className={`${NUMBER} border border-edge text-soft group-aria-[current=step]:border-ink group-aria-[current=step]:bg-ink group-aria-[current=step]:font-extrabold group-aria-[current=step]:text-ground`}
+                >
+                  {index + 1}
+                </span>
               )}
-            </div>
-          </li>
-        ))}
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:w-full md:flex-none">
+                <p className="font-semibold text-soft group-aria-[current=step]:text-ink md:text-lg">
+                  {t(`discover.start.${step}.title`)}
+                </p>
+                {step === "history" && running ? (
+                  <RunningImport job={running} />
+                ) : step === "profile" && profile.state === "running" ? (
+                  <RunningBuild job={profile.job} />
+                ) : (
+                  <p className="text-sm text-soft">
+                    {step === "history" && isImported
+                      ? job?.finished_at
+                        ? t("discover.imported.when", { when: formatDaysAgo(job.finished_at, language) })
+                        : t("discover.imported.done")
+                      : step === "profile" && profile.state === "ready"
+                        ? t("discover.ready.done")
+                        : t(`discover.start.${step}.text`)}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
       </ol>
-      <Announcement running={running} ended={hasRun ? title : null} />
+      <Announcement
+        running={running}
+        build={profile.state === "running" ? profile.job : null}
+        ended={hasRun ? title : null}
+      />
       {failed && <FailedImport job={failed} />}
+      {profile.state === "stopped" && <div className="mt-auto md:mt-0">{stoppedAction(profile)}</div>}
       {!running && !failed && !isImported && (
         <div className="mt-auto flex flex-col gap-3 md:mt-0 md:flex-row md:justify-center">
           <Link to="/import" className={`${buttonStyle("main")} md:w-auto md:px-7`}>
@@ -120,8 +157,31 @@ export function FirstSteps({ job, hasHistory }: Props) {
           </Link>
         </div>
       )}
+      {isImported && profile.state === "none" && (
+        <Link to="/profile/build" className={`${buttonStyle("main")} mt-auto md:mt-0 md:w-auto md:self-center md:px-7`}>
+          <span className="flex flex-col py-1.5">
+            {t("build.mine")}
+            <span className="text-sm font-normal">{t("budget.paidLarge")}</span>
+          </span>
+        </Link>
+      )}
     </div>
   );
+}
+
+function RunningBuild({ job }: { job: TasteBuildJobResponse }) {
+  const words = useBuildWords(job);
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <p className="text-sm text-soft">{words}</p>
+      <BuildBar job={job} />
+    </div>
+  );
+}
+
+function BuildAnnouncement({ job }: { job: TasteBuildJobResponse }) {
+  return useBuildWords(job);
 }
 
 /** The step the import is at, in words. One the app does not know is still an import under way. */
@@ -162,11 +222,23 @@ function RunningImport({ job }: { job: Job }) {
 }
 
 /**
- * What a screen reader hears of the import: the step, each quarter of its count, then how it ended. Not each reading.
- * Always there: a screen reader only announces what changes inside it.
+ * What a screen reader hears of the jobs: the step, each quarter of the count of an import or each era of a build, then
+ * how it ended. Not each reading. Always there: a screen reader only announces what changes inside it.
  */
-function Announcement({ running, ended }: { running: Job | null; ended: string | null }) {
-  return <output className="sr-only">{running ? <RunningAnnouncement job={running} /> : ended}</output>;
+function Announcement({
+  running,
+  build,
+  ended,
+}: {
+  running: Job | null;
+  build: TasteBuildJobResponse | null;
+  ended: string | null;
+}) {
+  return (
+    <output className="sr-only">
+      {running ? <RunningAnnouncement job={running} /> : build ? <BuildAnnouncement job={build} /> : ended}
+    </output>
+  );
 }
 
 function RunningAnnouncement({ job }: { job: Job }) {
@@ -183,7 +255,6 @@ function RunningAnnouncement({ job }: { job: Job }) {
 /** Why the import failed, and when it can start again: the file is to be chosen again, the app does not keep it. */
 function FailedImport({ job }: { job: Job }) {
   const { t } = useTranslation();
-  const language = useLanguage();
   const retryAt = job.error?.retry_at;
   // The date passed while the screen stays open is not seen: the button comes on the next visit.
   const [openedAt] = useState(() => Date.now());
@@ -192,12 +263,7 @@ function FailedImport({ job }: { job: Job }) {
     <div className="mt-auto flex flex-col gap-3 md:mt-0 md:w-full md:max-w-md md:self-center">
       <ErrorBlock failure={{ code: job.error?.code ?? null, waitSeconds: null, fields: [] }} />
       {retryAt && Date.parse(retryAt) > openedAt ? (
-        <p className="text-center text-soft">
-          {t("discover.failed.retryAt", {
-            date: formatDate(retryAt, language, { weekday: "long", day: "numeric", month: "long" }),
-            time: formatDate(retryAt, language, { hour: "numeric", minute: "2-digit" }),
-          })}
-        </p>
+        <RetryDate date={retryAt} text="discover.failed.retryAt" />
       ) : (
         <Link to="/import" className={buttonStyle("main")}>
           {t("discover.failed.startAgain")}

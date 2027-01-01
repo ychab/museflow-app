@@ -33,6 +33,7 @@ export default defineConfig({
             { label: "Try the app", slug: "product/try-it" },
             { label: "Your data", slug: "product/your-data" },
             { label: "Import the history", slug: "product/import" },
+            { label: "Build the profile", slug: "product/profile" },
           ],
         },
         {

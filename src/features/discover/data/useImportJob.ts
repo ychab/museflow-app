@@ -12,8 +12,14 @@ function isImport(job: JobResponse): job is TrackHistoryImportJobResponse {
 export function useImportJob() {
   const { data, error, refetch } = useQuery(jobsQuery);
 
+  const items = data?.items ?? [];
+  const job = items.find(isImport);
+  // The newest first: a profile built since a failed import, from the history already there, leaves it behind.
+  const build = items.findIndex(({ kind }) => kind === "taste_build");
+  const isLeftBehind = job?.status === "failed" && build !== -1 && build < items.indexOf(job);
+
   return {
-    job: data?.items.find(isImport),
+    job: isLeftBehind ? undefined : job,
     isRead: data !== undefined,
     failure: error && toFailure(error),
     retry: refetch,

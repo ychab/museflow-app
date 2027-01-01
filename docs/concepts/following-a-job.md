@@ -22,7 +22,7 @@ flowchart LR
 - A **follower** reads each running job, with a delay between two readings that the answer gives (`Retry-After`). It is
   in the frame of the screens, so it goes on whatever screen is open. It writes what it read into the list.
 - The card and the dot only read the list.
-- An ended job has no follower. The cache is then told that the budget, and for an import the tracks, are out of date:
+- An ended job has no follower. The cache is then told that the budget, for an import the tracks, and for a build the profiles, are out of date:
   whatever shows them reads them again.
 
 ## A hidden tab

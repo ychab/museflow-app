@@ -124,6 +124,11 @@
       "title": "Your history was not imported",
       "startAgain": "Start again",
       "retryAt": "You can start again on {{date}} at {{time}}."
+    },
+    "ready": {
+      "create": "Create my first playlist",
+      "read": "Read my profile",
+      "done": "Ready"
     }
   },
   "request": {
@@ -190,7 +195,8 @@
     "title": "Profile",
     "empty": {
       "title": "Your musical portrait",
-      "text": "Your eras, your genres, the way your taste has moved. It is drawn from your Spotify history, which is still missing."
+      "text": "Your eras, your genres, the way your taste has moved. It is drawn from your Spotify history, which is still missing.",
+      "notBuilt": "Your eras, your genres, the way your taste has moved. Your history is there: build your profile."
     }
   },
   "account": {
@@ -247,7 +253,10 @@
       "text": "Profiles and playlists wait until it starts again; everything else works. A playlist already under way is finished. A profile being built pauses: start it again then, and it goes on where it was."
     },
     "paid": "uses your AI budget",
-    "blocked": "Your AI budget is used up. It starts again on {{day}}."
+    "blocked": "Your AI budget is used up. It starts again on {{day}}.",
+    "paidLarge": "uses a larger share of your AI budget",
+    "cost": "This is the most expensive action of the app: about as much as 4 playlists. The budget starts again on {{day}}.",
+    "how": "How does the budget work?"
   },
   "history": {
     "import": "Import my history"
@@ -289,7 +298,15 @@
       "storage_unavailable": "The file could not be stored, and no import started. Try again in a moment.",
       "history_invalid_format": "The listening history in this ZIP cannot be read. Ask Spotify for a new file.",
       "stalled": "It stopped before the end. Start again.",
-      "unavailable": "A service we need did not answer. Try again in a moment."
+      "unavailable": "A service we need did not answer. Try again in a moment.",
+      "llm_budget_exceeded": "Your AI budget is used up.",
+      "rate_limited": "The AI had too many requests.",
+      "taste_build_paused": "The AI stopped on the way. What it has read is kept.",
+      "taste_build_failed": "The AI could not build your profile.",
+      "taste_build_in_progress": "Wait for the build under way to end, then try again.",
+      "taste_no_seed": "There is no listening to build from. Import your history first.",
+      "taste_profile_already_exists": "You already have a profile of this name. Give it another one.",
+      "taste_profile_rated_only_mismatch": "A profile of this name was started another way. Give it another name."
     }
   },
   "privacy": {
@@ -351,5 +368,33 @@
   },
   "jobs": {
     "new": "something new"
+  },
+  "build": {
+    "mine": "Build my profile",
+    "title": "Build your profile",
+    "intro": "The AI reads your listening again, era by era, then tells how your taste has changed. Your next playlists start from there.",
+    "field": {
+      "label": "Name of the profile",
+      "hint": "Keep it, or give it a name of your own.",
+      "default": "My profile",
+      "error": "Give a name with a letter or a digit."
+    },
+    "submit": "Start the build",
+    "running": {
+      "title": "Your profile is being built",
+      "intro": "The AI reads your listening again, era by era. Go on with your day, we will tell you when it is ready."
+    },
+    "step": {
+      "waiting": "Waiting to start",
+      "era": "Era {{era, number}} of {{total, number}}",
+      "reflect": "Writing your portrait",
+      "unknown": "Building your profile"
+    },
+    "ready": "Your profile is ready",
+    "paused": "The build of your profile is paused",
+    "failed": "Your profile was not built",
+    "resume": "Continue the build",
+    "startAgain": "Start again",
+    "retryAt": "The build can go on from {{date}} at {{time}}."
   }
 }

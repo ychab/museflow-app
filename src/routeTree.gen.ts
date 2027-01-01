@@ -16,7 +16,6 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAccountRouteImport } from './routes/_app.account'
 import { Route as AppBudgetRouteImport } from './routes/_app.budget'
-import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppRateRouteImport } from './routes/_app.rate'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy.index'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
@@ -25,6 +24,8 @@ import { Route as RegisterSentRouteImport } from './routes/register.sent'
 import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
 import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppImportRequestRouteImport } from './routes/_app.import.request'
+import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
+import { Route as AppProfileBuildRouteImport } from './routes/_app.profile.build'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -58,11 +59,6 @@ const AppAccountRoute = AppAccountRouteImport.update({
 const AppBudgetRoute = AppBudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
 const AppRateRoute = AppRateRouteImport.update({
@@ -105,6 +101,16 @@ const AppImportRequestRoute = AppImportRequestRouteImport.update({
   path: '/import/request',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileBuildRoute = AppProfileBuildRouteImport.update({
+  id: '/profile/build',
+  path: '/profile/build',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -113,7 +119,6 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRouteWithChildren
   '/account': typeof AppAccountRoute
   '/budget': typeof AppBudgetRoute
-  '/profile': typeof AppProfileRoute
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
@@ -121,14 +126,15 @@ export interface FileRoutesByFullPath {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/profile/build': typeof AppProfileBuildRoute
   '/import/': typeof AppImportIndexRoute
+  '/profile/': typeof AppProfileIndexRoute
 }
 export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/budget': typeof AppBudgetRoute
-  '/profile': typeof AppProfileRoute
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
@@ -137,7 +143,9 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/profile/build': typeof AppProfileBuildRoute
   '/import': typeof AppImportIndexRoute
+  '/profile': typeof AppProfileIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -147,7 +155,6 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRouteWithChildren
   '/_app/account': typeof AppAccountRoute
   '/_app/budget': typeof AppBudgetRoute
-  '/_app/profile': typeof AppProfileRoute
   '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
@@ -156,7 +163,9 @@ export interface FileRoutesById {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/_app/import/request': typeof AppImportRequestRoute
+  '/_app/profile/build': typeof AppProfileBuildRoute
   '/_app/import/': typeof AppImportIndexRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -167,7 +176,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/account'
     | '/budget'
-    | '/profile'
     | '/rate'
     | '/register/confirm'
     | '/register/sent'
@@ -175,14 +183,15 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/import/request'
+    | '/profile/build'
     | '/import/'
+    | '/profile/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/connect'
     | '/login'
     | '/account'
     | '/budget'
-    | '/profile'
     | '/rate'
     | '/register/confirm'
     | '/register/sent'
@@ -191,7 +200,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/import/request'
+    | '/profile/build'
     | '/import'
+    | '/profile'
   id:
     | '__root__'
     | '/_app'
@@ -200,7 +211,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/_app/account'
     | '/_app/budget'
-    | '/_app/profile'
     | '/_app/rate'
     | '/register/confirm'
     | '/register/sent'
@@ -209,7 +219,9 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/_app/import/request'
+    | '/_app/profile/build'
     | '/_app/import/'
+    | '/_app/profile/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -274,13 +286,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBudgetRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/profile': {
-      id: '/_app/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/rate': {
       id: '/_app/rate'
       path: '/rate'
@@ -337,27 +342,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppImportRequestRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/build': {
+      id: '/_app/profile/build'
+      path: '/profile/build'
+      fullPath: '/profile/build'
+      preLoaderRoute: typeof AppProfileBuildRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppBudgetRoute: typeof AppBudgetRoute
-  AppProfileRoute: typeof AppProfileRoute
   AppRateRoute: typeof AppRateRoute
   AppIndexRoute: typeof AppIndexRoute
   AppImportRequestRoute: typeof AppImportRequestRoute
+  AppProfileBuildRoute: typeof AppProfileBuildRoute
   AppImportIndexRoute: typeof AppImportIndexRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppBudgetRoute: AppBudgetRoute,
-  AppProfileRoute: AppProfileRoute,
   AppRateRoute: AppRateRoute,
   AppIndexRoute: AppIndexRoute,
   AppImportRequestRoute: AppImportRequestRoute,
+  AppProfileBuildRoute: AppProfileBuildRoute,
   AppImportIndexRoute: AppImportIndexRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
