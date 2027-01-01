@@ -2,7 +2,7 @@
 id: "0046"
 title: "The four entries and the frame of the screens"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0027"]
 decisions: []
