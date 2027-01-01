@@ -28,9 +28,10 @@ all_lock=$logs/all.lock
 quota_file=${LOOP_QUOTA:-}
 # After as many failed corrections, the Dead End Protocol
 max_fixes=3
-# Under these shares, `pnpm loop all` is neither stopped nor paused: what is left is enough for the owner (ADR 0026)
+# Under these shares, `pnpm loop all` is neither stopped nor paused: what is left is enough for the owner (ADR 0026, 0027)
 week_floor=80
-window_floor=80
+# Lower: one ticket may take 36 points, and the owner tests what is done with Claude meanwhile
+window_floor=60
 # The points of the 5 hours that a launch begun above that floor may still take
 window_cap=10
 # Written while `all` waits for the 5 hours: the time they reset
