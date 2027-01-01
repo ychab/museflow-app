@@ -22,6 +22,9 @@ Wireframes: [`V1-NouvellePlaylist`](wireframes/V1-NouvellePlaylist.dc.html), [`V
 3. The errors: budget used up, no profile ready, nothing new found, a job that failed. What was typed is kept.
 4. A job that is not a playlist of this user: "This page does not exist".
 
+The button is `PaidButton` (`ui/PendingButton.tsx`, 0047). Its `renewsAt` is the `resets_at` of `mostUsed` (`useBudget`)
+when that `used_share` is 1: a feature never imports another, so the route composes the two.
+
 ## Done when
 - An e2e test asks for a playlist, reloads during the making, and reaches `/playlists/:id`.
 - Unit tests: each error of step 3, a step that goes back.

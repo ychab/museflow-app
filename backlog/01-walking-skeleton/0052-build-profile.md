@@ -23,6 +23,9 @@ Wireframes: [`V1-ConstruireProfil`](wireframes/V1-ConstruireProfil.dc.html),
    again.
 5. The other refusals: no history yet, a build already running, a title already taken.
 
+The button is `PaidButton` (`ui/PendingButton.tsx`, 0047). Its `renewsAt` is the `resets_at` of `mostUsed` (`useBudget`)
+when that `used_share` is 1: a feature never imports another, so the route composes the two.
+
 ## Done when
 - An e2e test builds a profile on the stack's fake AI and sees it ready.
 - Unit tests: the refusals of step 5, a paused build, a budget used up.

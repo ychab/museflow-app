@@ -24,7 +24,7 @@ and the list from another terminal while the app runs:
 | Command | What it does |
 |---|---|
 | `pnpm qa:up` | starts the stack |
-| `pnpm qa:data` | creates the account `ada@example.com`, password `fictional-password` |
+| `pnpm qa:data` | creates `ada@example.com`, and `grace@example.com` whose AI budget is used up; password `fictional-password` |
 | `pnpm qa:logs` | follows the logs, all of them or one service: `pnpm qa:logs s=app` |
 | `pnpm qa:ps` | lists the containers |
 
@@ -86,6 +86,9 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to Discover, until the import exists |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |
 | On a screen just opened, Shift+Tab back from its title into the entries, then Enter | a visible outline on each one, and the screen changes |
+| Logged in, look at the top right on a phone, under the entries on a wide window | "AI 0%" in the pill, "AI budget: 0%" and the renewal day in the card; each opens "Your AI budget" |
+| On "Your AI budget" | a gauge for each capped period with when it starts again, in your time zone; Account marked, and a link back to it |
+| Log in as `grace@example.com` (same password), then open the budget | 100%, "Your budget is used up." |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |
 | Register an address, open the link of its email, choose a password | logged in at once |

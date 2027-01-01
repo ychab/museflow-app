@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
+
+import { BudgetPillSlot } from "./budgetPill.ts";
 
 type Props = {
   back?: ReactNode;
@@ -12,11 +14,19 @@ type Props = {
  * centred in the height too: an action pinned at the bottom would put its error far from the fields (ADR 0015).
  */
 export function Screen({ back, isReading, children }: Props) {
+  const budgetPill = useContext(BudgetPillSlot);
+
   return (
     <div
       className={`mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-4 pb-6 ${isReading ? "md:max-w-231 md:px-8" : ""}`}
     >
-      {back && <nav className="back flex">{back}</nav>}
+      {back && (
+        // A header, so that the pill is in a landmark too.
+        <header className="flex items-center justify-between gap-3">
+          <nav className="back flex">{back}</nav>
+          {budgetPill}
+        </header>
+      )}
       <main className={`flex flex-1 flex-col gap-6 pt-4 ${isReading ? "" : "md:justify-center"}`}>{children}</main>
     </div>
   );

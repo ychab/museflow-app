@@ -2,7 +2,7 @@
 id: "0047"
 title: "The AI budget in sight"
 epic: 01-walking-skeleton
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0046"]
 decisions: []
@@ -30,3 +30,26 @@ address that starts with the entry's: the same goes for `/import`, `/playlists/â
 - An e2e test sees the pill, opens `/budget` and comes back.
 - Unit tests: two periods, no period, a budget used up, a budget that cannot be read (the rest of the screen still works).
 - The gauge says its value to a screen reader, and its colour is never alone to say it.
+
+## Notes
+- The stack gives every account $2 a week by default, so each logged-in screen shows the budget.
+- No job runs in the app yet, so step 4 has nothing to hook to: it moved to 0051. Until then, the budget is read again when
+  the window gets the focus back and when its screen opens.
+- The back link of `/budget` says "Account" (ADR 0015, "names where it goes"), where the wireframe says "Back".
+- The wireframe's "a share each week" and "wait for Monday" are reworded: a budget may be by the day.
+- The shared state is `PaidButton`, in `ui/PendingButton.tsx`: no screen has a paid action yet, and a file the app does not
+  reach fails `pnpm check`.
+
+## How to test by hand
+
+`pnpm qa`, then `http://127.0.0.1:3000`, `ada@example.com` / `fictional-password`. No email is needed; logs: `pnpm qa:logs`.
+
+1. Log in, then narrow the window to a phone (F12, device toolbar): a pill "AI 0%" at the top right, beside "Discover".
+2. Open it: "Your AI budget", one gauge for the week and the day and hour it starts again; Account is marked.
+3. Follow "Account": the Account, the pill beside its title.
+4. Widen the window: no pill, a card "AI budget: 0%" with its renewal day under the four entries. It opens the same screen.
+5. Log out, then log in as `grace@example.com`, same password: 100%, an orange gauge; its screen says "Your budget is used up."
+6. Two periods: `docker exec museflow-e2e-app-1 museflow llm budget set --email grace@example.com --period day --amount 1`,
+   then reload the budget: two gauges, the card still showing the week, the one used up.
+
+The disabled paid button cannot be tried yet: the first one comes with 0052.

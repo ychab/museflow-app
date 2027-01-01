@@ -1,6 +1,7 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useContext, useEffect, useRef } from "react";
 
 import { APP_NAME } from "../lib/appName.ts";
+import { BudgetPillSlot } from "./budgetPill.ts";
 
 type Props = {
   title: string;
@@ -12,6 +13,7 @@ type Props = {
 /** The title of a screen, which is also the page's. A new screen starts here for a keyboard and a screen reader. */
 export function Heading({ title, isEntry, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const budgetPill = useContext(BudgetPillSlot);
 
   // The button that led here is gone, and the focus with it. Once per screen: a new language must not move it.
   useEffect(() => heading.current?.focus(), []);
@@ -22,9 +24,13 @@ export function Heading({ title, isEntry, children }: Props) {
 
   return (
     <header className={`flex flex-col gap-2.5 ${isEntry ? "" : "text-center"}`}>
-      <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
-        {title}
-      </h1>
+      {/* The same row with or without the pill, which comes after the title: the title keeps the focus. */}
+      <div className={isEntry ? "flex items-center justify-between gap-3" : ""}>
+        <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
+          {title}
+        </h1>
+        {isEntry && budgetPill}
+      </div>
       {children && <div className="flex flex-col gap-2.5 text-pretty text-soft">{children}</div>}
     </header>
   );

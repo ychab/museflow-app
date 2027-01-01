@@ -74,6 +74,53 @@
     "email": "Email",
     "logout": "Se déconnecter"
   },
+  "budget": {
+    "title": "Votre budget IA",
+    "intro": "L'IA qui lit vos écoutes et choisit vos artistes est payante. MuseFlow vous en offre une part.",
+    "pill": {
+      "short": "IA {{share}}",
+      "day": "IA {{share}} utilisé aujourd'hui. Détails",
+      "week": "IA {{share}} utilisé cette semaine. Détails"
+    },
+    "card": "Budget IA : {{share}}",
+    "renews": "Renouvelé {{day}}",
+    "gauge": {
+      "day": "{{share}} utilisé aujourd'hui",
+      "week": "{{share}} utilisé cette semaine"
+    },
+    "usedUp": "Votre budget est épuisé.",
+    "restarts": {
+      "day": "Il repart de zéro {{date}}, puis chaque jour.",
+      "week": "Il repart de zéro {{date}}, puis chaque {{weekday}}."
+    },
+    "none": "Votre budget IA n'a pas de limite.",
+    "uses": {
+      "title": "Ce qui le consomme",
+      "profile": {
+        "name": "Construire un profil",
+        "cost": "le plus cher"
+      },
+      "playlist": {
+        "name": "Créer une playlist",
+        "cost": "environ 4 fois moins"
+      },
+      "tracks": {
+        "name": "Reconnaître vos nouveaux titres",
+        "cost": "une seule fois"
+      }
+    },
+    "note": "Chaque bouton payant le dit. La reconnaissance des titres (genre, ambiance) suit un import ou une playlist, sans bouton : la jauge peut donc monter toute seule.",
+    "free": {
+      "title": "Ce qui est gratuit",
+      "text": "Noter et écouter vos titres, les ouvrir chez votre fournisseur musical."
+    },
+    "out": {
+      "title": "Une fois épuisé",
+      "text": "Profils et playlists attendent le renouvellement ; tout le reste marche. Une playlist déjà lancée va jusqu'au bout. Un profil en cours fait une pause : relancez-le alors, il reprend où il en était."
+    },
+    "paid": "utilise votre budget IA",
+    "blocked": "Votre budget IA est épuisé. Il repart de zéro {{day}}."
+  },
   "history": {
     "import": "Importer mon historique"
   },

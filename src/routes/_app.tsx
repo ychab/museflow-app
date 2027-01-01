@@ -1,5 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
+import { BudgetCard } from "../features/budget/BudgetCard.tsx";
+import { BudgetPill } from "../features/budget/BudgetPill.tsx";
 import { requireSession } from "../features/auth/guards.ts";
 import { AppFrame } from "../ui/AppFrame.tsx";
 
@@ -8,7 +10,7 @@ import { AppFrame } from "../ui/AppFrame.tsx";
 export const Route = createFileRoute("/_app")({
   beforeLoad: requireSession,
   component: () => (
-    <AppFrame>
+    <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />}>
       <Outlet />
     </AppFrame>
   ),

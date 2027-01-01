@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAccountRouteImport } from './routes/_app.account'
+import { Route as AppBudgetRouteImport } from './routes/_app.budget'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppRateRouteImport } from './routes/_app.rate'
 import { Route as PrivacyIndexRouteImport } from './routes/privacy.index'
@@ -43,6 +44,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAccountRoute = AppAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetRoute = AppBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRouteWithChildren
   '/account': typeof AppAccountRoute
+  '/budget': typeof AppBudgetRoute
   '/profile': typeof AppProfileRoute
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
+  '/budget': typeof AppBudgetRoute
   '/profile': typeof AppProfileRoute
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRouteWithChildren
   '/_app/account': typeof AppAccountRoute
+  '/_app/budget': typeof AppBudgetRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/account'
+    | '/budget'
     | '/profile'
     | '/rate'
     | '/register/confirm'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
   to:
     | '/login'
     | '/account'
+    | '/budget'
     | '/profile'
     | '/rate'
     | '/register/confirm'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/_app/account'
+    | '/_app/budget'
     | '/_app/profile'
     | '/_app/rate'
     | '/register/confirm'
@@ -198,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/budget': {
+      id: '/_app/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof AppBudgetRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/profile': {
       id: '/_app/profile'
       path: '/profile'
@@ -245,6 +264,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
+  AppBudgetRoute: typeof AppBudgetRoute
   AppProfileRoute: typeof AppProfileRoute
   AppRateRoute: typeof AppRateRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -252,6 +272,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
+  AppBudgetRoute: AppBudgetRoute,
   AppProfileRoute: AppProfileRoute,
   AppRateRoute: AppRateRoute,
   AppIndexRoute: AppIndexRoute,
