@@ -35,10 +35,11 @@ test("a user builds their profile from their history, is told when it is ready, 
   await expect(main).toContainText("Warm guitars at dusk");
   await expect(main).toContainText("Your way of discovering: The Deep Diver");
   await expect(main).toContainText("A drift from guitar ballads to ambient night drives over 2025");
-  await expect(page.getByRole("heading", { level: 2, name: "Right now" })).toBeVisible();
-  await expect(main).toContainText("Neo soul");
-  await expect(page.getByRole("heading", { level: 2, name: "All along" })).toBeVisible();
-  await expect(main).toContainText("Indie rock");
+  // The genres under their own title, without the moods that the AI puts among them.
+  const now = page.getByRole("region", { name: "Right now" });
+  await expect(now.getByRole("listitem")).toHaveText(["Neo soul", "Electronic"]);
+  const always = page.getByRole("region", { name: "Since the beginning" });
+  await expect(always.getByRole("listitem")).toHaveText(["Indie rock", "Rock"]);
   await expect(page.getByRole("heading", { level: 2, name: "Your eras" })).toBeVisible();
   await expect(main).toContainText("Lantern-lit Evenings");
   await expect(main).toContainText("Melancholic · Peaceful");

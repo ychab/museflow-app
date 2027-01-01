@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TasteProfileResponse } from "../../api/generated/museflow.schemas.ts";
@@ -7,6 +7,7 @@ import { useLanguage } from "../../i18n/useLanguage.ts";
 import { useTagName } from "../../i18n/useTagName.ts";
 import { formatDate, formatMonths } from "../../lib/format.ts";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
+import { portraitCard, portraitTitle } from "../../ui/portraitStyle.ts";
 
 // The screen of 0054, whose address ADR 0015 settles: until then, the app says that the page does not exist.
 const NEW_PLAYLIST: string = "/playlists/new";
@@ -44,14 +45,9 @@ export function Portrait({ profile, title }: Props) {
 
   return (
     <>
-      {/* The colours of the wireframe, dark in both themes: its texts are light. */}
-      <div className="flex flex-col gap-3 rounded-3xl bg-linear-to-b from-[#8a3a22] to-[#3a1812] px-5.5 py-6 text-[#f6e6dc] wrap-anywhere">
+      <div className={`${portraitCard} gap-3 wrap-anywhere`}>
         <p className="text-sm">{facts.filter(Boolean).join(" · ")}</p>
-        <h2
-          ref={title}
-          tabIndex={-1}
-          className="text-3xl font-extrabold text-balance text-white outline-none md:text-4xl"
-        >
+        <h2 ref={title} tabIndex={-1} className={portraitTitle}>
           {archetype || profile.title}
         </h2>
         {summary && <p className="text-pretty">{summary}</p>}
@@ -100,9 +96,13 @@ export function Portrait({ profile, title }: Props) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const heading = useId();
+
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-extrabold">{title}</h2>
+    <section aria-labelledby={heading} className="flex flex-col gap-3">
+      <h2 id={heading} className="text-lg font-extrabold">
+        {title}
+      </h2>
       {children}
     </section>
   );

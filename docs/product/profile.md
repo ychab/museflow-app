@@ -15,8 +15,9 @@ the name is taken, it leads to another name instead.
 ## Reading it
 
 The Profile entry opens the default profile: who the AI says the user is and how they discover music, what the history
-tells, the genres now and always, and every era with its months and its moods. The API keeps at most 15 eras. The app shows
-only what the AI filled, as it wrote it. The genres and the moods come from a list of the API, so the app names them in its
-three languages; one it does not know yet shows as it is.
+tells, the genres now and since the beginning, and every era with its months and its moods. The API keeps at most 15 eras:
+beyond that, the two oldest become one. The app shows only what the AI filled, as it wrote it. The genres and the moods come
+from a list of the API, so the app names them in its three languages; one it does not know yet shows as it is. The API also
+files moods among the genres: the app leaves them out of the genres, as each era says its own.
 
 Several profiles, their deletion, and the weights and traits on a desktop come later. The first playlist is not built yet.

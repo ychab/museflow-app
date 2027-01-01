@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -422,12 +422,15 @@ test("of two finished profiles, the default one is read, even when it is the old
     profile({ name: "old-harbour", is_default: false, created_at: "2027-01-01T11:00:00Z" }),
     profile({ name: "quiet-orchard", created_at: "2026-06-01T11:00:00Z" }),
   );
-  const asked = serveReading({ personality_archetype: "The Patient Explorer" }, { title: "Quiet Orchard" });
+  const asked = serveReading(
+    { personality_archetype: "The Patient Explorer" },
+    { title: "Quiet Orchard", updated_at: "2027-01-03T11:00:00Z" },
+  );
 
   openApp("/profile");
 
   expect(await screen.findByRole("heading", { level: 2, name: "The Patient Explorer" })).toBeVisible();
-  expect(screen.getByText(/^Quiet Orchard · Default · 120 tracks · January 1$/)).toBeVisible();
+  expect(screen.getByText(/^Quiet Orchard · Default · 120 tracks · January 3$/)).toBeVisible();
   expect(asked).toEqual(["quiet-orchard"]);
 });
 
@@ -463,6 +466,32 @@ test("a profile with holes shows what the AI filled, and no empty title", async 
   expect(screen.queryByText(/way of discovering/)).not.toBeInTheDocument();
 });
 
+test("a profile the AI left empty has its title, and no other", async () => {
+  serveProfiles(profile());
+  serveReading();
+
+  openApp("/profile");
+
+  expect(await screen.findByRole("heading", { level: 2, name: "Night Harbour" })).toBeVisible();
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+});
+
+test("a mood that the AI put among the genres is not listed with them", async () => {
+  serveProfiles(profile());
+  serveReading({ current_vibe: { peaceful: 0.9, jazz: 0.4 }, core_identity: { melancholic: 0.6 } });
+
+  openApp("/profile");
+
+  const now = await screen.findByRole("region", { name: "Right now" });
+  expect(
+    within(now)
+      .getAllByRole("listitem")
+      .map((item) => item.textContent),
+  ).toEqual(["Jazz"]);
+  // Moods only: no title over an empty list.
+  expect(screen.queryByRole("region", { name: "Since the beginning" })).not.toBeInTheDocument();
+});
+
 test("an era is said in its own months, wherever the device is", async () => {
   vi.stubEnv("TZ", "America/Los_Angeles");
   serveProfiles(profile());
@@ -474,10 +503,10 @@ test("an era is said in its own months, wherever the device is", async () => {
 });
 
 test.each([
-  { language: "en", genre: "Alternative rock", mood: "Peaceful · Dark" },
-  { language: "fr", genre: "Rock alternatif", mood: "Paisible · Sombre" },
-  { language: "es", genre: "Rock alternativo", mood: "Apacible · Oscuro" },
-])("genres and moods are named in $language, the heaviest genre first", async ({ language, genre, mood }) => {
+  { language: "en", title: "Right now", genre: "Alternative rock", mood: "Peaceful · Dark" },
+  { language: "fr", title: "En ce moment", genre: "Rock alternatif", mood: "Paisible · Sombre" },
+  { language: "es", title: "Ahora mismo", genre: "Rock alternativo", mood: "Apacible · Oscuro" },
+])("genres and moods are named in $language, the heaviest genre first", async ({ language, title, genre, mood }) => {
   await i18n.changeLanguage(language);
   serveProfiles(profile());
   serveReading({
@@ -488,7 +517,7 @@ test.each([
   openApp("/profile");
 
   expect(await screen.findByText(mood)).toBeVisible();
-  const genres = screen.getAllByRole("listitem").filter((item) => item.closest("main ul"));
+  const genres = within(screen.getByRole("region", { name: title })).getAllByRole("listitem");
   // A genre the app does not know shows as it is.
   expect(genres.map((item) => item.textContent)).toEqual([genre, "sea shanty", "constructor"]);
 });
@@ -510,6 +539,24 @@ test("everything the AI wrote is shown as text only", async () => {
   for (const text of ["summary", "discovery", "insight", "genre", "era", "mood"]) {
     expect(screen.getByText(`<b>${text}</b>`), text).toBeVisible();
   }
+});
+
+test("the wait for the portrait of a ready profile is shown", async () => {
+  serveProfiles(profile());
+  const answer = deferred();
+  server.use(
+    mock.get(`${API}/taste-profiles/:name`, async () => {
+      await answer.promise;
+      return HttpResponse.json(problem(403, "account_inactive"), { status: 403 });
+    }),
+  );
+
+  openApp("/profile");
+
+  expect(await screen.findByRole("status", { name: "Loading" })).toBeVisible();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  answer.resolve();
+  expect(await screen.findByRole("alert")).toBeVisible();
 });
 
 test("the profile leads to a new playlist, and says that it costs", async () => {

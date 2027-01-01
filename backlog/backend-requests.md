@@ -60,6 +60,7 @@ request is shipped or answered. Entry 29 came with the Profile screen, and was s
 | 29 | P3 | The dates of an era as fields | done: ychab/museflow#638 |
 | 30 | P1 | An allowed origin that a browser really sends | done: ychab/museflow#637 |
 | 31 | P2 | A history upload longer than the access token lasts | to open (ticket 0050), see below |
+| 32 | P2 | Moods among the genres of a profile | to open (ticket 0053), see below |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -382,6 +383,13 @@ the body, but nginx receives the whole body before the API sees the request (`pr
 once more (`src/api/http.ts`), to no use in this case.
 Asked: the token checked when the request arrives, for instance with no request buffering on this route of the proxy, or
 an upload allowed to outlast the token.
+
+### 32. Moods among the genres of a profile (2027-01-01, ticket 0053) — P2
+`GET /taste-profiles/{name}` describes `core_identity` and `current_vibe` as "The genres of …, weighted", but the profiler
+also puts `MoodTag` values in them (`profilers/openrouter/schemas.py`, the `mood` tier of `_WEIGHT_TIERS`). The app leaves
+out of its genre lists every value of `MoodTag` (`features/profile/data/useProfile.ts`).
+Asked: the moods in fields of their own, or a description that says the two are mixed.
+Issue: not opened yet, the loop cannot reach GitHub's issues.
 
 ### Follow-ups on the milestone's plans (2026-12-12)
 Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on

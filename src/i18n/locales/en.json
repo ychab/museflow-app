@@ -203,9 +203,9 @@
       "discovery": "Your way of discovering:",
       "tracks_one": "{{count, number}} track",
       "tracks_other": "{{count, number}} tracks",
-      "history": "What your listening tells",
+      "history": "What your listening says about you",
       "now": "Right now",
-      "always": "All along",
+      "always": "Since the beginning",
       "eras": "Your eras",
       "newPlaylist": "New playlist"
     }
