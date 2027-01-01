@@ -31,4 +31,4 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0048, Spotify connected before anything else;
   0049, Discover on the first day and how to ask for the history file
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 16 tickets, 0050 to 0062, 0064, 0065 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 17 tickets, 0050 to 0062, 0064 to 0066 and 0018, for the loop. Parallel tickets are 0040, later

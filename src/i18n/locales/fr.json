@@ -101,7 +101,7 @@
     },
     "tick": {
       "title": "Cochez « Historique de streaming étendu »",
-      "text": "Pas « Données du compte » : il ne contient que la dernière année."
+      "text": "Pas « Données du compte » : elles ne contiennent que la dernière année."
     },
     "confirm": {
       "title": "Confirmez dans l'email de Spotify",

@@ -20,7 +20,8 @@ export function FirstSteps() {
         <p className="text-pretty text-soft">{t("discover.start.intro")}</p>
       </div>
       {/* One card on a phone, one for each step on a desktop. */}
-      <ol className="flex flex-col gap-1 rounded-3xl border border-line bg-card px-4.5 py-4 md:grid md:grid-cols-3 md:gap-4 md:border-0 md:bg-transparent md:p-0">
+      {/* An empty marker, not none: Safari stops announcing as a list one without a marker. */}
+      <ol className="list-[''] flex flex-col gap-1 rounded-3xl border border-line bg-card px-4.5 py-4 md:grid md:grid-cols-3 md:gap-4 md:border-0 md:bg-transparent md:p-0">
         {STEPS.map((step, index) => (
           <li
             key={step}

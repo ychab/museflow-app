@@ -27,7 +27,7 @@ vos appareils, n'est pas retenu, et le fichier est effacé une fois l'import fin
    choose another file.
 5. The empty screens of Rate and Profile now lead here. So do two buttons that 0049 left out, as the screen did not exist:
    "I have my Spotify file" on Discover (the main one, "How do I get it?" becomes the second) and "I got the file" on
-   `/import/request`. Once the file is sent, the `["history"]` query is read again.
+   `/import/request`.
 
 ## Done when
 - An e2e test imports the backend's fictional history and lands on Discover.

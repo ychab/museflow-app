@@ -19,7 +19,8 @@ export function RequestHistoryScreen() {
         <Heading title={t("request.title")}>
           <p>{t("request.intro")}</p>
         </Heading>
-        <ol className="flex flex-col gap-5">
+        {/* An empty marker, not none: Safari stops announcing as a list one without a marker. */}
+        <ol className="list-[''] flex flex-col gap-5">
           {STEPS.map((step, index) => (
             <li key={step} className="flex gap-3.5">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-line text-sm font-extrabold">
@@ -34,7 +35,7 @@ export function RequestHistoryScreen() {
         </ol>
       </div>
       {/* In a new tab: the four steps stay at hand. */}
-      <a href={SPOTIFY_PRIVACY} target="_blank" rel="noreferrer" className={buttonStyle("main")}>
+      <a href={SPOTIFY_PRIVACY} target="_blank" rel="noopener noreferrer" className={buttonStyle("main")}>
         {t("request.submit")}
         <span className="sr-only"> {t("request.newTab")}</span>
       </a>

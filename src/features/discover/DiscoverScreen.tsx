@@ -14,18 +14,19 @@ export function DiscoverScreen() {
     <Screen isWide>
       <Heading title={t("discover.title")} isEntry />
       {/* A later reading that fails leaves what is already there. */}
-      {failure && hasHistory === undefined ? (
-        <LoadError failure={failure} retry={retry} />
-      ) : (
-        <>
-          {hasHistory === undefined && <output aria-label={t("loading")} className="block h-52 rounded-3xl bg-line" />}
-          {hasHistory === false && <FirstSteps />}
-          {hasHistory && (
-            <p className="flex flex-1 items-center justify-center text-center text-xl text-balance">
-              {t("shell.tagline")}
-            </p>
+      {hasHistory === undefined ? (
+        // As tall as what replaces it, so that the title does not move on a desktop.
+        <div className="flex flex-1 flex-col md:justify-center">
+          {failure ? (
+            <LoadError failure={failure} retry={retry} />
+          ) : (
+            <output aria-label={t("loading")} className="block h-52 rounded-3xl bg-line" />
           )}
-        </>
+        </div>
+      ) : hasHistory ? (
+        <p className="flex flex-1 items-center justify-center text-center text-xl text-balance">{t("shell.tagline")}</p>
+      ) : (
+        <FirstSteps />
       )}
     </Screen>
   );
