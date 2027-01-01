@@ -3,7 +3,7 @@
 Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop status`.
 
 - **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
-- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026); 0034, 0020, 0039, 0042 and 0043 went through it; its 80% floors are in review (0066)
+- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026); 0034, 0020, 0039, 0042 and 0043 went through it; its 80% floors are done (0089)
 - **Running:** nothing
 - **Waiting for the owner:** the launch of wave 1; the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed

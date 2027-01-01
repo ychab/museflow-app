@@ -1,8 +1,8 @@
 ---
-id: "0066"
+id: "0089"
 title: "The loop uses the quota freely up to 80%"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0036"]
 decisions: []
