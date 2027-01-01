@@ -1,6 +1,6 @@
 # Status
 
-Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop status`.
+Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop watch`.
 
 - **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
 - **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026); 0034, 0020, 0039, 0042 and 0043 went through it; its 80% floors are in review (0066)

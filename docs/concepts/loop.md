@@ -32,8 +32,21 @@ flowchart LR
 | `pnpm loop all` | runs the ready tickets of a wave one after the other, under a [cap](#several-tickets-in-a-row) on your week and your 5 hours |
 | `pnpm loop all 5` | the same, but past 80% of the week it stops after 5 points instead of 10. Under 80%, the number changes nothing |
 | `pnpm loop status` | the step it is at, and what the last tickets used |
+| `pnpm loop watch` | the same live, in a terminal you leave open: does it run, on what, what comes next |
 
-A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
+In its own terminal, a session of Claude says nothing until it ends, ten minutes or more for a long review. To know that the
+loop is not stuck, open `pnpm loop watch` in another one.
+
+## Follow it live
+
+`pnpm loop watch` only reads: open it, leave it with `q`, as often as you like. It spends nothing, and the loop goes on.
+
+- **The first line answers "does it still run?"**, and why not if it stopped. `?` explains each state.
+- **`SILENT` is the one to worry about:** Claude writes at least every minute and a half, so 5 minutes without a word are not
+  normal. Outside of its sessions (the gates, the merge), commands write nothing until they end: it waits 30 minutes.
+- **`Next` is a forecast**, as if every ticket were merged. A blocked ticket, or your quota, may change it.
+- **The duration of a ticket** is that of its last run, its waits for your quota included. It is missing for the tickets that ran before
+  this screen existed.
 
 Leave your clone on any branch but the wave: the script must be able to move it. You may change branch while a ticket
 runs, or waits for its turn, as the loop works on a copy of its scripts. `/post-merge` still refuses meanwhile: it may

@@ -6,6 +6,7 @@
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
 #   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
 #   pnpm loop status      where it is, and what the last ones used
+#   pnpm loop watch       the same live, with what comes next (loop-watch.sh)
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -33,6 +34,8 @@ window_floor=80
 window_cap=10
 # Written while `all` waits for the 5 hours: the time they reset
 paused=$logs/paused
+# What `pnpm loop watch` can't read elsewhere, one line each: time, ticket or -, event, detail
+events=$logs/events.tsv
 
 mkdir -p "$logs"
 
@@ -41,6 +44,12 @@ mkdir -p "$logs"
 value() { awk -v key="$1:" '/^---$/ && ++fence == 2 { exit } $1 == key { sub(/^[^:]*: */, ""); print; exit }' <<<"$2" | tr -d '"' | plain; }
 
 ids() { grep -oE '[0-9]{4}' <<<"$1" || true; }
+
+# <ticket, or -> <event> [<detail>]
+note() {
+    local detail=${3:-}
+    printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$2" "${detail//[$'\t\n']/ }" >>"$events"
+}
 
 # <ref> <folder> <id>: the path of a ticket or of a decision
 path_of() {
@@ -99,6 +108,8 @@ look_at() {
     [[ $(value owner_only "$text") != true ]] || { refusal="for the owner" && return; }
     [[ $(value status "$epic") =~ ^(accepted|running)$ ]] || { refusal="its epic is not accepted" && return; }
     for other in $(ids "$(value depends_on "$text")"); do
+        # The forecast of `watch` takes the ones before it for done
+        [[ ${assumed:-} != *" $other "* ]] || continue
         path=$(path_of "$ref" backlog "$other")
         [[ -n $path && $(value status "$(git show "$ref:$path")") == "done" ]] || { refusal="waits for $other" && return; }
     done
@@ -222,7 +233,7 @@ notify() {
 }
 
 stop() {
-    told=yes
+    told=yes reason=$1
     notify "$1" "${id:-The loop} stopped"
     exit 1
 }
@@ -534,6 +545,12 @@ finish() {
     local code=$?
     trap - EXIT
     [[ $code == 0 || $code == 130 || -n $told ]] || notify "The loop failed at $step (exit code $code). Then: pnpm loop $id" "$id stopped"
+    if [[ $outcome == stopped ]]; then
+        [[ $code != 130 ]] || reason=interrupted
+        note "$id" stopped "${reason:-failed at $step, exit code $code}"
+    else
+        note "$id" "$outcome"
+    fi
     report_usage || true
     # The last thing on the screen
     [[ -z $your_turn || -n $quota_file ]] || printf '\n%s\n' "$your_turn"
@@ -545,6 +562,12 @@ finish() {
 }
 
 forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}/review-from" "${state:?}"/*.session; }
+
+refuse() {
+    note "$id" stopped "$1"
+    echo "$1" >&2
+    exit 1
+}
 
 run() {
     local next
@@ -559,6 +582,9 @@ run() {
     [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
         { echo "A trial of the loop runs: try later" >&2 && exit 1; }
 
+    # Under `all`, the launch is its own
+    ! flock --nonblock "$all_lock" true || note - launch
+
     # A command of the box outlives its caller: an agent may still be at work in there
     if [[ -f $running ]]; then
         echo "The last run was killed: the box is restarted"
@@ -572,9 +598,10 @@ run() {
     # Merged, whatever a kill left here
     [[ $recorded != "done" ]] || forget_steps
     if [[ -n $refusal ]]; then
-        echo "$id can't run: $refusal" >&2 && exit 1
+        refuse "$id can't run: $refusal"
     fi
-    [[ $(git branch --show-current) != "$wave" ]] || { echo "$wave is checked out here, and must move: \`git switch ${main##*/}\`" >&2 && exit 1; }
+    [[ $(git branch --show-current) != "$wave" ]] ||
+        refuse "$wave is checked out here, and must move: \`git switch ${main##*/}\`"
     branch=ticket/$(basename "$ticket" .md)
     [[ $ref == "refs/heads/$wave" ]] || git branch --quiet --force --no-track "$wave" "$main"
 
@@ -594,6 +621,7 @@ run() {
     while [[ -n $step ]]; do
         # Before it runs: a kill makes it run again
         echo "$step" >"$state/step"
+        note "$id" step "$step"
         next=''
         "$step"
         step=$next
@@ -613,7 +641,7 @@ run() {
 # the box would refuse any other. Each one once per launch: a dead end whose decisions are answered would come back for ever
 next_ready() {
     local other found=''
-    for other in $(tickets); do
+    for other in ${pool:-$(tickets)}; do
         look_at "$other"
         [[ -z $refusal && $wave == "${1:-$wave}" && $taken != *" $other "* ]] || continue
         if [[ -s $logs/$other/step ]]; then found=$other && break; fi
@@ -642,9 +670,9 @@ over_cap() {
     # Rather than go on without knowing what it spends
     [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
     read -r first_week first now_week now <<<"$figures"
-    [[ -n $week ]] || { week=$first_week && base=$first; }
+    [[ -n $week ]] || { week=$first_week && base=$first && note - base "$base"; }
     # A new week starts from nothing
-    [[ $now_week == "$week" ]] || { week=$now_week && base=0; }
+    [[ $now_week == "$week" ]] || { week=$now_week && base=0 && note - base 0; }
     ((now < week_floor || now - base < $1)) ||
         why="the week is at $now% and lost $((now - base)) points since the start: the cap is $1, from $week_floor%"
 }
@@ -693,6 +721,7 @@ all() {
     trap 'exit 130' INT TERM HUP
     cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
     export LOOP_QUOTA=$copies/quota.jsonl
+    note - launch "$cap"
 
     while [[ -z $why ]]; do
         next_ready "$target"
@@ -716,7 +745,7 @@ all() {
         over_window
         over_cap "$cap"
     done
-    [[ -n $target ]] || { echo "No ticket is ready:" && list && return; }
+    [[ -n $target ]] || { echo "No ticket is ready:" && list && note - end "no ticket is ready" && return; }
 
     wave=$target
     echo
@@ -727,6 +756,7 @@ all() {
         printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"
         exit "$code"
     fi
+    note - end "${why:-no other ticket is ready}"
     your_turn=$(after_merge "$target" | plain)
     notify "The loop ends: ${why:-no other ticket is ready}" "The loop ends. ${your_turn%%$'\n'*}"
     printf '\n%s\n' "$your_turn"
@@ -760,10 +790,15 @@ status() {
 }
 
 # Read by the steps and by `finish`, which runs once `run` has ended
-id='' step='' before='' outcome=stopped told='' copies='' your_turn=''
+id='' step='' before='' outcome=stopped told='' copies='' your_turn='' reason=''
 case ${1:-} in
     '') list ;;
     all) all "${2:-}" ;;
     status) status ;;
+    watch)
+        # shellcheck source=scripts/loop-watch.sh
+        source "$from/loop-watch.sh"
+        watch_loop
+        ;;
     *) id=$1 && run ;;
 esac
