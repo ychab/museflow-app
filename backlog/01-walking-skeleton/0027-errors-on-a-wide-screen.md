@@ -2,7 +2,7 @@
 id: "0027"
 title: "Where an error shows on a wide screen"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0009"]
 decisions: []
