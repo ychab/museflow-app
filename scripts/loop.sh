@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024). It runs on the host; the
+# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026). It runs on the host; the
 # sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
 #   pnpm loop             the tickets that are ready, and why the others are not
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
-#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, until the week lost <cap> points (10)
+#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
 #   pnpm loop status      where it is, and what the last ones used
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
@@ -26,6 +26,13 @@ all_lock=$logs/all.lock
 quota_file=${LOOP_QUOTA:-}
 # After as many failed corrections, the Dead End Protocol
 max_fixes=3
+# Under these shares, `pnpm loop all` is neither stopped nor paused: what is left is enough for the owner (ADR 0026)
+week_floor=80
+window_floor=80
+# The points of the 5 hours that a launch begun above that floor may still take
+window_cap=10
+# Written while `all` waits for the 5 hours: the time they reset
+paused=$logs/paused
 
 mkdir -p "$logs"
 
@@ -615,6 +622,15 @@ next_ready() {
     id=$found
 }
 
+# <window>: "<reset> <share>" of the first figure the last ticket left for it, then of the last one, or nothing
+shares() {
+    local figures
+    figures=$(jq -rs --arg window "$1" '[.. | objects | .[$window]? | objects | select(.utilization | numbers)]
+        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+    # They come from the box: a text in `(( ))` could run a command here
+    [[ ! $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || echo "$figures"
+}
+
 # <cap>: sets `why`, the reason to stop, or nothing. Reads what the last ticket left, and keeps `week` and `base`: the week
 # it counts in, and the share used when this launch began
 over_cap() {
@@ -622,20 +638,47 @@ over_cap() {
     why=''
     # Resumed at its merge, say: it spent nothing
     [[ -s $LOOP_QUOTA ]] || return 0
-    figures=$(jq -rs '[.. | objects | .seven_day? | objects | select(.utilization | numbers)]
-        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
-    # Rather than go on without knowing what it spends. They come from the box: a text in `(( ))` could run a command here
-    [[ $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || { why="Claude gave no figure of the week" && return; }
+    figures=$(shares seven_day)
+    # Rather than go on without knowing what it spends
+    [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
     read -r first_week first now_week now <<<"$figures"
     [[ -n $week ]] || { week=$first_week && base=$first; }
     # A new week starts from nothing
     [[ $now_week == "$week" ]] || { week=$now_week && base=0; }
-    ((now - base < $1)) || why="the week lost $((now - base)) points since the start, and the cap is $1"
+    ((now < week_floor || now - base < $1)) ||
+        why="the week is at $now% and lost $((now - base)) points since the start: the cap is $1, from $week_floor%"
+}
+
+# Sets `until`, the time to wait for before the next ticket, or 0. Keeps `window` and `window_base`, as `over_cap` does
+# for the week. No figure stops nothing: at the real limit, the session itself waits
+over_window() {
+    local figures first_window first now_window now
+    [[ -s $LOOP_QUOTA ]] || return 0
+    until=0
+    figures=$(shares five_hour)
+    [[ -n $figures ]] || return 0
+    read -r first_window first now_window now <<<"$figures"
+    [[ -n $window ]] || { window=$first_window && window_base=$first; }
+    [[ $now_window == "$window" ]] || { window=$now_window && window_base=0; }
+    ((now < window_floor || now - window_base < window_cap)) || until=$now_window
+    # A time from the box: never longer than the 5 hours it names
+    ((until <= $(date +%s) + 19800)) || until=0
+}
+
+# Fails if there is nothing to wait for
+wait_for_window() {
+    local left=$((until - $(date +%s)))
+    ((left > 0)) || return 1
+    printf '\nThe 5 hours are near their limit: the next ticket waits until %s\n' "$(date -d "@$until" +'%F %R')"
+    echo "$until" >"$paused"
+    # Without the lock: a killed loop must not leave it held. Ctrl+C ends it, a `kill` of the script alone waits for its end
+    sleep "$((left + 5))" 7>&-
+    rm -f "${paused:?}"
 }
 
 # Each ticket is a `pnpm loop <NNNN>` of its own, with its locks, its box and its cleanup
 all() {
-    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0
+    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0 window='' window_base=0 until=0
     [[ $cap =~ ^[1-9][0-9]?$ ]] || { echo "The cap is a number of points of the week, 1 to 99: pnpm loop all 10" >&2 && exit 1; }
     # The lid is left to the owner: closed, the laptop sleeps
     [[ -n ${LOOP_AWAKE:-} ]] ||
@@ -645,7 +688,7 @@ all() {
     [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
         { echo "A trial of the loop runs: try later" >&2 && exit 1; }
     copies=$(mktemp -d "$logs/run.XXXXXX")
-    trap 'rm -rf "${copies:?}"' EXIT
+    trap 'rm -rf "${copies:?}"; rm -f "${paused:?}"' EXIT
     # Bash waits for the ticket, which cleans up, then runs this
     trap 'exit 130' INT TERM HUP
     cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
@@ -658,6 +701,8 @@ all() {
             look_at "$id"
             target=$wave
         fi
+        # Hours may have passed: the ticket is chosen again
+        ! wait_for_window || continue
         taken+="$id "
         printf '\n== %s ==\n' "$id"
         : >"$LOOP_QUOTA"
@@ -668,6 +713,7 @@ all() {
             [[ $recorded == "done" && $code != 130 ]] || break
             code=0
         fi
+        over_window
         over_cap "$cap"
     done
     [[ -n $target ]] || { echo "No ticket is ready:" && list && return; }
@@ -701,7 +747,9 @@ status() {
     if [[ -f $running ]] && ! flock --nonblock "$logs/lock" true; then
         echo "Running: $(<"$running")$(waits_until "$(<"$running")")"
     else
-        echo "Running: nothing"
+        local until=''
+        [[ ! -f $paused ]] || flock --nonblock "$all_lock" true || until=$(<"$paused")
+        echo "Running: nothing${until:+, \`all\` waits for the 5 hours until $(date -d "@$until" +'%F %R')}"
     fi
     for file in "$logs"/*/step; do
         [[ -f $file ]] || continue

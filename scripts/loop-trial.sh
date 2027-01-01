@@ -115,17 +115,26 @@ call=$(wc -l <~/fake/calls-$id)
 echo '{"message":{"id":"m'"$call"'","usage":{"output_tokens":200000}}}' >>"$transcript"
 answer() {
     # The share of the week, and the week
-    local week=(0.11 1000)
+    local week=(0.11 1000) five='' reset
     case $id in
-        9912) week=(0.16 1000) ;;
-        9913) week=(0.21 1000) ;;
+        9911) week=(0.81 1000) ;;
+        9912) week=(0.86 1000) ;;
+        9913) week=(0.91 1000) ;;
+        9928) week=(0.50 1000) ;;
+        9929)
+            # One window for the whole ticket, which takes more than 10 points of it
+            [[ -e ~/fake/reset ]] || echo $(($(date +%s) + 120)) >~/fake/reset
+            reset=$(<~/fake/reset)
+            five=',"five_hour":{"utilization":'$([[ $call == 1 ]] && echo 0.80 || echo 0.91)',"resetsAt":'$reset'}'
+            ;;
+        9930) [[ -e ~/fake/started ]] || date +%s >~/fake/started ;;
         9915) week=(0.90 1000) ;;
         9916) week=(0.05 2000) ;;
         9918 | 9922 | 9923) week=(0.06 2000) ;;
         9921) week=(0.06 '"0 a[$(touch${IFS}.logs/loop-trial/evil)]"') ;;
     esac
     [[ $id == 9914 ]] ||
-        echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":'"${week[0]}"',"resetsAt":'"${week[1]}"'}}}}'
+        echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"seven_day":{"utilization":'"${week[0]}"',"resetsAt":'"${week[1]}"'}'"$five"'}}}'
     echo '{"type":"result","is_error":'"$1"',"result":"'"$2"'"}' && exit
 }
 status() { sed -i "0,/^status: .*/s//status: $1/" "$file"; }
@@ -289,6 +298,26 @@ until [[ $(cat "$trial/state/9924/step" 2>/dev/null) == implement ]]; do sleep 0
 all
 wait $! || true
 expect "one merged meanwhile, or resumed after its last session, stops nothing" "9924 9925 9922 9926 done" "$(order)$(ticket_state 9926)"
+
+new_tickets 9927 9928 9931
+all
+expect "under 80% of the week, the cap stops nothing" "9927 9928 9931 " "$(order)"
+
+new_tickets 9929 9930
+all &
+said=''
+for _ in {1..1200}; do
+    said=$("$trial/scripts/loop.sh" status 8>&-)
+    [[ $said != *"waits for the 5 hours until "* ]] || break
+    sleep 0.2
+done
+expect "the state says that \`all\` waits for the 5 hours" "yes" "$([[ $said == *"waits for the 5 hours"* ]] && echo yes || echo no)"
+wait $! || true
+started=$(box run cat /home/agent/fake/started) reset=$(box run cat /home/agent/fake/reset)
+# From the box: digits only, as a text in `(( ))` could run a command here
+waited=no
+[[ ! "$started $reset" =~ ^[0-9]{1,11}\ [0-9]{1,11}$ ]] || ((started < reset)) || waited=yes
+expect "near the limit of the 5 hours, the next ticket waits for the reset" "yes done" "$waited $(ticket_state 9930)"
 
 files() { new_ticket 9908; }
 commit_on "$wave" "docs(backlog): a last one"
