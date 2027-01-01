@@ -37,7 +37,7 @@ export function Form({ children, submitLabel, onSubmit, isPending, failure }: Pr
   const refused = [...invalid, ...(failure?.fields ?? []).filter((field) => shown.includes(field))];
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6">
+    <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-6 md:flex-none">
       {children(refused)}
       <div className="mt-auto flex flex-col gap-4">
         {failure && refused.length === 0 && <ErrorBlock failure={failure} />}

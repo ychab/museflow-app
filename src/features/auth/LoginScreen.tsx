@@ -19,7 +19,7 @@ export function LoginScreen({ hasEnded }: { hasEnded: boolean }) {
 
   return (
     <Screen>
-      <div aria-hidden="true" className="grid grid-cols-4 gap-2">
+      <div aria-hidden="true" className="grid grid-cols-4 gap-2 md:grid-cols-8">
         {COVERS.map((cover) => (
           <div key={cover} className="cover aspect-square rounded-sm" />
         ))}
