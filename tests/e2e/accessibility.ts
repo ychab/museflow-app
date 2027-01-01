@@ -14,10 +14,14 @@ export function accessibilityCheck(found: string[]) {
   const check = async (page: Page) => {
     if (page.url() === "about:blank") return;
     const read = () =>
-      page.evaluate(() => ({
-        state: location.pathname + document.body.innerHTML,
-        isBlank: document.body.textContent?.trim() === "",
-      }));
+      page.evaluate(() => {
+        // Marks this document: the one that replaces it has no mark.
+        Object.assign(window, { isUnderCheck: true });
+        return {
+          state: location.pathname + document.body.innerHTML,
+          isBlank: document.body.textContent?.trim() === "",
+        };
+      });
     const { state, isBlank } = await read();
     // Between two screens, while the code of the next one downloads: there is no screen to check.
     if (isBlank || checked.has(state)) return;
@@ -54,7 +58,9 @@ export function accessibilityCheck(found: string[]) {
     } catch (error) {
       // Not checked after all: the next time this state shows, it is.
       checked.delete(state);
-      throw error;
+      // The page left for another, which has no axe: whatever broke, the next screen is checked in its turn. On the
+      // same document, as when axe does not load at all, the error stands.
+      if (await page.evaluate(() => "isUnderCheck" in window)) throw error;
     }
   };
 
