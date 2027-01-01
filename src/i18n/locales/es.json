@@ -57,7 +57,7 @@
     "title": "Puntuar",
     "empty": {
       "title": "Nada que puntuar por ahora",
-      "text": "Aquí puntuarás las canciones de tus playlists, de 0 a 10. Primero falta tu historial de Spotify."
+      "text": "Aquí puntuarás las canciones de tus playlists, de 0 a 10. Pero antes necesitamos tu historial de Spotify."
     }
   },
   "profile": {

@@ -23,6 +23,9 @@ column in [`V1-DepartBureau`](wireframes/V1-DepartBureau.dc.html).
    under them.
 4. The budget is read again when a job ends. It never shows the cost of one job.
 
+`/budget` is below the Account (ADR 0015), which stays marked in the menu. `ui/AppFrame.tsx` only does so by itself for an
+address that starts with the entry's: the same goes for `/import`, `/playlists/…` (Discover) and `/profiles` (Profile).
+
 ## Done when
 - An e2e test sees the pill, opens `/budget` and comes back.
 - Unit tests: two periods, no period, a budget used up, a budget that cannot be read (the rest of the screen still works).

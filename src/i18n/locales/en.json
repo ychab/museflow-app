@@ -57,7 +57,7 @@
     "title": "Rate",
     "empty": {
       "title": "Nothing to rate yet",
-      "text": "You will rate here the tracks of your playlists, from 0 to 10. First, your Spotify history is missing."
+      "text": "This is where you will rate the tracks of your playlists, from 0 to 10. But first, we need your Spotify history."
     }
   },
   "profile": {

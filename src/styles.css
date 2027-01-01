@@ -23,7 +23,7 @@
   /* The same below, above the bar of the entries that a phone keeps at the bottom. */
   @media (width < 48rem) {
     :root:has(.entries) {
-      scroll-padding-bottom: 5rem;
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
 

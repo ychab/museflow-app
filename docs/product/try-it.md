@@ -81,7 +81,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Open each entry, then reload | the same screen, its entry marked |
 | Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to Discover, until the import exists |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |
-| Go through the entries with Tab and Shift+Tab, then Enter | a visible outline on each one, and the screen changes |
+| On a screen just opened, Shift+Tab back from its title into the entries, then Enter | a visible outline on each one, and the screen changes |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |
 | Register an address, open the link of its email, choose a password | logged in at once |

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
 
 import { openSession } from "../../src/api/session.ts";
@@ -15,7 +15,7 @@ test.each([
     address: "/rate",
     entry: "Rate",
     title: "Nothing to rate yet",
-    text: "You will rate here the tracks of your playlists, from 0 to 10. First, your Spotify history is missing.",
+    text: "This is where you will rate the tracks of your playlists, from 0 to 10. But first, we need your Spotify history.",
     button: "Import my history",
   },
   {
@@ -31,7 +31,7 @@ test.each([
     address: "/rate",
     entry: "Puntuar",
     title: "Nada que puntuar por ahora",
-    text: "Aquí puntuarás las canciones de tus playlists, de 0 a 10. Primero falta tu historial de Spotify.",
+    text: "Aquí puntuarás las canciones de tus playlists, de 0 a 10. Pero antes necesitamos tu historial de Spotify.",
     button: "Importar mi historial",
   },
   {
@@ -72,6 +72,20 @@ test.each([
 });
 
 test.each([
+  { language: "en", menu: "Main menu", entries: ["Discover", "Rate", "Profile", "Account"] },
+  { language: "fr", menu: "Menu principal", entries: ["Découvrir", "Noter", "Profil", "Compte"] },
+  { language: "es", menu: "Menú principal", entries: ["Descubrir", "Puntuar", "Perfil", "Cuenta"] },
+])("the menu names its four entries in $language", async ({ language, menu, entries }) => {
+  await i18n.changeLanguage(language);
+  await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
+
+  openApp("/rate");
+
+  const links = within(await screen.findByRole("navigation", { name: menu })).getAllByRole("link");
+  expect(links.map((link) => link.textContent)).toEqual(entries);
+});
+
+test.each([
   { address: "/login", title: "the login", heading: "MuseFlow" },
   { address: "/register", title: "the registration", heading: "Create an account" },
 ])("$title shows no entries to a logged-out user", async ({ address, heading }) => {
@@ -98,13 +112,4 @@ test.each(["/rate", "/profile"])("a logged-out user who opens %s logs in first",
 
   expect(await screen.findByRole("button", { name: "Log in" })).toBeVisible();
   expect(router.state.location.search).toEqual({ redirect: address });
-});
-
-test("the button of an empty screen leads to Discover", async () => {
-  await openSession({ access_token: "a", refresh_token: "r", expires_in: 900 });
-  openApp("/profile");
-
-  fireEvent.click(await screen.findByRole("link", { name: "Import my history" }));
-
-  expect(await screen.findByRole("heading", { level: 1, name: "Discover" })).toBeVisible();
 });

@@ -13,7 +13,9 @@ type Props = {
 export function EmptyState({ icon, title, text, children }: Props) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-6">
-      <div className="flex size-18 items-center justify-center self-center rounded-full bg-line">{icon}</div>
+      <div className="flex size-18 items-center justify-center self-center rounded-full bg-line [&>svg]:size-8">
+        {icon}
+      </div>
       <div className="flex flex-col gap-2 text-center">
         <h2 className="text-2xl font-extrabold text-balance">{title}</h2>
         <p className="text-pretty text-soft">{text}</p>
