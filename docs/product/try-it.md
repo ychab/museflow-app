@@ -74,6 +74,7 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Open the app logged out | the login screen |
 | Open `/nothing-here`, logged in or not | "This page does not exist"; its link leads to the home page, or to the login when logged out |
 | Log in with a wrong password | an error above the button, the email still there |
+| Do the same in a wide window, in landscape then in portrait | the screen centred in the height, the error and the button right under the password |
 | Log in, then reload the page | still logged in |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |

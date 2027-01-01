@@ -39,7 +39,7 @@ export function MailboxScreen() {
         </p>
         <p>{t("mailbox.nothing")}</p>
       </Heading>
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-2 md:mt-0">
         {failure && <ErrorBlock failure={failure} />}
         <output className="text-center">{isSent && t("mailbox.resent")}</output>
         <PendingButton kind="ghost" isPending={isPending} onClick={() => register({ email, locale })}>
