@@ -2,7 +2,7 @@
 id: "0047"
 title: "The AI budget in sight"
 epic: 01-walking-skeleton
-status: review
+status: done
 owner_only: false
 depends_on: ["0046"]
 decisions: []
