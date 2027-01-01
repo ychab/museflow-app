@@ -23,6 +23,7 @@ import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
 import { Route as RegisterSentRouteImport } from './routes/register.sent'
 import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
+import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppImportRequestRouteImport } from './routes/_app.import.request'
 
 const AppRoute = AppRouteImport.update({
@@ -94,6 +95,11 @@ const SpotifyCallbackRoute = SpotifyCallbackRouteImport.update({
   path: '/spotify/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppImportIndexRoute = AppImportIndexRouteImport.update({
+  id: '/import/',
+  path: '/import/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppImportRequestRoute = AppImportRequestRouteImport.update({
   id: '/import/request',
   path: '/import/request',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/import/': typeof AppImportIndexRoute
 }
 export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/import': typeof AppImportIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/_app/import/request': typeof AppImportRequestRoute
+  '/_app/import/': typeof AppImportIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/import/request'
+    | '/import/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/connect'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/import/request'
+    | '/import'
   id:
     | '__root__'
     | '/_app'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/_app/import/request'
+    | '/_app/import/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -311,6 +323,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpotifyCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/import/': {
+      id: '/_app/import/'
+      path: '/import'
+      fullPath: '/import/'
+      preLoaderRoute: typeof AppImportIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/import/request': {
       id: '/_app/import/request'
       path: '/import/request'
@@ -328,6 +347,7 @@ interface AppRouteChildren {
   AppRateRoute: typeof AppRateRoute
   AppIndexRoute: typeof AppIndexRoute
   AppImportRequestRoute: typeof AppImportRequestRoute
+  AppImportIndexRoute: typeof AppImportIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -337,6 +357,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRateRoute: AppRateRoute,
   AppIndexRoute: AppIndexRoute,
   AppImportRequestRoute: AppImportRequestRoute,
+  AppImportIndexRoute: AppImportIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

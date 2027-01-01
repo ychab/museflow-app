@@ -1,4 +1,4 @@
-import { ApiError, request } from "./request.ts";
+import { type ApiInit, ApiError, request } from "./request.ts";
 import { endSession, getAccessToken } from "./session.ts";
 
 /**
@@ -6,8 +6,11 @@ import { endSession, getAccessToken } from "./session.ts";
  *
  * A call the API refused for its token did nothing: it is safe to send again with a new one, once.
  */
-export async function http<T>(path: string, init: RequestInit): Promise<T> {
-  const token = await getAccessToken();
+export async function http<T>(path: string, init: ApiInit): Promise<T> {
+  let token = await getAccessToken();
+  // The API reads the token once the whole file has arrived, and a token lasts 15 minutes: a file starts with a new one.
+  // An upload longer than that is refused, and sent a second time: a risk accepted (backend request 31).
+  if (token !== null && init.onProgress) token = await getAccessToken(token);
   if (token === null) return request<T>(path, init);
 
   try {
@@ -23,7 +26,7 @@ export async function http<T>(path: string, init: RequestInit): Promise<T> {
   }
 }
 
-function withToken(init: RequestInit, token: string): RequestInit {
+function withToken(init: ApiInit, token: string): ApiInit {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${token}`);
   return { ...init, headers };

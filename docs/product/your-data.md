@@ -6,7 +6,7 @@ Nobody can guess that their listening history goes to an AI model. The page `/pr
 user gives anything, in plain words and in the three languages. It is not a legal text: it informs relatives, and never says
 "compliant".
 
-- **It opens logged in or not.** The registration leads to it; the import and the Account will, with their screens.
+- **It opens logged in or not.** The registration and the import lead to it; the Account will, with its line.
 - **The essentials first**, without scrolling: an AI reads the history, what is kept, who can read it, how to leave. The
   details unfold below.
 - **Deleting an account** is asked of the person who gave the access. There is no export button, on purpose: they answer.

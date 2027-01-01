@@ -14,8 +14,7 @@ export function ProfileScreen() {
     <Screen>
       <Heading title={t("profile.title")} isEntry />
       <EmptyState icon={<ProfileIcon />} title={t("profile.empty.title")} text={t("profile.empty.text")}>
-        {/* Discover is where the history starts, until the import has its screen. */}
-        <Link to="/" className={buttonStyle("main")}>
+        <Link to="/import" className={buttonStyle("main")}>
           {t("history.import")}
         </Link>
       </EmptyState>

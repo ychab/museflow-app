@@ -29,6 +29,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0044, the page "Your data" and its link from the registration;
   0047, the AI budget in sight and its screen;
   0048, Spotify connected before anything else;
-  0049, Discover on the first day and how to ask for the history file
-- **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 17 tickets, 0050 to 0062, 0064 to 0066 and 0018, for the loop. Parallel tickets are 0040, later
+  0049, Discover on the first day and how to ask for the history file;
+  0050, the import of the history file, with its progress
+- **Backend:** one request to open, 31, a history upload longer than the token lasts (`backlog/backend-requests.md`)
+- **Next:** wave 1, the walking skeleton: 17 tickets, 0051 to 0062, 0064 to 0067 and 0018, for the loop. Parallel tickets are 0040, later

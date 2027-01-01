@@ -34,5 +34,6 @@ cat <<EOF
   Used up      grace@example.com / $password
   No Spotify   joan@example.com / $password
   Its emails   http://127.0.0.1:8035
+  A history    .e2e/museflow/e2e/assets/streaming-history.zip
 
 EOF

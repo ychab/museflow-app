@@ -101,7 +101,7 @@ for (const device of [
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Import my history" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(title).toHaveText("Discover");
+    await expect(title).toHaveText("Import your history");
   });
 }
 

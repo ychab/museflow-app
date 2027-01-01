@@ -9,7 +9,7 @@ import { AccountIcon, DiscoverIcon, ProfileIcon, RateIcon } from "./icons.tsx";
 // The entries of ADR 0015, in its order. Stats comes with its screen. `below`: the screens under an entry whose address
 // does not start with the entry's.
 const ENTRIES = [
-  { to: "/", label: "discover.title", Icon: DiscoverIcon, below: ["/import/request"] },
+  { to: "/", label: "discover.title", Icon: DiscoverIcon, below: ["/import", "/import/request"] },
   { to: "/rate", label: "rate.title", Icon: RateIcon, below: [] },
   { to: "/profile", label: "profile.title", Icon: ProfileIcon, below: [] },
   { to: "/account", label: "account.title", Icon: AccountIcon, below: ["/budget", "/privacy"] },

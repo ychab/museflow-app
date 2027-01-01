@@ -59,6 +59,7 @@ request is shipped or answered. Entry 29 came with the Profile screen, and was s
 | 28 | P2 | The current step of a running job | done: ychab/museflow#560 |
 | 29 | P3 | The dates of an era as fields | done: ychab/museflow#638 |
 | 30 | P1 | An allowed origin that a browser really sends | done: ychab/museflow#637 |
+| 31 | P2 | A history upload longer than the access token lasts | to open (ticket 0050), see below |
 
 ### 1. A stable error code per problem — P1
 Every `Problem` answers `type: about:blank`, so a client can only switch on the status and the English `detail`,
@@ -373,6 +374,13 @@ Noted to avoid surprises, none needed for wave 1:
 - the user's data export through the API (the CLI has it);
 - job progress pushed through SSE (ychab/museflow#401): polling at `Retry-After` is enough for wave 1;
 - playing a track from the client (ychab/museflow#343, done since: entry 20).
+
+### 31. A history upload longer than the access token lasts (2027-01-01, ticket 0050)
+`POST /tracks/streaming-history` reads the whole body before it checks the access token, which lasts 15 minutes
+(`JWT_EXPIRE_MINUTES`). A file of 100 MB over a slow phone connection, under about 1 Mbit/s, takes longer: it is refused
+(`access_token_expired`) once entirely sent. The app renews the token right before the upload and, refused, sends the file
+once more (`src/api/http.ts`), to no use in this case.
+Asked: the token checked when the request arrives, before the body is read.
 
 ### Follow-ups on the milestone's plans (2026-12-12)
 Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on
