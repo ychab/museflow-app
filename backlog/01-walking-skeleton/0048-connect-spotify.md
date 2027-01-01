@@ -2,7 +2,7 @@
 id: "0048"
 title: "Connect Spotify"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0046"]
 decisions: []
