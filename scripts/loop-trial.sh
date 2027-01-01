@@ -74,7 +74,7 @@ rm -rf "$trial"
 mkdir -p "$trial/state" "$trial/scripts"
 # No notification: the owner would take its tickets for real ones that wait for him.
 # It sees no wave but its own: `all` would take the real tickets that are ready
-cp scripts/loop-box.sh scripts/loop-prompt.md "$trial/scripts/"
+cp scripts/loop-box.sh scripts/loop-prompt.md scripts/loop-watch.sh "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
     -e 's#command -v notify-send#false#' \
@@ -169,12 +169,15 @@ status review
 save
 answer false ok
 FAKE
+# The state that the live screen shows, drawn once as it has no terminal
+watched() { "$trial/scripts/loop.sh" watch </dev/null 2>&1 8>&- | sed -n '1s/^MuseFlow loop [0-9:]* *//p'; }
 calls() { box run cat "/home/agent/fake/calls-$1" 2>/dev/null | tr '\n' ' ' | sed 's/--session-id/new/g; s/--resume/again/g; s/ $//'; }
 
 # The loop as it is, not the copy. No such ticket: nothing runs, were it accepted
 expect "a ticket is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh 0000 2>&1 </dev/null 8>&-)"
 loop 9902 || true
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
+expect "the live screen says why it stopped" "yes" "$([[ $(watched) == "■ STOPPED   9902: Claude stopped: You have hit your session limit"* ]] && echo yes || echo no)"
 loop 9901
 expect "a red gate is fixed, and the ticket merged" "done" "$(ticket_state 9901)"
 expect "it says which tickets are ready" "$(printf 'pnpm loop %s; ' 9902 9903 9904 9905 9906 9907 all)/wave 99; " "$(told)"
@@ -254,6 +257,7 @@ for _ in {1..300}; do
     sleep 0.2
 done
 expect "the state says that a session waits for the limit" "yes" "$([[ $said == *"9911, waits for"* ]] && echo yes || echo no)"
+expect "and so does the live screen" "yes" "$([[ $(watched) == "◌ WAITING   waits for your usage limit"* ]] && echo yes || echo no)"
 expect "a second \`all\` is refused" "\`pnpm loop all\` already runs" "$("$trial/scripts/loop.sh" all 2>&1 </dev/null 8>&- | head -n 1)"
 wait $! || true
 expect "tickets run one after the other, up to the cap" "9911 9912 9913 " "$(order)"
@@ -287,6 +291,7 @@ files() {
 }
 commit_on "$wave" "docs(backlog): 9921 9922 9923"
 all
+expect "the live screen says that the run ended" "■ STOPPED   no other ticket is ready" "$(watched)"
 expect "a dead end is not taken again, though its question is answered" "9921 9922 9923 blocked" "$(order)$(ticket_state 9922)"
 expect "a figure that is a command is not run here" "no" "$([[ -e $trial/evil ]] && echo yes || echo no)"
 

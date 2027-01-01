@@ -97,7 +97,7 @@ backlog/<NN-epic>/<NNNN>-<slug>.md   one ticket
 decisions/pending/<NNNN>-<slug>.md   a question waiting for the owner
 decisions/answered/<NNNN>-<slug>.md  the same, answered: the loop moves it there
 waves/<N>/FEEDBACK.md                what the owner saw while testing a wave, and what each line became
-STATUS.md                            what is done and what comes next (live: `pnpm loop status`)
+STATUS.md                            what is done and what comes next (live: `pnpm loop watch`)
 backlog/backend-requests.md          what the app would like changed in the API
 ```
 
@@ -133,9 +133,9 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
   fictional.
 
 ## The loop (ADR 0021, ADR 0022, ADR 0024, ADR 0026)
-- `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop` and
-  `pnpm loop status` are free. After a change to `scripts/loop.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real
-  box, for free.
+- `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop`,
+  `pnpm loop status` and `pnpm loop watch` are free. After a change to `scripts/loop.sh` or
+  `scripts/loop-watch.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real box, for free.
 - Its sessions, gates and git commands run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in
   `scripts/loop-hosts.txt` with its reason, as narrow as possible. `pnpm box check` must pass after any change to the box. No
   secret goes in it.
