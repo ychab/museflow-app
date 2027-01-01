@@ -132,7 +132,7 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 - Never commit secrets, real user data (listening history, taste profiles, emails), nor a `.env`. Fixtures are
   fictional.
 
-## The loop (ADR 0021, ADR 0022, ADR 0024, ADR 0026)
+## The loop (ADR 0021, ADR 0022, ADR 0024, ADR 0026, ADR 0027)
 - `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop`,
   `pnpm loop tree`, `pnpm loop watch` and `pnpm loop usage` are free. After a change to `scripts/loop.sh`,
   `scripts/loop-watch.sh` or `scripts/loop-tree.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real box, for free.

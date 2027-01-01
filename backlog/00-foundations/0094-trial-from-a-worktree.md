@@ -17,7 +17,7 @@ Another gap of the same cleanup: it resets the clone of the box. A ticket that w
 with no lock held: a trial run before it resumes would erase that work.
 
 ## Plan
-1. In a linked worktree, `loop.sh`, `loop-trial.sh` and the commands of `loop-box.sh` that stop or change the box refuse, before they touch anything.
+1. In a linked worktree, `pnpm loop <NNNN>`, `pnpm loop all`, `loop-trial.sh` and the commands of `loop-box.sh` that stop or change the box refuse, before they touch anything.
 2. The trial refuses when the clone of the box has uncommitted work.
 
 ## Done when

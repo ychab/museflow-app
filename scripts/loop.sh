@@ -700,7 +700,7 @@ over_window() {
 wait_for_window() {
     local left=$((until - $(date +%s)))
     ((left > 0)) || return 1
-    printf '\nThe 5 hours are near their limit: the next ticket waits until %s\n' "$(date -d "@$until" +'%F %R')"
+    printf '\nThe 5 hours are past %s%%: the next ticket waits until %s\n' "$window_floor" "$(date -d "@$until" +'%F %R')"
     echo "$until" >"$paused"
     # Without the lock: a killed loop must not leave it held. Ctrl+C ends it, a `kill` of the script alone waits for its end
     sleep "$((left + 5))" 7>&-

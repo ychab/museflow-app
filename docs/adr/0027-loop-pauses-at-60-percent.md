@@ -23,6 +23,7 @@ the reset, and 80% for the week.
 - **60% for the week too:** at that floor the loop stops instead of waiting, and what is left at the reset is lost.
 
 ## Consequences
-- The 40% left are not a promise: a ticket begun at 59% may end around 95%.
+- The 40% left are not a promise: a ticket begun at 59% may end around 95%. A launch begun above 50%
+  pauses only 10 points later: a ticket may then begin at up to 68%, and reach the real limit.
 - The loop does less in each window, so a wave takes longer.
 - A `pnpm loop all` already running keeps the floor it began with.
