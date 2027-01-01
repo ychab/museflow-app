@@ -22,8 +22,14 @@ const ENTRY = [
   "md:aria-[current=page]:bg-ink md:aria-[current=page]:text-ground",
 ].join(" ");
 
+type Props = {
+  /** The entry a screen is below, when its address does not start with the entry's. */
+  current?: (typeof ENTRIES)[number]["to"];
+  children: ReactNode;
+};
+
 /** The screens behind the login, and their entries: a bar at the bottom on a phone, a column on the left on a desktop. */
-export function AppFrame({ children }: { children: ReactNode }) {
+export function AppFrame({ current, children }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -40,7 +46,12 @@ export function AppFrame({ children }: { children: ReactNode }) {
             {ENTRIES.map(({ to, label, Icon }) => (
               <li key={to}>
                 {/* Current on the addresses that start with its own too, but Discover's starts every one. */}
-                <Link to={to} activeOptions={{ exact: to === "/" }} className={ENTRY}>
+                <Link
+                  to={to}
+                  activeOptions={{ exact: to === "/" }}
+                  aria-current={current === to ? "page" : undefined}
+                  className={ENTRY}
+                >
                   <span className="md:hidden">
                     <Icon />
                   </span>

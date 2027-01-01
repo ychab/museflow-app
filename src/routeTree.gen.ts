@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppAccountRouteImport } from './routes/_app.account'
 import { Route as AppProfileRouteImport } from './routes/_app.profile'
 import { Route as AppRateRouteImport } from './routes/_app.rate'
+import { Route as PrivacyIndexRouteImport } from './routes/privacy.index'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
 import { Route as RegisterSentRouteImport } from './routes/register.sent'
@@ -26,6 +28,11 @@ const AppRoute = AppRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -48,6 +55,11 @@ const AppRateRoute = AppRateRouteImport.update({
   path: '/rate',
   getParentRoute: () => AppRoute,
 } as any)
+const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PrivacyRoute,
+} as any)
 const RegisterIndexRoute = RegisterIndexRouteImport.update({
   id: '/register/',
   path: '/register/',
@@ -67,11 +79,13 @@ const RegisterSentRoute = RegisterSentRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRouteWithChildren
   '/account': typeof AppAccountRoute
   '/profile': typeof AppProfileRoute
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRoutesByTo {
@@ -82,18 +96,21 @@ export interface FileRoutesByTo {
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
   '/': typeof AppIndexRoute
+  '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRouteWithChildren
   '/_app/account': typeof AppAccountRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
   '/_app/': typeof AppIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRouteTypes {
@@ -101,11 +118,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/privacy'
     | '/account'
     | '/profile'
     | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/privacy/'
     | '/register/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -116,23 +135,27 @@ export interface FileRouteTypes {
     | '/register/confirm'
     | '/register/sent'
     | '/'
+    | '/privacy'
     | '/register'
   id:
     | '__root__'
     | '/_app'
     | '/login'
+    | '/privacy'
     | '/_app/account'
     | '/_app/profile'
     | '/_app/rate'
     | '/register/confirm'
     | '/register/sent'
     | '/_app/'
+    | '/privacy/'
     | '/register/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRouteWithChildren
   RegisterConfirmRoute: typeof RegisterConfirmRoute
   RegisterSentRoute: typeof RegisterSentRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
@@ -152,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -181,6 +211,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rate'
       preLoaderRoute: typeof AppRateRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/privacy/': {
+      id: '/privacy/'
+      path: '/'
+      fullPath: '/privacy/'
+      preLoaderRoute: typeof PrivacyIndexRouteImport
+      parentRoute: typeof PrivacyRoute
     }
     '/register/': {
       id: '/register/'
@@ -222,9 +259,21 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface PrivacyRouteChildren {
+  PrivacyIndexRoute: typeof PrivacyIndexRoute
+}
+
+const PrivacyRouteChildren: PrivacyRouteChildren = {
+  PrivacyIndexRoute: PrivacyIndexRoute,
+}
+
+const PrivacyRouteWithChildren =
+  PrivacyRoute._addFileChildren(PrivacyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRouteWithChildren,
   RegisterConfirmRoute: RegisterConfirmRoute,
   RegisterSentRoute: RegisterSentRoute,
   RegisterIndexRoute: RegisterIndexRoute,

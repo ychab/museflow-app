@@ -43,6 +43,15 @@ export function RegisterScreen() {
           <>
             <EmailField refused={refused} defaultValue={address ?? undefined} />
             <LanguagePicker />
+            <div className="text-sm text-soft">
+              <p>{t("register.ai")}</p>
+              <Link
+                to="/privacy"
+                className="flex min-h-11 items-center font-semibold text-ink underline underline-offset-4"
+              >
+                {t("register.privacy")}
+              </Link>
+            </div>
           </>
         )}
       </Form>

@@ -6,6 +6,8 @@ title: "Product"
 Account. Behind the login, four entries: the Account works, the three others have no content yet. The first journey, from
 Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
+- **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
+  account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column
   on the left on a wider screen. Rate and Profile say what will be there, and what is missing.
 - **On a wide screen**, the content of a logged-out screen is centred in the height, and the button and its error sit

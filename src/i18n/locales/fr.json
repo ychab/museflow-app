@@ -28,7 +28,9 @@
     "back": "Connexion",
     "title": "Créer un compte",
     "intro": "Donnez votre email : on vous envoie un lien pour choisir votre mot de passe.",
-    "submit": "Recevoir le lien"
+    "submit": "Recevoir le lien",
+    "ai": "Pour créer vos playlists, une IA lira vos écoutes, même celles que vous n'avouez à personne.",
+    "privacy": "Ce que deviennent vos données"
   },
   "mailbox": {
     "back": "Retour",
@@ -103,6 +105,63 @@
       "email_unavailable": "L'email n'a pas pu partir. Réessayez dans un instant.",
       "email_taken": "Cette adresse a déjà un compte. Connectez-vous.",
       "link_invalid": "Ce lien ne marche plus : il est trop ancien ou a déjà servi. Demandez-en un nouveau."
+    }
+  },
+  "privacy": {
+    "title": "Vos données",
+    "intro": "Ce que MuseFlow garde de vous, qui peut le lire, et comment tout arrêter.",
+    "essentials": {
+      "ai": {
+        "title": "Une IA lit vos écoutes",
+        "text": "Elle reçoit vos titres, l'époque où vous les écoutiez et vos notes, pour créer votre profil et vos playlists. MuseFlow n'y joint ni votre nom ni votre email."
+      },
+      "kept": {
+        "title": "Vos écoutes et vos notes sont gardées",
+        "text": "Avec votre email, vos profils et vos playlists, tant que votre compte existe."
+      },
+      "readers": {
+        "title": "Une personne peut les lire",
+        "text": "Celle qui vous a donné accès : c'est toute l'équipe d'administration. Elle peut tout voir, sauf votre mot de passe. Mais ne vous inquiétez pas, elle a mieux à faire que d'espionner votre dernière écoute !"
+      },
+      "leave": {
+        "title": "Vous pouvez supprimer votre compte",
+        "text": "Demandez-le à cette même personne, sans rancune. Vos données sont effacées, leurs sauvegardes en 3 jours environ. Il reste quelques traces, et vos playlists chez votre fournisseur musical."
+      }
+    },
+    "details": "En détail",
+    "kept": {
+      "title": "Ce qui est gardé",
+      "account": "<strong>Votre compte :</strong> votre email, votre langue, vos réglages. Votre mot de passe est transformé : personne ne peut le relire, nous non plus.",
+      "plays": "<strong>Vos écoutes :</strong> les titres écoutés et ceux que vous avez passés, avec le jour et l'heure.",
+      "tastes": "<strong>Vos goûts :</strong> vos notes, les artistes et les titres que vous avez exclus, vos profils.",
+      "playlists": "<strong>Vos playlists :</strong> leurs titres, ce que vous avez écrit pour les créer, et votre avis. L'avis reste si vous supprimez la playlist.",
+      "rest": "<strong>Le reste :</strong> l'accès que votre fournisseur musical a donné à MuseFlow, vos connexions, votre budget IA, les tâches lancées, et de quoi prévenir votre appareil si vous l'avez demandé."
+    },
+    "file": {
+      "title": "Votre fichier d'écoutes",
+      "content": "Celui que vous demandez à votre fournisseur musical est bavard : il contient aussi votre adresse IP, votre pays et vos appareils. MuseFlow ne retient rien de tout cela.",
+      "storage": "Mais le fichier entier est stocké chez un hébergeur le temps de l'import : quelques minutes en général, 3 jours au plus. Puis il est effacé."
+    },
+    "receivers": {
+      "title": "Qui reçoit quoi",
+      "ai": "<strong>L'IA :</strong> un intermédiaire, puis l'entreprise qui fait tourner l'IA. Ils reçoivent vos titres, l'époque où vous les écoutiez, vos notes, vos exclusions, votre profil, et ce que vous écrivez pour une playlist. Une envie de jazz, oui ; un secret, non.",
+      "aiKeeps": "<strong>Ce que l'IA en garde :</strong> MuseFlow ne choisit que des entreprises qui s'engagent à ne pas entraîner leur IA avec vos données. Certaines peuvent garder un temps ce qu'elles reçoivent, pour repérer les abus : chacune a ses règles. Ce sont leurs engagements : MuseFlow ne peut pas les vérifier.",
+      "provider": "<strong>Votre fournisseur musical :</strong> les titres cherchés, vos playlists, ce que vous lancez. Les pochettes viennent de chez lui : il voit l'adresse IP de votre appareil.",
+      "hosts": "<strong>Les hébergeurs :</strong> ils font tourner le serveur et gardent l'app, les sauvegardes et le fichier envoyé. Ils pourraient techniquement lire ce qu'ils stockent.",
+      "messages": "<strong>Les messages :</strong> le service d'envoi des emails voit votre adresse et le message. Pour les notifications, le service de votre navigateur sait que votre appareil est prévenu et quand, mais pas de quoi."
+    },
+    "deletion": {
+      "title": "Supprimer son compte, et ce qui reste",
+      "how": "<strong>Comment :</strong> demandez-le à la personne qui vous a donné accès.",
+      "backups": "<strong>Les sauvegardes :</strong> effacées en 3 jours, plus tard si une nouvelle sauvegarde échoue.",
+      "tracks": "<strong>Les titres :</strong> leur nom reste dans le catalogue commun, sans lien avec votre compte.",
+      "logs": "<strong>Les journaux du serveur :</strong> des traces techniques, avec parfois le nom d'une playlist ou d'un artiste, très rarement un email. Elles s'effacent peu à peu, sans date fixe.",
+      "others": "<strong>Chez les autres :</strong> les emails déjà reçus, et ce que l'IA a pu garder.",
+      "yourself": "<strong>À faire vous-même, chez votre fournisseur musical :</strong> supprimer vos playlists, et retirer l'accès de MuseFlow dans les applications de votre compte."
+    },
+    "question": {
+      "title": "Une question, une copie de vos données",
+      "text": "Demandez à la personne qui vous a donné accès à MuseFlow. Pas de robot au guichet : elle vous répondra elle-même, et peut vous envoyer une copie."
     }
   }
 }

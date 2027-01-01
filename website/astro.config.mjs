@@ -31,6 +31,7 @@ export default defineConfig({
           items: [
             { label: "Overview", slug: "product" },
             { label: "Try the app", slug: "product/try-it" },
+            { label: "Your data", slug: "product/your-data" },
           ],
         },
         {

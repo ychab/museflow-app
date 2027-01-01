@@ -28,7 +28,9 @@
     "back": "Iniciar sesión",
     "title": "Crear una cuenta",
     "intro": "Escribe tu correo: te enviamos un enlace para elegir tu contraseña.",
-    "submit": "Recibir el enlace"
+    "submit": "Recibir el enlace",
+    "ai": "Para crear tus playlists, una IA leerá tus escuchas, incluso las que no confiesas a nadie.",
+    "privacy": "Qué pasa con tus datos"
   },
   "mailbox": {
     "back": "Volver",
@@ -103,6 +105,63 @@
       "email_unavailable": "No se ha podido enviar el correo. Vuelve a intentarlo en un momento.",
       "email_taken": "Esta dirección ya tiene una cuenta. Inicia sesión.",
       "link_invalid": "Este enlace ya no funciona: es demasiado antiguo o ya se ha usado. Pide uno nuevo."
+    }
+  },
+  "privacy": {
+    "title": "Tus datos",
+    "intro": "Lo que MuseFlow guarda de ti, quién puede leerlo y cómo pararlo todo.",
+    "essentials": {
+      "ai": {
+        "title": "Una IA lee tus escuchas",
+        "text": "Recibe tus canciones, la época en que las escuchabas y tus notas, para crear tu perfil y tus playlists. MuseFlow no añade ni tu nombre ni tu correo."
+      },
+      "kept": {
+        "title": "Tus escuchas y tus notas se guardan",
+        "text": "Con tu correo, tus perfiles y tus playlists, mientras exista tu cuenta."
+      },
+      "readers": {
+        "title": "Una persona puede leerlas",
+        "text": "La que te dio acceso: es todo el equipo de administración. Puede verlo todo, menos tu contraseña. Pero tranquilo, ¡tiene cosas mejores que hacer que espiar tu última canción!"
+      },
+      "leave": {
+        "title": "Puedes eliminar tu cuenta",
+        "text": "Pídeselo a esa misma persona, sin rencores. Tus datos se borran, sus copias de seguridad en unos 3 días. Quedan algunos rastros, y tus playlists en tu proveedor de música."
+      }
+    },
+    "details": "En detalle",
+    "kept": {
+      "title": "Lo que se guarda",
+      "account": "<strong>Tu cuenta:</strong> tu correo, tu idioma, tus ajustes. Tu contraseña se transforma: nadie puede volver a leerla, nosotros tampoco.",
+      "plays": "<strong>Tus escuchas:</strong> las canciones escuchadas y las que saltaste, con el día y la hora.",
+      "tastes": "<strong>Tus gustos:</strong> tus notas, los artistas y las canciones que has excluido, tus perfiles.",
+      "playlists": "<strong>Tus playlists:</strong> sus canciones, lo que escribiste para crearlas y tu opinión. La opinión se queda si eliminas la playlist.",
+      "rest": "<strong>Lo demás:</strong> el acceso que tu proveedor de música dio a MuseFlow, tus sesiones, tu presupuesto de IA, las tareas lanzadas y lo necesario para avisar a tu dispositivo si lo pediste."
+    },
+    "file": {
+      "title": "Tu archivo de escuchas",
+      "content": "El que pides a tu proveedor de música es muy hablador: también contiene tu dirección IP, tu país y tus dispositivos. MuseFlow no se queda con nada de eso.",
+      "storage": "Pero el archivo entero se almacena en un alojamiento mientras dura la importación: unos minutos por lo general, 3 días como máximo. Después se borra."
+    },
+    "receivers": {
+      "title": "Quién recibe qué",
+      "ai": "<strong>La IA:</strong> un intermediario, y luego la empresa que hace funcionar la IA. Reciben tus canciones, la época en que las escuchabas, tus notas, tus exclusiones, tu perfil y lo que escribes para una playlist. Un antojo de jazz, sí; un secreto, no.",
+      "aiKeeps": "<strong>Lo que la IA se queda:</strong> MuseFlow solo elige empresas que se comprometen a no entrenar su IA con tus datos. Algunas pueden conservar un tiempo lo que reciben, para detectar abusos: cada una tiene sus reglas. Son sus compromisos: MuseFlow no puede comprobarlos.",
+      "provider": "<strong>Tu proveedor de música:</strong> las canciones buscadas, tus playlists, lo que pones. Las portadas vienen de allí: ve la dirección IP de tu dispositivo.",
+      "hosts": "<strong>Los alojamientos:</strong> hacen funcionar el servidor y guardan la app, las copias de seguridad y el archivo enviado. Técnicamente podrían leer lo que almacenan.",
+      "messages": "<strong>Los mensajes:</strong> el servicio de envío de correos ve tu dirección y el mensaje. Con las notificaciones, el servicio de tu navegador sabe que se avisa a tu dispositivo y cuándo, pero no de qué."
+    },
+    "deletion": {
+      "title": "Eliminar la cuenta, y lo que queda",
+      "how": "<strong>Cómo:</strong> pídeselo a la persona que te dio acceso.",
+      "backups": "<strong>Las copias de seguridad:</strong> se borran en 3 días, más tarde si falla una copia nueva.",
+      "tracks": "<strong>Las canciones:</strong> su nombre se queda en el catálogo común, sin relación con tu cuenta.",
+      "logs": "<strong>Los registros del servidor:</strong> rastros técnicos, a veces con el nombre de una playlist o de un artista, muy rara vez un correo. Se van borrando poco a poco, sin fecha fija.",
+      "others": "<strong>En otros sitios:</strong> los correos ya recibidos y lo que la IA haya podido conservar.",
+      "yourself": "<strong>Lo que tienes que hacer tú, en tu proveedor de música:</strong> eliminar tus playlists y quitar el acceso de MuseFlow en las aplicaciones de tu cuenta."
+    },
+    "question": {
+      "title": "Una pregunta, una copia de tus datos",
+      "text": "Pregunta a la persona que te dio acceso a MuseFlow. No hay un robot en la ventanilla: te responderá en persona y puede enviarte una copia."
     }
   }
 }
