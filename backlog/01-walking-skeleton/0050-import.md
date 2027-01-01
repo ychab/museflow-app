@@ -54,3 +54,37 @@ vos appareils, n'est pas retenu, et le fichier est effacé une fois l'import fin
 5. At the end it is refused as not a readable ZIP. Remove the throttling.
 6. Choose `.e2e/museflow/e2e/assets/streaming-history.zip`: "you can close the app". "Continue" leads to Discover; reload a
    few seconds later, the first steps are gone.
+
+## Review
+Base `origin/wave/1`. No blocker, no blocking decision.
+
+| Reviewer | Verdict | Findings | Fixed |
+|----------|---------|----------|-------|
+| architecture | changes needed | 1 warning, 4 info | the warning, 2 info |
+| security | pass | 3 info | 3 |
+| test | changes needed | 6 warnings, 3 info | all |
+| UX | changes needed | 3 warnings, 3 info | the warnings, 1 info |
+| docs | changes needed | 2 warnings, 5 info | the warnings, 3 info, 1 in part |
+| security, on the fixes | pass | none | |
+| architecture, on the fixes | changes needed | 1 warning, 3 info | the warning |
+
+What the fixes changed that the user can see: another account logged in from another tab no longer finds the file chosen
+before; the focus stays on the file after "Try again" and goes back where it was after "Keep sending".
+
+### Rejected or left, and why
+- **Issue of backend request 31 not opened** (architecture twice, docs): the loop cannot open issues, and the entry in
+  `backlog/backend-requests.md` is enough there.
+- **Leaving at 100% says "the file is not sent"** (architecture), while the API has not answered yet: "left" is not
+  "accepted", and whether the import is queued after a cut there was not checked. The question stays the cautious one.
+  Its wording is the owner's to change.
+- **The dashed card looks like a drop zone** (UX): a suggestion, no rule; dropping a file is not in the ticket nor the
+  wireframes. The owner's call.
+- **The error may be below the fold at 320 x 568** (UX): not checked in a browser. The order is the wireframe's.
+- **No diagram on the concept page** (docs): the words it named are now explained; three short sections of one request did
+  not call for one.
+- **Two renewals of the token in a row** when it had expired before an upload (architecture, on the fixes): safe, under the
+  lock, and not worth a second path.
+- **The screen sorts the API's codes into a wrong file or a new try** (architecture, on the fixes): it chooses a title and a
+  button, which is display.
+- **No test of an upload refused as expired then sent again** (test): the retry is the one of every call, tested there, and
+  it did not change.

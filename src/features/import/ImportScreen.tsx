@@ -127,13 +127,19 @@ function Announcement({ isSending, isSent, share }: { isSending: boolean; isSent
   );
 }
 
+// A session that ended leads to the login whatever happens: there is nothing to keep. Outside the component, which renders at
+// each step of the progress: the router would register a new function each time.
+function isNotToLogin({ next }: { next: { pathname: string } }) {
+  return next.pathname !== "/login";
+}
+
 /** Leaving would lose what is being sent: asked first, in the app as when the page is closed or reloaded. */
 function AskBeforeLeaving({ isSending }: { isSending: boolean }) {
   const { t } = useTranslation();
   const { status, proceed, reset } = useBlocker({
-    // A session that ended leads to the login whatever happens: there is nothing to keep.
-    shouldBlockFn: ({ next }) => isSending && next.pathname !== "/login",
-    enableBeforeUnload: () => isSending,
+    // Also what makes the browser ask before a reload.
+    disabled: !isSending,
+    shouldBlockFn: isNotToLogin,
     withResolver: true,
   });
 
