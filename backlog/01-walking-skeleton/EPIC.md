@@ -27,6 +27,18 @@ and their polling at the pace of the API's `Retry-After`, the paid jobs capped b
 ## Wireframes
 To come (ADR 0011), drawn from the accepted design direction (ticket 0003).
 
+The owner's remarks on the mockup (2027-01-01), drawn on the [canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU):
+- **Default profile:** the badge "Guides your playlists" becomes "Default". The first profile is the default, and the user can choose
+  another one: it needs ychab/museflow#650. A new playlist starts with the default selected.
+- **Eras on the phone:** all shown with their moods, nothing to unfold: the backend keeps 15 at most.
+- **A "+" on the buttons that lead to a creation** (a playlist, a profile), not on the one that validates it. To be judged in use.
+- **Statistics:** accepted, on the phone and on the desktop. They stay out of this wave.
+
+To settle with the owner when the wave is scoped:
+- The Profile entry opens the latest profile (ADR 0015): should it open the default one?
+- On the phone, a list to choose from in place of the three tabs of the statistics would give the six lists of the desktop.
+- Ticket 0044, "Your data": in this wave, before the rest of its epic?
+
 ## Done when
 - The owner runs the journey on the local stack, on his phone's screen size and on a desktop, from an empty account to
   a rated playlist.

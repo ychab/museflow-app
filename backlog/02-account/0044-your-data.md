@@ -11,32 +11,46 @@ decisions: []
 ## Context
 Nothing in the app tells a user that their listening history goes to an AI model, and they cannot guess it. A privacy audit of the
 three repositories (2026-12-30) found this the main gap: it must be closed before the family gets in (ychab/museflow-infra#7). The
-facts come from the backend's `docs/technical/privacy-and-data.md`, being corrected in ychab/museflow#648: read its latest
-version first. No API route is needed.
+facts come from the backend's
+[privacy page](https://github.com/ychab/museflow/blob/main/docs/technical/privacy-and-data.md), on `main`: read its latest version
+first, it wins over this ticket. No API route is needed.
 
-The page is not in the map of ADR 0015. Its address and its links below are a proposal, for the owner to accept with the epic.
+**Mockup** (2026-12-31), waiting for the owner: page "0044 : Vos données" of the
+[canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU), with the French text. Two layouts: A, the four essentials then the details
+to unfold (recommended); B, one text to read in a row. He accepted the address `/privacy` (2027-01-01); the layout, the text and the
+links are a proposal until he has seen them: no code before.
 
 ## Plan
-1. A page `/privacy`, "Your data", readable logged in or not, in the three languages, in plain words and short:
-   - what is kept: the email, the listening history (tracks and dates), the ratings, the profiles, the playlists;
-   - what is dropped at the import: the IP address, the country, the device;
-   - who receives what: OpenRouter, then the provider of the AI model (tracks, dates, ratings, the text typed for a playlist; never
-     the name nor the email), Spotify, the hosts of the server and of the files, the email relay, the push service of the browser;
-   - what AI providers may keep: they are chosen among those that commit not to store the prompts, but Google may keep one its
-     safety filters flag, up to 90 days, never to train;
-   - who can read it: the person who runs the server can technically read everything but the password;
-   - how long: until the account is deleted, then 3 days at most in the backups;
-   - what a deletion leaves: the playlists on Spotify, and the access given to the app, both removed from the Spotify account; the
-     tracks in the shared catalogue, tied to nobody;
-   - whom to ask for a copy of one's data, or anything else: the person who gave the access. There is no export button, on purpose.
-2. A link to it from the registration and from the Account; from the import once that screen exists, next to its button.
-3. The deletion screen, when this epic builds it, links to the page, repeats what stays on Spotify, and clears the browser's storage.
+1. A page `/privacy`, "Your data", readable logged in or not, in the three languages, in plain words and short. The essentials show
+   without scrolling: an AI reads the history, what is kept, who can read it, how to leave. Then the details:
+   - **what is kept:** the email, the language, the settings, a password nobody can read back; every play and every skip, with its
+     date and time; the ratings, the excluded artists and tracks, the profiles; the playlists, the text typed for them, and the
+     verdict on each, which outlives its playlist; the Spotify access, the sessions, the AI budget, the jobs, and the address of a
+     notified device;
+   - **the Spotify file:** it also holds the IP address, the country and the devices. None of it enters the database, but the whole
+     file is stored at Cloudflare during the import: minutes in general, 3 days at most;
+   - **who receives what:** OpenRouter, then the provider of the AI model (tracks, when they were played, ratings, exclusions, the
+     profile, the text typed for a playlist; the app adds neither the name nor the email); Spotify, which also sees the IP address
+     of a device that shows covers; the hosts, Hetzner and Cloudflare; the email relay; the push service of the browser;
+   - **what AI providers may keep:** those chosen commit not to train on the data. Some may keep any prompt for a time to detect
+     abuse; Google says only a flagged one, up to 90 days. MuseFlow cannot verify it;
+   - **who can read it:** the person who runs the server can technically read everything but the password;
+   - **how long:** until the account is deleted, then about 3 days in the backups, longer if the daily backup fails;
+   - **what a deletion leaves:** the names of the tracks in the shared catalogue, with no link to the account; traces in the logs of
+     the server, with no fixed end (at times a playlist or an artist, very rarely an email); the emails received; what an AI provider
+     kept; the playlists on Spotify and the access given to the app, both removed from the Spotify account;
+   - **whom to ask** for a copy of one's data, or anything else: the person who gave the access. There is no export button, on
+     purpose.
+2. A link to it from the registration, under a sentence that says an AI will read the history, and from the Account; from the import
+   once that screen exists, next to its button. The page's back link leads to the registration logged out, to the Account logged in.
+3. The page says "Account, Delete my account" only once that screen exists; until then, it says to ask the person who gave the access.
 4. The page in the map of ADR 0015, in `docs/product/` and in `docs/product/try-it.md`.
 
 Never the word "compliant", nor a legal text: it informs relatives.
 
 ## Done when
+- The owner accepted the layout and the text.
 - A logged-out user reaches the page from the registration, and learns there that their history goes to an AI model, before they give
   anything.
-- The page reads in the three languages, and says how to delete the account and what stays after it.
+- The page reads in the three languages, and says how to have the account deleted and what stays after it.
 - No sentence of the page contradicts the backend's privacy page.

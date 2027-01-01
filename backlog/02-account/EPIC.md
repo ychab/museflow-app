@@ -14,6 +14,9 @@ of the account.
 - In: `PUT /users/me/password`, `POST /users/password/reset` and its `/password/reset/confirm` page,
   `POST /users/me/email` and its `/email/confirm` page, the account's locale (ychab/museflow#504), the connected
   providers (ychab/museflow#502), `DELETE /users/me`.
+- In: the page "Your data", `/privacy` (ticket 0044), needed before the family gets in (ychab/museflow-infra#7).
+- In: the deletion screen links to that page, repeats what stays on Spotify, and clears the browser's storage; the page then names
+  the screen.
 - Out: the list of sessions and logging the other devices out, disconnecting a provider (not in the API yet).
 
 ## Open UX questions, for the owner with the wireframes
@@ -21,7 +24,8 @@ of the account.
   changes one of them?
 
 ## Wireframes
-To come (ADR 0011).
+To come (ADR 0011). The page "Your data" is drawn, and waits for the owner: page "0044 : Vos données" of the
+[canvas](https://claude.ai/artifact/S6ND8E2NeXi3DBQQT2WqSU).
 
 ## Done when
 - To be written with the wireframes.
