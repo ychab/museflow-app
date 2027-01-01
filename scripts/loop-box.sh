@@ -123,7 +123,7 @@ refuse_while_ticket_runs() {
     [[ -z ${IN_LOOP:-} ]] || return 0
     for lock in .logs/loop/lock .logs/loop/all.lock; do
         [[ ! -f $lock ]] || flock --nonblock "$lock" true ||
-            { echo "A ticket runs in the box (\`pnpm loop status\`): stop it first" >&2 && exit 1; }
+            { echo "A ticket runs in the box (\`pnpm loop watch\`): stop it first" >&2 && exit 1; }
     done
 }
 

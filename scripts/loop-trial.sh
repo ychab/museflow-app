@@ -74,7 +74,7 @@ rm -rf "$trial"
 mkdir -p "$trial/state" "$trial/scripts"
 # No notification: the owner would take its tickets for real ones that wait for him.
 # It sees no wave but its own: `all` would take the real tickets that are ready
-cp scripts/loop-box.sh scripts/loop-prompt.md scripts/loop-watch.sh "$trial/scripts/"
+cp scripts/loop-box.sh scripts/loop-prompt.md scripts/loop-watch.sh scripts/loop-tree.sh "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
     -e 's#command -v notify-send#false#' \
@@ -175,7 +175,10 @@ calls() { box run cat "/home/agent/fake/calls-$1" 2>/dev/null | tr '\n' ' ' | se
 
 # The loop as it is, not the copy. No such ticket: nothing runs, were it accepted
 expect "a ticket is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh 0000 2>&1 </dev/null 8>&-)"
+expect "without a command, it says them" "pnpm loop <command>" "$("$trial/scripts/loop.sh" 8>&- | head -n 1)"
+expect "an unknown one fails" "refused" "$(loop status && echo ran || echo refused)"
 loop 9902 || true
+expect "the tree marks a stopped ticket" "yes" "$(grep -q '^■  9902 .*stopped at implement' <<<"$("$trial/scripts/loop.sh" tree 8>&-)" && echo yes || echo no)"
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"
 expect "the live screen says why it stopped" "yes" "$([[ $(watched) == "■ STOPPED   9902: Claude stopped: You have hit your session limit"* ]] && echo yes || echo no)"
 loop 9901
@@ -246,18 +249,18 @@ unblock_9916=${unblock_9905//9905/9916}
 
 # systemd-inhibit adds a line of its own
 expect "\`all\` is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh all 2>&1 </dev/null 8>&- | head -n 1)"
-expect "the real loop does not see the tickets of the trial" "0" "$(scripts/loop.sh 8>&- | grep -c '^99')"
+expect "the real loop does not see the tickets of the trial" "0" "$(scripts/loop.sh tree 8>&- | grep -c ' 99[0-9][0-9] ')"
 expect "a cap that is no number is refused" "refused" "$(loop all ten && echo ran || echo refused)"
 new_tickets 9911 9912 9913 9914
 all &
 said=''
 for _ in {1..300}; do
-    said=$("$trial/scripts/loop.sh" status 8>&-)
-    [[ $said != *"9911, waits for your usage limit until "* ]] || break
+    said=$(watched)
+    [[ $said != "◌ WAITING   waits for your usage limit"* ]] || break
     sleep 0.2
 done
-expect "the state says that a session waits for the limit" "yes" "$([[ $said == *"9911, waits for"* ]] && echo yes || echo no)"
-expect "and so does the live screen" "yes" "$([[ $(watched) == "◌ WAITING   waits for your usage limit"* ]] && echo yes || echo no)"
+expect "the live screen says that a session waits for the limit" "yes" "$([[ $said == "◌ WAITING   waits for your usage limit"* ]] && echo yes || echo no)"
+expect "the tree marks the running ticket" "yes" "$(grep -qE '^▶ .*9911 ' <<<"$("$trial/scripts/loop.sh" tree 8>&-)" && echo yes || echo no)"
 expect "a second \`all\` is refused" "\`pnpm loop all\` already runs" "$("$trial/scripts/loop.sh" all 2>&1 </dev/null 8>&- | head -n 1)"
 wait $! || true
 expect "tickets run one after the other, up to the cap" "9911 9912 9913 " "$(order)"
@@ -312,11 +315,11 @@ new_tickets 9929 9930
 all &
 said=''
 for _ in {1..1200}; do
-    said=$("$trial/scripts/loop.sh" status 8>&-)
+    said=$(watched)
     [[ $said != *"waits for the 5 hours until "* ]] || break
     sleep 0.2
 done
-expect "the state says that \`all\` waits for the 5 hours" "yes" "$([[ $said == *"waits for the 5 hours"* ]] && echo yes || echo no)"
+expect "the live screen says that \`all\` waits for the 5 hours" "yes" "$([[ $said == *"waits for the 5 hours"* ]] && echo yes || echo no)"
 wait $! || true
 started=$(box run cat /home/agent/fake/started) reset=$(box run cat /home/agent/fake/reset)
 # From the box: digits only, as a text in `(( ))` could run a command here
