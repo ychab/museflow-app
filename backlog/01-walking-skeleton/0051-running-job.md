@@ -25,7 +25,8 @@ Wireframes: [`V1-AccueilImport`](wireframes/V1-AccueilImport.dc.html), [`V1-Accu
 5. A job found again after a reload or on another device, from `GET /jobs`.
 6. A badge on the entry concerned when a job ends while the user is elsewhere in the app, gone once seen.
 
-7. When a job ends, the budget is read again (left by 0047): invalidate the query `["budget"]`.
+7. When a job ends, the budget is read again (left by 0047): invalidate the query `["budget"]`. When it is an import, the
+   query `["history"]` too (left by 0049): the upload only queues the job, so the tracks come when it ends.
 
 ## Done when
 - The budget in sight changes when a job ends, without a reload.
