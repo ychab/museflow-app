@@ -76,7 +76,7 @@
   },
   "budget": {
     "title": "Your AI budget",
-    "intro": "The AI that reads your listening history and picks your artists is paid. MuseFlow offers you a share of it.",
+    "intro": "The AI that reads your listening history and picks your artists costs money. MuseFlow offers you a share of it.",
     "pill": {
       "short": "AI {{share}}",
       "day": "AI {{share}} used today. Details",
@@ -88,10 +88,14 @@
       "day": "{{share}} used today",
       "week": "{{share}} used this week"
     },
+    "meter": {
+      "day": "AI budget for the day",
+      "week": "AI budget for the week"
+    },
     "usedUp": "Your budget is used up.",
     "restarts": {
-      "day": "It starts again from zero on {{date}}, then every day.",
-      "week": "It starts again from zero on {{date}}, then every {{weekday}}."
+      "day": "It starts again from zero on {{date}} at {{time}}, then every day.",
+      "week": "It starts again from zero on {{date}} at {{time}}, then every {{weekday}}."
     },
     "none": "Your AI budget has no limit.",
     "uses": {

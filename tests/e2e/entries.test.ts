@@ -26,6 +26,8 @@ for (const device of [
     await expect(current).toHaveText("Discover");
     // The four entries and no other: no Stats yet.
     await expect(menu.getByRole("listitem")).toHaveText(["Discover", "Rate", "Profile", "Account"]);
+    // On a desktop, the card of the AI budget is a link of the menu too.
+    await expect(menu.getByRole("link")).toHaveCount(4 + device.underTheEntries.length);
     const box = await menu.boundingBox();
     expect(box?.x, "the menu starts at the left edge").toBe(0);
     expect(box?.width).toBe(device.menuWidth);

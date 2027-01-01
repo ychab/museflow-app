@@ -24,7 +24,8 @@ export function Heading({ title, isEntry, children }: Props) {
 
   return (
     <header className={`flex flex-col gap-2.5 ${isEntry ? "" : "text-center"}`}>
-      {/* The same row with or without the pill, which comes after the title: the title keeps the focus. */}
+      {/* A screen with neither this nor a back link, as the one that did not load, goes without the pill: a risk accepted.
+          The same row with or without the pill, which comes after the title: the title keeps the focus. */}
       <div className={isEntry ? "flex items-center justify-between gap-3" : ""}>
         <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
           {title}

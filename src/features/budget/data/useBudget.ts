@@ -3,6 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { toFailure } from "../../../api/failure.ts";
 import { llmBudgetList } from "../../../api/generated/museflow.ts";
 
+/** Nothing is left to spend: the only place that says when. */
+export function isUsedUp(share: number) {
+  return share >= 1;
+}
+
 /** The budget of the AI: its capped periods, none when nothing is capped, and the one that stops the user first. */
 export function useBudget() {
   const { data, error, refetch } = useQuery({

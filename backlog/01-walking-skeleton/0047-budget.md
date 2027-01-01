@@ -34,7 +34,7 @@ address that starts with the entry's: the same goes for `/import`, `/playlists/â
 ## Notes
 - The stack gives every account $2 a week by default, so each logged-in screen shows the budget.
 - No job runs in the app yet, so step 4 has nothing to hook to: it moved to 0051. Until then, the budget is read again when
-  the window gets the focus back and when its screen opens.
+  the window gets the focus back and each time a screen opens.
 - The back link of `/budget` says "Account" (ADR 0015, "names where it goes"), where the wireframe says "Back".
 - The wireframe's "a share each week" and "wait for Monday" are reworded: a budget may be by the day.
 - The shared state is `PaidButton`, in `ui/PendingButton.tsx`: no screen has a paid action yet, and a file the app does not
@@ -53,3 +53,30 @@ address that starts with the entry's: the same goes for `/import`, `/playlists/â
    then reload the budget: two gauges, the card still showing the week, the one used up.
 
 The disabled paid button cannot be tried yet: the first one comes with 0052.
+
+## Review
+Base `origin/wave/1`, one round. No finding needs a decision. The gates are green after the fixes.
+
+| Reviewer | Verdict | Findings | Fixed |
+|---|---|---|---|
+| test | changes needed | 1 blocker, 4 warnings, 4 info | 9 |
+| architecture | changes needed | 2 warnings, 4 info | 6 |
+| UX | changes needed | 3 warnings, 5 info | 6, and 1 accepted in a comment |
+| docs | changes needed | 1 warning, 4 info | 5 |
+| security | pass | none | |
+
+- **Blocker:** the test of a budget that cannot be read asserted before the failure had arrived. It now waits for it.
+- **Code:** "used up" is said once, in `data/`. The "cannot load" block is `ui/LoadError`. A later reading that fails
+  leaves the gauges. The meter has its own name and the raw share. The time is placed by each language.
+- **Notes for 0052 and 0054:** a route cannot read `data/`, so they now say how `renewsAt` reaches the paid button.
+  `PaidButton` moves to its own file with its first user, in 0052.
+- **Outside this ticket:** the Account loses the email it has read when a later reading fails: 0065.
+
+### Rejected or left
+- **The pill on a screen that did not load** (architecture and UX, info): accepted, said in `ui/Heading.tsx`. A phone has
+  no budget on that screen, where ADR 0015 puts it in sight on every logged-in one.
+- **The card names only a weekday** (UX, info): left as the wireframe and ADR 0015 ("the renewal day") have it. With a
+  daily cap, west of UTC, "Renews on Friday" said on a Friday may read as next week. The stack's default is weekly, and the
+  budget's screen gives the date and the time. Saying "today" there is a choice of the owner's, if wanted.
+- **The faint track of the gauge** (UX, info): the figure beside it carries the value, and no information is lost. The
+  reviewer's 3:1 applies to a graphic needed to understand.

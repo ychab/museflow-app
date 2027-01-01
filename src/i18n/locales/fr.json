@@ -88,10 +88,14 @@
       "day": "{{share}} utilisé aujourd'hui",
       "week": "{{share}} utilisé cette semaine"
     },
+    "meter": {
+      "day": "Budget IA du jour",
+      "week": "Budget IA de la semaine"
+    },
     "usedUp": "Votre budget est épuisé.",
     "restarts": {
-      "day": "Il repart de zéro {{date}}, puis chaque jour.",
-      "week": "Il repart de zéro {{date}}, puis chaque {{weekday}}."
+      "day": "Il repart de zéro {{date}} à {{time}}, puis chaque jour.",
+      "week": "Il repart de zéro {{date}} à {{time}}, puis chaque {{weekday}}."
     },
     "none": "Votre budget IA n'a pas de limite.",
     "uses": {

@@ -28,7 +28,10 @@ for (const device of [
 
     await expect(page).toHaveURL("/budget");
     await expect(title).toHaveText("Your AI budget");
-    await expect(page.getByRole("meter", { name: "0% used this week" })).toBeVisible();
+    await expect(page.getByRole("meter", { name: "AI budget for the week" })).toHaveAttribute(
+      "aria-valuetext",
+      "0% used this week",
+    );
     const menu = page.getByRole("navigation", { name: "Main menu" });
     await expect(menu.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page");
 

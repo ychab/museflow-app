@@ -24,7 +24,9 @@ Wireframes: [`V1-ConstruireProfil`](wireframes/V1-ConstruireProfil.dc.html),
 5. The other refusals: no history yet, a build already running, a title already taken.
 
 The button is `PaidButton` (`ui/PendingButton.tsx`, 0047). Its `renewsAt` is the `resets_at` of `mostUsed` (`useBudget`)
-when that `used_share` is 1: a feature never imports another, so the route composes the two.
+when that budget is used up (`isUsedUp`). A feature never imports another, and a route never reads `data/`:
+add to `features/budget/` a component that hands `renewsAt` to what it wraps, and let the route place it.
+As its first user, move `PaidButton` to `ui/PaidButton.tsx`.
 
 ## Done when
 - An e2e test builds a profile on the stack's fake AI and sees it ready.
