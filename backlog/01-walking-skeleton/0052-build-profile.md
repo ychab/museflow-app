@@ -2,7 +2,7 @@
 id: "0052"
 title: "Build the taste profile"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0047", "0051"]
 decisions: []
