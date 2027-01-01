@@ -41,8 +41,8 @@ With `read`, stop there. Otherwise look where the wave stands, say it in one lin
 ## 1. The report
 Read the diff as above, then the rest from the branch too (`git show wave/<N>:…`), with nothing checked out.
 
-1. The tickets of the wave: those whose files changed in `git diff main...wave/<N> -- backlog`. If one is not `done`, or `pnpm loop`
-   still lists one `READY`, say so first and ask whether to go on without it.
+1. The tickets of the wave: those whose files changed in `git diff main...wave/<N> -- backlog`. If one is not `done`, or `pnpm loop tree`
+   still marks one `●`, say so first and ask whether to go on without it.
 2. Write the report in `.logs/wave-<N>.md`, in English, for a reader who knows no JavaScript:
    - **What you can do now:** the journeys, not the files.
    - **What Claude read:** its conclusion, and over the whole wave (`main...wave/<N>`, not the last read alone) what he had to allow,

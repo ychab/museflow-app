@@ -57,7 +57,19 @@ stops the loop and its box.
 
 ## The tree
 
-`pnpm loop tree` shows the open waves. A ticket is drawn once, under the longest chain it waits for: after `+` come the others
+```text
+wave/1
+✔  0001  A first screen
+▶  ├─ 0002  A second one   ◀ review, 12 min
+   │  └─ 0004  What needs both   +0003
+●  └─ 0003  A third one
+
+Outside these waves: 0005
+For you: 0006
+```
+
+`pnpm loop tree` shows the open waves. Under them: the tickets of an epic that you have not accepted into a wave, then yours
+from the other waves. A ticket is drawn once, under the longest chain it waits for: after `+` come the others
 it still waits for. The done tickets stay, to show how far the wave is. It is a picture of the moment: `watch` is the live one.
 
 ## Several tickets in a row
