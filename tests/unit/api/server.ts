@@ -3,8 +3,13 @@ import { setupServer } from "msw/node";
 
 import type { AnyFixture } from "./generated/index.fixtures.ts";
 
-/** The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts). */
-export const server = setupServer();
+/**
+ * The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts), but one: every screen behind the
+ * login reads the budget of the AI. Nothing is capped, unless a test serves something else.
+ */
+export const server = setupServer(
+  http.get(`${import.meta.env.VITE_API_URL}/api/v1/llm-budgets`, () => Response.json({ items: [] })),
+);
 
 /** Answers the fixtures of this test. Build one with `defineFixture`: a body the schema refuses does not compile. */
 export function serve(...fixtures: AnyFixture[]) {

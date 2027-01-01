@@ -50,6 +50,10 @@ to them what a base template is to a Jinja page, and its `<Outlet />` is the `{%
 When the address changes from one child to another, only the inside changes. Its guard runs before any child, as a
 `Depends` set on a whole FastAPI router. The `_` of `_app` keeps it out of the address.
 
+The route also hands the frame what it shows of the AI budget, as `ui/` and the other features know nothing of it. The pill
+of a phone sits on the row of a screen's title, or of its back link, far below the frame: it goes down through a React *context*, a value set
+high in the tree that any component below reads without each one passing it on, as a `ContextVar` does for a request.
+
 ## What a new page used to do
 
 With a classic site, each page the server sends starts afresh: the browser takes its title, and a screen reader reads it from

@@ -1,16 +1,18 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { APP_NAME } from "../lib/appName.ts";
+import { BudgetPillSlot } from "./budgetPill.ts";
 import { AccountIcon, DiscoverIcon, ProfileIcon, RateIcon } from "./icons.tsx";
 
-// The entries of ADR 0015, in its order. Stats comes with its screen.
+// The entries of ADR 0015, in its order. Stats comes with its screen. `below`: the screens under an entry whose address
+// does not start with the entry's.
 const ENTRIES = [
-  { to: "/", label: "discover.title", Icon: DiscoverIcon },
-  { to: "/rate", label: "rate.title", Icon: RateIcon },
-  { to: "/profile", label: "profile.title", Icon: ProfileIcon },
-  { to: "/account", label: "account.title", Icon: AccountIcon },
+  { to: "/", label: "discover.title", Icon: DiscoverIcon, below: [] },
+  { to: "/rate", label: "rate.title", Icon: RateIcon, below: [] },
+  { to: "/profile", label: "profile.title", Icon: ProfileIcon, below: [] },
+  { to: "/account", label: "account.title", Icon: AccountIcon, below: ["/budget", "/privacy"] },
 ] as const;
 
 const ENTRY = [
@@ -23,14 +25,16 @@ const ENTRY = [
 ].join(" ");
 
 type Props = {
-  /** The entry a screen is below, when its address does not start with the entry's. */
-  current?: (typeof ENTRIES)[number]["to"];
+  /** The budget in sight (ADR 0015): the pill of a phone's screen, and the card of a desktop's column. */
+  budgetPill: ReactNode;
+  budgetCard: ReactNode;
   children: ReactNode;
 };
 
 /** The screens behind the login, and their entries: a bar at the bottom on a phone, a column on the left on a desktop. */
-export function AppFrame({ current, children }: Props) {
+export function AppFrame({ budgetPill, budgetCard, children }: Props) {
   const { t } = useTranslation();
+  const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
     // The menu comes first for a keyboard and a screen reader, as on a desktop: a phone shows it at the bottom.
@@ -43,13 +47,13 @@ export function AppFrame({ current, children }: Props) {
         <div className="md:sticky md:top-0 md:px-3.5 md:py-6">
           <p className="hidden px-3 pb-5 text-2xl font-extrabold md:block">{APP_NAME}</p>
           <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-1">
-            {ENTRIES.map(({ to, label, Icon }) => (
+            {ENTRIES.map(({ to, label, Icon, below }) => (
               <li key={to}>
                 {/* Current on the addresses that start with its own too, but Discover's starts every one. */}
                 <Link
                   to={to}
                   activeOptions={{ exact: to === "/" }}
-                  aria-current={current === to ? "page" : undefined}
+                  aria-current={below.some((address) => address === pathname) ? "page" : undefined}
                   className={ENTRY}
                 >
                   <span className="md:hidden">
@@ -60,9 +64,12 @@ export function AppFrame({ current, children }: Props) {
               </li>
             ))}
           </ul>
+          {budgetCard}
         </div>
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BudgetPillSlot value={budgetPill}>{children}</BudgetPillSlot>
+      </div>
     </div>
   );
 }

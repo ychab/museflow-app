@@ -1,5 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
+import { BudgetCard } from "../features/budget/BudgetCard.tsx";
+import { BudgetPill } from "../features/budget/BudgetPill.tsx";
 import { readSession } from "../features/auth/guards.ts";
 import { AppFrame } from "../ui/AppFrame.tsx";
 
@@ -9,7 +11,7 @@ export const Route = createFileRoute("/privacy")({
   beforeLoad: readSession,
   component: function Privacy() {
     return Route.useRouteContext().isLoggedIn ? (
-      <AppFrame current="/account">
+      <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />}>
         <Outlet />
       </AppFrame>
     ) : (

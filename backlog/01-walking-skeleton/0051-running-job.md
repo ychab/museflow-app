@@ -25,7 +25,10 @@ Wireframes: [`V1-AccueilImport`](wireframes/V1-AccueilImport.dc.html), [`V1-Accu
 5. A job found again after a reload or on another device, from `GET /jobs`.
 6. A badge on the entry concerned when a job ends while the user is elsewhere in the app, gone once seen.
 
+7. When a job ends, the budget is read again (left by 0047): invalidate the query `["budget"]`.
+
 ## Done when
+- The budget in sight changes when a job ends, without a reload.
 - An e2e test starts an import, leaves Discover, comes back and sees it done, without a reload.
 - Unit tests: a failure with and without a date, a job still waiting to start, an unknown step, the pace of `Retry-After`.
 - The progress is announced without repeating itself at each reading.

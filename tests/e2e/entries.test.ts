@@ -10,9 +10,9 @@ async function logIn(page: Page, { email, password }: Account) {
 }
 
 for (const device of [
-  // The bar takes the width of a phone; the column of a desktop, 240 px.
-  { name: "a phone", width: 412, height: 915, menuWidth: 412 },
-  { name: "a desktop", width: 1280, height: 720, menuWidth: 240 },
+  // The bar takes the width of a phone; the column of a desktop, 240 px, with the AI budget under its entries.
+  { name: "a phone", width: 412, height: 915, menuWidth: 412, underTheEntries: [], onTheTitleRow: [/^AI 0% used/] },
+  { name: "a desktop", width: 1280, height: 720, menuWidth: 240, underTheEntries: [/^AI budget/], onTheTitleRow: [] },
 ]) {
   test(`on ${device.name}, a user goes through the four entries, each kept after a reload`, async ({ page }) => {
     const account = await createAccount();
@@ -25,7 +25,9 @@ for (const device of [
     await expect(title).toHaveText("Discover");
     await expect(current).toHaveText("Discover");
     // The four entries and no other: no Stats yet.
-    await expect(menu.getByRole("link")).toHaveText(["Discover", "Rate", "Profile", "Account"]);
+    await expect(menu.getByRole("listitem")).toHaveText(["Discover", "Rate", "Profile", "Account"]);
+    // On a desktop, the card of the AI budget is a link of the menu too.
+    await expect(menu.getByRole("link")).toHaveCount(4 + device.underTheEntries.length);
     const box = await menu.boundingBox();
     expect(box?.x, "the menu starts at the left edge").toBe(0);
     expect(box?.width).toBe(device.menuWidth);
@@ -70,11 +72,11 @@ for (const device of [
     await expect(title).toHaveText("Discover");
     await expect(title).toBeFocused();
 
-    const entry = (name: string) => menu.getByRole("link", { name });
+    const entry = (name: string | RegExp) => menu.getByRole("link", { name });
     const current = menu.locator("[aria-current=page]");
     // The menu is just before the title: going back from it meets the entries, the last one first.
     const goBackTo = async (name: string) => {
-      for (const met of ["Account", "Profile", "Rate", "Discover"]) {
+      for (const met of [...device.underTheEntries, "Account", "Profile", "Rate", "Discover"]) {
         await page.keyboard.press("Shift+Tab");
         await expect(entry(met)).toBeFocused();
         if (met === name) return;
@@ -88,6 +90,12 @@ for (const device of [
       await expect(title).toHaveText(name);
       await expect(title).toBeFocused();
       await expect(current).toHaveText(name);
+    }
+
+    // On a phone, the pill of the AI budget is on the row of the title, so just after it.
+    for (const name of device.onTheTitleRow) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name })).toBeFocused();
     }
 
     await page.keyboard.press("Tab");

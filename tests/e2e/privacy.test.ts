@@ -54,8 +54,8 @@ test("a visitor learns at the registration that an AI will read their history, a
 for (const device of [
   // Not 844 px high, as above: behind the login, the bar of the entries would then cut a folded detail down to a sliver,
   // which the accessibility check takes for a target too small to touch. One scroll frees it.
-  { name: "a phone", width: 412, height: 915 },
-  { name: "a desktop", width: 1344, height: 900 },
+  { name: "a phone", width: 412, height: 915, budget: /^AI 0% used/ },
+  { name: "a desktop", width: 1344, height: 900, budget: /^AI budget/ },
 ]) {
   test(`on ${device.name}, a logged-in user opens Your data, with Account as the current entry, and goes back to it`, async ({
     page,
@@ -71,6 +71,7 @@ for (const device of [
     await expect(page.getByRole("heading", { level: 1, name: "Your data" })).toBeVisible();
     const menu = page.getByRole("navigation", { name: "Main menu" });
     await expect(menu.locator("[aria-current=page]")).toHaveText("Account");
+    await expect(page.getByRole("link", { name: device.budget })).toBeVisible();
     // The back link, outside the menu which has an "Account" too.
     const back = page.getByRole("navigation").filter({ hasNotText: "Discover" });
     await back.getByRole("link", { name: "Account" }).click();

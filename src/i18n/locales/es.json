@@ -74,6 +74,57 @@
     "email": "Correo electrónico",
     "logout": "Cerrar sesión"
   },
+  "budget": {
+    "title": "Tu presupuesto de IA",
+    "intro": "La IA que lee tus escuchas y elige tus artistas es de pago. MuseFlow te ofrece una parte.",
+    "pill": {
+      "short": "IA {{share}}",
+      "day": "IA {{share}} usado hoy. Detalles",
+      "week": "IA {{share}} usado esta semana. Detalles"
+    },
+    "card": "Presupuesto de IA: {{share}}",
+    "renews": "Se renueva el {{day}}",
+    "gauge": {
+      "day": "{{share}} usado hoy",
+      "week": "{{share}} usado esta semana"
+    },
+    "meter": {
+      "day": "Presupuesto de IA del día",
+      "week": "Presupuesto de IA de la semana"
+    },
+    "usedUp": "Tu presupuesto se ha agotado.",
+    "restarts": {
+      "day": "Vuelve a cero el {{date}} ({{time}}), y después cada día.",
+      "week": "Vuelve a cero el {{date}} ({{time}}), y después cada {{weekday}}."
+    },
+    "none": "Tu presupuesto de IA no tiene límite.",
+    "uses": {
+      "title": "Qué lo consume",
+      "profile": {
+        "name": "Crear un perfil",
+        "cost": "lo más caro"
+      },
+      "playlist": {
+        "name": "Crear una playlist",
+        "cost": "unas 4 veces menos"
+      },
+      "tracks": {
+        "name": "Reconocer tus canciones nuevas",
+        "cost": "una sola vez"
+      }
+    },
+    "note": "Cada botón de pago lo dice. El reconocimiento de las canciones (género, ambiente) sigue a una importación o a una playlist, sin botón: así que el indicador puede subir solo.",
+    "free": {
+      "title": "Qué es gratis",
+      "text": "Puntuar y escuchar tus canciones, abrirlas en tu proveedor de música."
+    },
+    "out": {
+      "title": "Cuando se agota",
+      "text": "Los perfiles y las playlists esperan a la renovación; todo lo demás funciona. Una playlist ya en marcha se termina. Un perfil en curso se pone en pausa: vuelve a lanzarlo entonces y sigue donde estaba."
+    },
+    "paid": "usa tu presupuesto de IA",
+    "blocked": "Tu presupuesto de IA se ha agotado. Vuelve a cero el {{day}}."
+  },
   "history": {
     "import": "Importar mi historial"
   },

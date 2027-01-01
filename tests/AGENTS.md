@@ -43,7 +43,7 @@ specification of the app. Write each one for a reader who knows no JavaScript. T
 ## Unit tests
 `pnpm test:unit`. `openApp("/login")` opens the app at an address.
 `serve(defineFixture("playlistGet", { title: "…" }))` answers a call, in the shape of the API's schema; a call nobody answers fails
-the test.
+the test, but the AI budget, which every logged-in screen reads: nothing is capped unless a test serves something else.
 
 ## E2E tests
 - `pnpm test:e2e` starts the backend's offline stack at `api/BACKEND_SHA`, from a copy in `.e2e/`, and stops it. While you

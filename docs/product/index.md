@@ -3,13 +3,17 @@ title: "Product"
 ---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, and logs out from the
-Account. Behind the login, four entries: the Account works, the three others have no content yet. The first journey, from
-Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
+Account. Behind the login, four entries: the Account works, the three others have no content yet. The AI budget is in sight on every
+logged-in screen. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column
   on the left on a wider screen. Rate and Profile say what will be there, and what is missing.
+- **The AI budget**, at `/budget`: the share used of each capped period and when it starts again, in the time zone of the
+  device. On the other
+  screens, a pill on a phone, or a card in the column on a wider screen, shows the period most used and opens it. An account
+  with no cap shows neither.
 - **On a wide screen**, the content of a logged-out screen is centred in the height, and the button and its error sit
   right under the fields. On a phone, the button stays at the bottom.
 - **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.

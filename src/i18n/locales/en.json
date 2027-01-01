@@ -74,6 +74,57 @@
     "email": "Email",
     "logout": "Log out"
   },
+  "budget": {
+    "title": "Your AI budget",
+    "intro": "The AI that reads your listening history and picks your artists costs money. MuseFlow offers you a share of it.",
+    "pill": {
+      "short": "AI {{share}}",
+      "day": "AI {{share}} used today. Details",
+      "week": "AI {{share}} used this week. Details"
+    },
+    "card": "AI budget: {{share}}",
+    "renews": "Renews on {{day}}",
+    "gauge": {
+      "day": "{{share}} used today",
+      "week": "{{share}} used this week"
+    },
+    "meter": {
+      "day": "AI budget for the day",
+      "week": "AI budget for the week"
+    },
+    "usedUp": "Your budget is used up.",
+    "restarts": {
+      "day": "It starts again from zero on {{date}} at {{time}}, then every day.",
+      "week": "It starts again from zero on {{date}} at {{time}}, then every {{weekday}}."
+    },
+    "none": "Your AI budget has no limit.",
+    "uses": {
+      "title": "What uses it",
+      "profile": {
+        "name": "Building a profile",
+        "cost": "the most expensive"
+      },
+      "playlist": {
+        "name": "Creating a playlist",
+        "cost": "about 4 times less"
+      },
+      "tracks": {
+        "name": "Recognising your new tracks",
+        "cost": "only once"
+      }
+    },
+    "note": "Every paid button says so. Recognising tracks (genre, mood) follows an import or a playlist, with no button: the gauge can rise on its own.",
+    "free": {
+      "title": "What is free",
+      "text": "Rating and listening to your tracks, opening them at your music provider."
+    },
+    "out": {
+      "title": "Once used up",
+      "text": "Profiles and playlists wait until it starts again; everything else works. A playlist already under way is finished. A profile being built pauses: start it again then, and it goes on where it was."
+    },
+    "paid": "uses your AI budget",
+    "blocked": "Your AI budget is used up. It starts again on {{day}}."
+  },
   "history": {
     "import": "Import my history"
   },

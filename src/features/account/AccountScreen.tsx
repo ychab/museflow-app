@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { buttonStyle } from "../../ui/buttonStyle.ts";
-import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
 import { Heading } from "../../ui/Heading.tsx";
+import { LoadError } from "../../ui/LoadError.tsx";
 import { PendingButton } from "../../ui/PendingButton.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { useLogout } from "./data/useLogout.ts";
@@ -18,12 +17,7 @@ export function AccountScreen() {
     <Screen>
       <Heading title={t("account.title")} isEntry />
       {failure ? (
-        <>
-          <ErrorBlock failure={failure} />
-          <button type="button" onClick={() => void retry()} className={buttonStyle("main")}>
-            {t("error.retry")}
-          </button>
-        </>
+        <LoadError failure={failure} retry={retry} />
       ) : (
         <dl className="flex min-h-13 items-center justify-between gap-4 border-y border-line">
           <dt className="font-semibold">{t("account.email")}</dt>
