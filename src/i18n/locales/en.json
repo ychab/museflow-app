@@ -51,6 +51,25 @@
     },
     "newLink": "Get a new link"
   },
+  "connect": {
+    "title": "Connect Spotify",
+    "intro": "MuseFlow needs your Spotify account to work.",
+    "playlists": {
+      "title": "Create your playlists",
+      "text": "They arrive in your Spotify library."
+    },
+    "play": {
+      "title": "Play a track",
+      "text": "You listen to it and rate it without leaving MuseFlow."
+    },
+    "premium": {
+      "title": "Spotify Premium is needed",
+      "text": "Without it, playing from the app does not work."
+    },
+    "agreement": "Spotify will ask for your agreement on its own page. MuseFlow never sees your password.",
+    "submit": "Continue to Spotify",
+    "failed": "The connection did not go through"
+  },
   "nav": "Main menu",
   "discover": {
     "title": "Discover"
@@ -154,7 +173,9 @@
       "authentication_unavailable": "This is not possible right now. Try again in a moment.",
       "email_unavailable": "The email could not be sent. Try again in a moment.",
       "email_taken": "This address already has an account. Log in.",
-      "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one."
+      "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one.",
+      "oauth_state_invalid": "Access was refused or has expired. Nothing is lost, start again.",
+      "oauth_code_exchange_failed": "Access was refused or has expired. Nothing is lost, start again."
     }
   },
   "privacy": {

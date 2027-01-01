@@ -24,7 +24,7 @@ and the list from another terminal while the app runs:
 | Command | What it does |
 |---|---|
 | `pnpm qa:up` | starts the stack |
-| `pnpm qa:data` | creates `ada@example.com`, and `grace@example.com` whose AI budget is used up; password `fictional-password` |
+| `pnpm qa:data` | creates `ada@example.com`, `grace@example.com` whose AI budget is used up, and `joan@example.com` without Spotify; password `fictional-password` |
 | `pnpm qa:logs` | follows the logs, all of them or one service: `pnpm qa:logs s=app` |
 | `pnpm qa:ps` | lists the containers |
 
@@ -89,9 +89,13 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in, look at the top right on a phone, under the entries on a wide window | "AI 0%" in the pill, "AI budget: 0%" and the renewal day in the card; each opens "Your AI budget" |
 | On "Your AI budget" | a gauge for each capped period with when it starts again, in your time zone; Account marked, and a link back to it |
 | Log in as `grace@example.com` (same password), then open the budget | 100%, "Your budget is used up." |
+| Log in as `joan@example.com` (same password) | "Connect Spotify", without the entries; `/rate` and `/account` lead back to it, `/privacy` opens |
+| On "Connect Spotify", "Continue to Spotify" | the stack's fake Spotify agrees at once: Discover |
+| Logged in as `ada@example.com`, open `/connect`, then "Continue to Spotify" | connected again: Discover |
+| Open `/spotify/callback?error=access_denied`, logged in | "The connection did not go through", and "Try again", which leads back to Discover |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |
-| Register an address, open the link of its email, choose a password | logged in at once |
+| Register an address, open the link of its email, choose a password | logged in at once, on "Connect Spotify" |
 | Open that link a second time | an error that says what to do |
 | Register an address, then "Change the address" | the address still in its field |
 | Reload "Check your mailbox" | the same screen, on `/register/sent`, with your address |
@@ -105,5 +109,5 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Slow the network down (F12, Network), then log in | the button says "One moment…" and cannot be pressed again |
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
-There is no music yet: the screens that connect Spotify and import a history come with wave 1. The history to import will
-be the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`.
+There is no music yet: the screens that import a history come with wave 1. The history to import will be the fictional
+one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`.

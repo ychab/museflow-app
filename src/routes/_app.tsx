@@ -3,15 +3,18 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { BudgetCard } from "../features/budget/BudgetCard.tsx";
 import { BudgetPill } from "../features/budget/BudgetPill.tsx";
 import { requireSession } from "../features/auth/guards.ts";
+import { RequireConnection } from "../features/connect/RequireConnection.tsx";
 import { AppFrame } from "../ui/AppFrame.tsx";
 
 // The frame of every screen behind the login: a route added under it is guarded, and keeps the entries, even when it
-// cannot load.
+// cannot load. Each one needs Spotify, which `/privacy`, outside, does not.
 export const Route = createFileRoute("/_app")({
   beforeLoad: requireSession,
   component: () => (
     <AppFrame budgetPill={<BudgetPill />} budgetCard={<BudgetCard />}>
-      <Outlet />
+      <RequireConnection>
+        <Outlet />
+      </RequireConnection>
     </AppFrame>
   ),
 });

@@ -11,10 +11,16 @@ const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-pra
 export function accessibilityCheck(found: string[]) {
   const checked = new Set<string>();
 
-  return async (page: Page) => {
+  const check = async (page: Page) => {
     if (page.url() === "about:blank") return;
-    const state = await page.evaluate(() => location.pathname + document.body.innerHTML);
-    if (checked.has(state)) return;
+    const read = () =>
+      page.evaluate(() => ({
+        state: location.pathname + document.body.innerHTML,
+        isBlank: document.body.textContent?.trim() === "",
+      }));
+    const { state, isBlank } = await read();
+    // Between two screens, while the code of the next one downloads: there is no screen to check.
+    if (isBlank || checked.has(state)) return;
     checked.add(state);
 
     // axe takes a placeholder for a name, but it leaves the screen at the first letter typed.
@@ -28,7 +34,7 @@ export function accessibilityCheck(found: string[]) {
         )
         .map((field) => field.outerHTML),
     );
-    found.push(...unlabelled.map((field) => `${new URL(page.url()).pathname}: no label ${field}`));
+    const refused = unlabelled.map((field) => `${new URL(page.url()).pathname}: no label ${field}`);
 
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
@@ -36,10 +42,23 @@ export function accessibilityCheck(found: string[]) {
       const { violations } = await new AxeBuilder({ page }).setLegacyMode().withTags(RULES).analyze();
       for (const { id, nodes } of violations) {
         for (const { target } of nodes) {
-          found.push(`${new URL(page.url()).pathname} ${colorScheme}: ${id} ${target.join(" ")}`);
+          refused.push(`${new URL(page.url()).pathname} ${colorScheme}: ${id} ${target.join(" ")}`);
         }
       }
     }
     await page.emulateMedia({ colorScheme: null });
+
+    // Another screen came in the middle of the check: what was found may be of neither. It is checked in its turn.
+    if ((await read()).state === state) found.push(...refused);
+    else checked.delete(state);
+  };
+
+  return async (page: Page) => {
+    try {
+      await check(page);
+    } catch (error) {
+      // The page left for another, as for Spotify's, in the middle of the check: the next screen is checked in its turn.
+      if (!(error instanceof Error && error.message.includes("Execution context was destroyed"))) throw error;
+    }
   };
 }
