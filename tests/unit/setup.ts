@@ -29,3 +29,12 @@ Object.defineProperty(navigator, "locks", { value: locks });
 
 // jsdom has no layout: the router's scroll to the top of a new screen would only print a warning.
 window.scrollTo = () => undefined;
+
+// Nor the opening and closing of a `<dialog>`: enough for the tests to see it shown, and closed as Escape does.
+HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};

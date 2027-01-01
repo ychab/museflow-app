@@ -5,6 +5,8 @@ const KINDS = {
   main: "bg-ink font-semibold text-ground",
   /** Any other action. */
   ghost: "border border-edge font-semibold",
+  /** An action that destroys something, named by its verb (ADR 0015). */
+  danger: "bg-alert font-semibold text-ground",
   /** An action in the shadow of the one above it. */
   text: "underline underline-offset-4",
 };

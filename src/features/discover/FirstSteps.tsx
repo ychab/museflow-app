@@ -10,7 +10,7 @@ const NUMBER = "flex size-8 shrink-0 items-center justify-center rounded-full te
 /** The way to the first playlist, and where the user is on it. */
 export function FirstSteps() {
   const { t } = useTranslation();
-  // The only one a user can be at, until the import exists.
+  // The only one a user can be at, until Discover follows the import.
   const next: (typeof STEPS)[number] = "history";
 
   return (
@@ -42,10 +42,14 @@ export function FirstSteps() {
           </li>
         ))}
       </ol>
-      {/* The main action while it is the only one: the import of the file comes with its screen. */}
-      <Link to="/import/request" className={`${buttonStyle("main")} mt-auto md:mt-0 md:w-auto md:self-center md:px-7`}>
-        {t("discover.start.howTo")}
-      </Link>
+      <div className="mt-auto flex flex-col gap-3 md:mt-0 md:flex-row md:justify-center">
+        <Link to="/import" className={`${buttonStyle("main")} md:w-auto md:px-7`}>
+          {t("discover.start.haveFile")}
+        </Link>
+        <Link to="/import/request" className={`${buttonStyle("ghost")} md:w-auto md:px-7`}>
+          {t("discover.start.howTo")}
+        </Link>
+      </div>
     </div>
   );
 }

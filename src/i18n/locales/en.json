@@ -89,7 +89,8 @@
         "title": "Your first playlist",
         "text": "Artists you don't know yet"
       },
-      "howTo": "How do I get it?"
+      "howTo": "How do I get it?",
+      "haveFile": "I have my Spotify file"
     }
   },
   "request": {
@@ -112,7 +113,38 @@
       "text": "Up to 30 days, often much less. Keep the ZIP as it is."
     },
     "submit": "Open Spotify's page",
-    "newTab": "(new tab)"
+    "newTab": "(new tab)",
+    "received": "I got the file"
+  },
+  "import": {
+    "title": "Import your history",
+    "choose": "Choose the ZIP file",
+    "chooseHint": "The one from Spotify, without unzipping it. 100 MB at most.",
+    "chooseOther": "Choose another file",
+    "progress": "Sending the file",
+    "sending": "{{size}} · {{share}} sent",
+    "sent": "{{size}} · sent",
+    "announce": "{{share}} of the file sent",
+    "keepOpen": "Keep the app open until the file is sent.",
+    "canClose": "All good, you can close the app: the rest happens without you.",
+    "continue": "Continue",
+    "keeps": {
+      "title": "What MuseFlow keeps of it",
+      "text": "Your tracks, played or skipped, and their dates. The rest, such as your IP address or your devices, is not kept, and the file is erased once the import is over.",
+      "privacy": "What happens to your data"
+    },
+    "failed": {
+      "notHistory": "This file does not hold your listening",
+      "tooLarge": "This file is too large",
+      "running": "An import is already running",
+      "other": "The file was not sent"
+    },
+    "leave": {
+      "title": "Stop sending the file?",
+      "text": "If you leave now, the file is not sent: you will have to send it again from the start.",
+      "keep": "Keep sending",
+      "stop": "Stop sending"
+    }
   },
   "rate": {
     "title": "Rate",
@@ -215,7 +247,13 @@
       "email_taken": "This address already has an account. Log in.",
       "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one.",
       "oauth_state_invalid": "Access was refused or has expired. Nothing is lost, start again.",
-      "oauth_code_exchange_failed": "Access was refused or has expired. Nothing is lost, start again."
+      "oauth_code_exchange_failed": "Access was refused or has expired. Nothing is lost, start again.",
+      "archive_invalid": "This file is not a ZIP that can be read. Choose the one you got from Spotify, without unzipping it.",
+      "archive_empty": "This ZIP is empty. Choose the one you got from Spotify, without unzipping it.",
+      "archive_too_large": "Choose a file of 100 MB at most.",
+      "history_files_not_found": "Choose the “Extended streaming history” ZIP you got from Spotify, without unzipping it.",
+      "job_already_active": "Wait for it to end, then try again.",
+      "storage_unavailable": "The file could not be stored, and no import started. Try again in a moment."
     }
   },
   "privacy": {

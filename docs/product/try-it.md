@@ -91,8 +91,15 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Widen the window | the same four in a column on the left, the screen centred beside it |
 | Logged in as `ada@example.com`, look at Discover | "Let's start with your listening", three steps, the first one marked as next; one under the other on a phone, three cards side by side on a wide window |
 | "How do I get it?" | four gestures to ask Spotify for the file, Discover still marked; "Open Spotify's page" opens it in a new tab: the real Spotify site, even with `pnpm qa`, nothing to ask for there |
+| "I have my Spotify file", or "I got the file" under the four gestures | "Import your history", Discover still marked, and what MuseFlow keeps of the file |
+| Choose `.e2e/museflow/e2e/assets/streaming-history.zip` | "sent", "you can close the app", then "Continue" leads to Discover; reload a few seconds later: the first steps are gone |
+| On `/import`, choose a photo | "This file does not hold your listening", and "Choose another file" |
+| Make a big file that is no ZIP (`head -c 50M /dev/urandom > /tmp/big.zip`), slow the upload down (F12, Network, throttling, a custom profile with an upload of 8000 kbit/s), choose it | the bar moves with its percentage; at the end of the sending, it is refused as not a readable ZIP |
+| While it is sent, press "Rate" | "Stop sending the file?"; "Keep sending" stays, "Stop sending" leaves |
+| While it is sent, reload the page | the browser asks before leaving |
+| Go offline (F12, Network), then choose the history | "We cannot reach MuseFlow", "Try again", "Choose another file" |
 | Open each entry, then reload | the same screen, its entry marked |
-| Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to Discover, until the import exists |
+| Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to "Import your history" |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |
 | On a screen just opened, Shift+Tab back from its title into the entries, then Enter | a visible outline on each one, and the screen changes |
 | Logged in, look at the top right on a phone, under the entries on a wide window | "AI 0%" in the pill, "AI budget: 0%" and the renewal day in the card; each opens "Your AI budget" |
@@ -119,5 +126,5 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Slow the network down (F12, Network), then log in | the button says "One moment…" and cannot be pressed again |
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
-There is no music yet: the screens that import a history come with wave 1. The history to import will be the fictional
-one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`.
+The history to import is the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`. Once
+imported, an account keeps it: `pnpm qa:down` brings the first day back. There is no profile nor playlist yet.

@@ -34,11 +34,16 @@ export function RequestHistoryScreen() {
           ))}
         </ol>
       </div>
-      {/* In a new tab: the four steps stay at hand. */}
-      <a href={SPOTIFY_PRIVACY} target="_blank" rel="noopener noreferrer" className={buttonStyle("main")}>
-        {t("request.submit")}
-        <span className="sr-only"> {t("request.newTab")}</span>
-      </a>
+      <div className="flex flex-col gap-3">
+        {/* In a new tab: the four steps stay at hand. */}
+        <a href={SPOTIFY_PRIVACY} target="_blank" rel="noopener noreferrer" className={buttonStyle("main")}>
+          {t("request.submit")}
+          <span className="sr-only"> {t("request.newTab")}</span>
+        </a>
+        <Link to="/import" className={buttonStyle("ghost")}>
+          {t("request.received")}
+        </Link>
+      </div>
     </Screen>
   );
 }

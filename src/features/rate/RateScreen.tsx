@@ -14,8 +14,7 @@ export function RateScreen() {
     <Screen>
       <Heading title={t("rate.title")} isEntry />
       <EmptyState icon={<RateIcon />} title={t("rate.empty.title")} text={t("rate.empty.text")}>
-        {/* Discover is where the history starts, until the import has its screen. */}
-        <Link to="/" className={buttonStyle("main")}>
+        <Link to="/import" className={buttonStyle("main")}>
           {t("history.import")}
         </Link>
       </EmptyState>

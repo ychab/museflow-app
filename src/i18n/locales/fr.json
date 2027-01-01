@@ -89,7 +89,8 @@
         "title": "Votre première playlist",
         "text": "Des artistes que vous ne connaissez pas"
       },
-      "howTo": "Comment l'obtenir ?"
+      "howTo": "Comment l'obtenir ?",
+      "haveFile": "J'ai mon fichier Spotify"
     }
   },
   "request": {
@@ -112,7 +113,38 @@
       "text": "Jusqu'à 30 jours, souvent bien moins. Gardez le ZIP tel quel."
     },
     "submit": "Ouvrir la page de Spotify",
-    "newTab": "(nouvel onglet)"
+    "newTab": "(nouvel onglet)",
+    "received": "J'ai reçu le fichier"
+  },
+  "import": {
+    "title": "Importer votre historique",
+    "choose": "Choisir le fichier ZIP",
+    "chooseHint": "Celui de Spotify, sans le décompresser. 100 Mo au plus.",
+    "chooseOther": "Choisir un autre fichier",
+    "progress": "Envoi du fichier",
+    "sending": "{{size}} · {{share}} envoyés",
+    "sent": "{{size}} · envoyé",
+    "announce": "{{share}} du fichier envoyés",
+    "keepOpen": "Gardez l'app ouverte jusqu'à la fin de l'envoi.",
+    "canClose": "C'est bon, vous pouvez fermer l'app : la suite se passe sans vous.",
+    "continue": "Continuer",
+    "keeps": {
+      "title": "Ce que MuseFlow en garde",
+      "text": "Vos titres, écoutés ou passés, et leurs dates. Le reste, comme votre adresse IP ou vos appareils, n'est pas retenu, et le fichier est effacé une fois l'import fini.",
+      "privacy": "Ce que deviennent vos données"
+    },
+    "failed": {
+      "notHistory": "Ce fichier ne contient pas vos écoutes",
+      "tooLarge": "Ce fichier est trop lourd",
+      "running": "Un import est déjà en cours",
+      "other": "Le fichier n'est pas parti"
+    },
+    "leave": {
+      "title": "Arrêter l'envoi du fichier ?",
+      "text": "Si vous partez maintenant, le fichier ne part pas : il faudra le renvoyer depuis le début.",
+      "keep": "Continuer l'envoi",
+      "stop": "Arrêter l'envoi"
+    }
   },
   "rate": {
     "title": "Noter",
@@ -216,7 +248,13 @@
       "email_taken": "Cette adresse a déjà un compte. Connectez-vous.",
       "link_invalid": "Ce lien ne marche plus : il est trop ancien ou a déjà servi. Demandez-en un nouveau.",
       "oauth_state_invalid": "L'accord a été refusé ou a expiré. Rien n'est perdu, recommencez.",
-      "oauth_code_exchange_failed": "L'accord a été refusé ou a expiré. Rien n'est perdu, recommencez."
+      "oauth_code_exchange_failed": "L'accord a été refusé ou a expiré. Rien n'est perdu, recommencez.",
+      "archive_invalid": "Ce fichier n'est pas un ZIP lisible. Choisissez celui reçu de Spotify, sans le décompresser.",
+      "archive_empty": "Ce ZIP est vide. Choisissez celui reçu de Spotify, sans le décompresser.",
+      "archive_too_large": "Choisissez un fichier de 100 Mo au plus.",
+      "history_files_not_found": "Choisissez le ZIP « Historique de streaming étendu » reçu de Spotify, sans le décompresser.",
+      "job_already_active": "Attendez qu'il se termine, puis réessayez.",
+      "storage_unavailable": "Le fichier n'a pas pu être enregistré, et aucun import n'a commencé. Réessayez dans un instant."
     }
   },
   "privacy": {
