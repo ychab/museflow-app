@@ -19,3 +19,27 @@ so the app needs this contract. Nothing else changed in the schema since the pin
 
 ## Done when
 - `pnpm check` and `pnpm test` are green on the new commit.
+
+## Review
+Base `origin/wave/1`.
+
+| Reviewer | Verdict | Findings | Fixed |
+|----------|---------|----------|-------|
+| architecture | pass | none | — |
+| security | pass | 1 INFO | 0 |
+| docs | changes needed | 1 WARNING | 1 |
+
+| Reviewer | Severity | File and line | Finding | What was done |
+|----------|----------|---------------|---------|---------------|
+| docs | WARNING | `STATUS.md:29` | **Next** still counted 0045, already listed as done | Fixed: 19 tickets |
+| security | INFO | `src/api/generated/museflow.ts:1413` | The profile's `name` goes into the path without encoding | Rejected, below |
+
+No finding is about a choice of the owner.
+
+### Rejected findings
+- **Path parameter not encoded (security, INFO):** nothing calls the new route, the file is generated and never edited by hand,
+  and the generated routes already there do the same. The reviewer calls it a precaution, not a violation: the screen that
+  first takes a profile's name from the app's URL is where to check it against the contract's pattern.
+
+### How to test by hand
+Nothing to try: the user sees no change.

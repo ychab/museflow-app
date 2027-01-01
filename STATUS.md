@@ -26,4 +26,4 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0027, the place of an error on a wide screen;
   0045, the backend with the default profile (ychab/museflow@40613d21)
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 20 tickets, from 0044 to 0062 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 19 tickets, 0044, 0046 to 0062 and 0018, for the loop. Parallel tickets are 0040, later
