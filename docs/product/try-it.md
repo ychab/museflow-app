@@ -76,6 +76,12 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Log in with a wrong password | an error above the button, the email still there |
 | Do the same at 1344 x 800, then at 900 x 1344 (F12, device toolbar) | the screen centred in the height, the error and the button right under the password |
 | Log in, then reload the page | still logged in |
+| Logged in, narrow the window to a phone (F12, device toolbar) | Discover, Rate, Profile and Account in a bar at the bottom, no Stats |
+| Widen the window | the same four in a column on the left, the screen centred beside it |
+| Open each entry, then reload | the same screen, its entry marked |
+| Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to Discover, until the import exists |
+| Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |
+| On a screen just opened, Shift+Tab back from its title into the entries, then Enter | a visible outline on each one, and the screen changes |
 | Open `/account` logged out, then log in | the account, not the home page |
 | Log out from the account, then log in | the home page, not the account |
 | Register an address, open the link of its email, choose a password | logged in at once |

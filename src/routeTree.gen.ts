@@ -9,27 +9,44 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppAccountRouteImport } from './routes/_app.account'
+import { Route as AppProfileRouteImport } from './routes/_app.profile'
+import { Route as AppRateRouteImport } from './routes/_app.rate'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
 import { Route as RegisterSentRouteImport } from './routes/register.sent'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRateRoute = AppRateRouteImport.update({
+  id: '/rate',
+  path: '/rate',
+  getParentRoute: () => AppRoute,
 } as any)
 const RegisterIndexRoute = RegisterIndexRouteImport.update({
   id: '/register/',
@@ -48,60 +65,73 @@ const RegisterSentRoute = RegisterSentRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/account': typeof AppAccountRoute
+  '/profile': typeof AppProfileRoute
+  '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
   '/login': typeof LoginRoute
+  '/account': typeof AppAccountRoute
+  '/profile': typeof AppProfileRoute
+  '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/': typeof AppIndexRoute
   '/register': typeof RegisterIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/account': typeof AppAccountRoute
+  '/_app/profile': typeof AppProfileRoute
+  '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/_app/': typeof AppIndexRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/account'
     | '/login'
+    | '/account'
+    | '/profile'
+    | '/rate'
     | '/register/confirm'
     | '/register/sent'
     | '/register/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/account'
     | '/login'
+    | '/account'
+    | '/profile'
+    | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/'
     | '/register'
   id:
     | '__root__'
-    | '/'
-    | '/account'
+    | '/_app'
     | '/login'
+    | '/_app/account'
+    | '/_app/profile'
+    | '/_app/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/_app/'
     | '/register/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
+  AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   RegisterConfirmRoute: typeof RegisterConfirmRoute
   RegisterSentRoute: typeof RegisterSentRoute
@@ -110,18 +140,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -130,6 +153,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rate': {
+      id: '/_app/rate'
+      path: '/rate'
+      fullPath: '/rate'
+      preLoaderRoute: typeof AppRateRouteImport
+      parentRoute: typeof AppRoute
     }
     '/register/': {
       id: '/register/'
@@ -155,9 +206,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
+  AppProfileRoute: typeof AppProfileRoute
+  AppRateRoute: typeof AppRateRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
+  AppProfileRoute: AppProfileRoute,
+  AppRateRoute: AppRateRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
+  AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterConfirmRoute: RegisterConfirmRoute,
   RegisterSentRoute: RegisterSentRoute,

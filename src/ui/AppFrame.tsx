@@ -1,0 +1,57 @@
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+
+import { APP_NAME } from "../lib/appName.ts";
+import { AccountIcon, DiscoverIcon, ProfileIcon, RateIcon } from "./icons.tsx";
+
+// The entries of ADR 0015, in its order. Stats comes with its screen.
+const ENTRIES = [
+  { to: "/", label: "discover.title", Icon: DiscoverIcon },
+  { to: "/rate", label: "rate.title", Icon: RateIcon },
+  { to: "/profile", label: "profile.title", Icon: ProfileIcon },
+  { to: "/account", label: "account.title", Icon: AccountIcon },
+] as const;
+
+const ENTRY = [
+  "flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-soft",
+  // The bar touches the edges of a phone: the outline of the focus goes inside, not to be cut off.
+  "-outline-offset-4 md:outline-offset-2",
+  "aria-[current=page]:font-semibold aria-[current=page]:text-ink",
+  "md:min-h-11 md:flex-row md:justify-start md:rounded-full md:px-4 md:text-base md:font-semibold",
+  "md:aria-[current=page]:bg-ink md:aria-[current=page]:text-ground",
+].join(" ");
+
+/** The screens behind the login, and their entries: a bar at the bottom on a phone, a column on the left on a desktop. */
+export function AppFrame({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+
+  return (
+    // The menu comes first for a keyboard and a screen reader, as on a desktop: a phone shows it at the bottom.
+    <div className="flex flex-1 flex-col-reverse md:flex-row">
+      <nav
+        aria-label={t("nav")}
+        // The insets keep the entries clear of the home indicator and the notch of a phone.
+        className="entries sticky bottom-0 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] md:static md:w-[calc(15rem+env(safe-area-inset-left))] md:shrink-0 md:border-t-0 md:border-r md:pb-0 md:pl-[env(safe-area-inset-left)]"
+      >
+        <div className="md:sticky md:top-0 md:px-3.5 md:py-6">
+          <p className="hidden px-3 pb-5 text-2xl font-extrabold md:block">{APP_NAME}</p>
+          <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-1">
+            {ENTRIES.map(({ to, label, Icon }) => (
+              <li key={to}>
+                {/* Current on the addresses that start with its own too, but Discover's starts every one. */}
+                <Link to={to} activeOptions={{ exact: to === "/" }} className={ENTRY}>
+                  <span className="md:hidden">
+                    <Icon />
+                  </span>
+                  {t(label)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+    </div>
+  );
+}

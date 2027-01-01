@@ -63,7 +63,11 @@ The screen never decides what an error says.
 
 1. `features/<name>/data/use<Action>.ts`: one hook per call, which gives `isPending` and `failure`.
 2. `features/<name>/<Name>Screen.tsx`: `Screen`, `Heading`, `Form`, `TextField`, `ErrorBlock` from `ui/`, and `PendingButton` for an action outside a form.
-3. `routes/<path>.tsx`, with `beforeLoad: requireSession`.
+3. `routes/_app.<path>.tsx` for a screen behind the login. `routes/_app.tsx`, the parent of all of them, guards them and
+   shows the four entries around them, without adding to their address: `_app.rate.tsx` is `/rate`
+   ([how](../concepts/screens.md#the-frame-around-the-screens)). A screen below an entry takes a `back` link from `Screen`.
+   When its address extends the entry's (`/profile/build`), rename `_app.profile.tsx` to `_app.profile.index.tsx`, or it
+   would show in place of the new screen. A screen of a logged-out user stays out of `_app`: `routes/<path>.tsx`.
 4. The texts, in the three languages.
 5. An e2e test of the journey, then unit tests of the errors only.
 

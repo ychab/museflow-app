@@ -3,10 +3,14 @@ title: "Product"
 ---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, and logs out from the
-Account. Behind the login, the app is still an empty shell. The first journey, from Spotify to a first playlist, comes with
-wave 1. [Try it](try-it.md) on your machine.
+Account. Behind the login, four entries: the Account works, the three others have no content yet. The first journey, from
+Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 
-- **On a wide screen**, the content of a logged-out screen is centred in the height, and the button and its error sit\n  right under the fields. On a phone, the button stays at the bottom.\n- **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.
+- **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column
+  on the left on a wider screen. Rate and Profile say what will be there, and what is missing.
+- **On a wide screen**, the content of a logged-out screen is centred in the height, and the button and its error sit
+  right under the fields. On a phone, the button stays at the bottom.
+- **The language** follows the browser. A choice made at the registration is kept on the device, and becomes the account's.
 - **A session** lasts 30 days from its last use, in every tab of the browser. A logout in one tab logs out the others. A session the API ends says so in every tab, then leads back to the screen.
 - **The link of the email** is forgotten when its page is closed or reloaded: open it again from the email.
 - **Offline**, a banner at the top says so, and goes when the network is back. A screen not opened yet
@@ -18,7 +22,7 @@ wave 1. [Try it](try-it.md) on your machine.
 
 What is already decided:
 
-- **Five entries, on every screen:** Discover, Rate, Profile, Stats, Account
+- **A fifth entry, Stats,** comes with its screen
   ([ADR 0015](../adr/0015-navigation-and-ux-rules.md)).
 - **French, English and Spanish** from the first day ([ADR 0013](../adr/0013-three-languages-from-day-one.md)).
 - **The phone first**, then wider screens ([ADR 0002](../adr/0002-web-first-mobile-later-one-repo.md)).

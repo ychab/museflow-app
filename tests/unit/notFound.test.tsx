@@ -43,6 +43,6 @@ test("a logged-in user who opens an unknown address goes back to Discover", asyn
   expect(await screen.findByRole("heading", { name: "This page does not exist" })).toBeVisible();
   fireEvent.click(await screen.findByRole("link", { name: "Go to the home page" }));
 
-  expect(await screen.findByRole("heading", { name: "Your listening leads you to new artists." })).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Discover" })).toBeVisible();
   await waitFor(() => expect(router.state.location.href).toBe("/"));
 });

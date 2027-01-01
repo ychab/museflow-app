@@ -43,6 +43,13 @@ events of another tab. `useRef` gives it the element of the page.
 `useSyncExternalStore` reads a value the browser owns, such as "is there a network?" for the offline banner. It runs the
 component again when the browser's `online` or `offline` event says the value changed, so the app keeps no copy of its own.
 
+## The frame around the screens
+
+The menu is not written in each screen. The route `routes/_app.tsx` is the parent of every screen behind the login: it is
+to them what a base template is to a Jinja page, and its `<Outlet />` is the `{% block content %}` where the child shows.
+When the address changes from one child to another, only the inside changes. Its guard runs before any child, as a
+`Depends` set on a whole FastAPI router. The `_` of `_app` keeps it out of the address.
+
 ## What a new page used to do
 
 With a classic site, each page the server sends starts afresh: the browser takes its title, and a screen reader reads it from

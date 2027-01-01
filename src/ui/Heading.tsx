@@ -2,8 +2,15 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { APP_NAME } from "../lib/appName.ts";
 
+type Props = {
+  title: string;
+  /** The screen of an entry: its title is at the start of the line, as the entries' screens are drawn. */
+  isEntry?: boolean;
+  children?: ReactNode;
+};
+
 /** The title of a screen, which is also the page's. A new screen starts here for a keyboard and a screen reader. */
-export function Heading({ title, children }: { title: string; children?: ReactNode }) {
+export function Heading({ title, isEntry, children }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // The button that led here is gone, and the focus with it. Once per screen: a new language must not move it.
@@ -14,7 +21,7 @@ export function Heading({ title, children }: { title: string; children?: ReactNo
   }, [title]);
 
   return (
-    <header className="flex flex-col gap-2.5 text-center">
+    <header className={`flex flex-col gap-2.5 ${isEntry ? "" : "text-center"}`}>
       <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
         {title}
       </h1>
