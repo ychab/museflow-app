@@ -177,6 +177,13 @@ calls() { box run cat "/home/agent/fake/calls-$1" 2>/dev/null | tr '\n' ' ' | se
 expect "a ticket is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh 0000 2>&1 </dev/null 8>&-)"
 expect "without a command, it says them" "pnpm loop <command>" "$("$trial/scripts/loop.sh" 8>&- | head -n 1)"
 expect "an unknown one fails" "refused" "$(loop status && echo ran || echo refused)"
+# As between the lock of a new ticket and its first step
+expect "the tree draws a running ticket that has no step yet" "yes" "$(
+    echo 9901 >"$trial/state/running"
+    exec 9>"$trial/state/lock" && flock 9
+    grep -q '^▶  9901 .*starting' <<<"$("$trial/scripts/loop.sh" tree 8>&- 9>&-)" && echo yes || echo no
+)"
+rm "$trial/state/running"
 loop 9902 || true
 expect "the tree marks a stopped ticket" "yes" "$(grep -q '^■  9902 .*stopped at implement' <<<"$("$trial/scripts/loop.sh" tree 8>&-)" && echo yes || echo no)"
 expect "the usage limit stops the loop" "implement" "$(cat "$trial/state/9902/step")"

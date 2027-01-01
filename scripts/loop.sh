@@ -812,6 +812,7 @@ case ${1:-} in
         source "$from/loop-watch.sh"
         watch_loop
         ;;
-    [0-9][0-9][0-9][0-9]) id=$1 && run ;;
+    # `run` says what a ticket looks like
+    [0-9]*) id=$1 && run ;;
     *) help >&2 && exit 1 ;;
 esac

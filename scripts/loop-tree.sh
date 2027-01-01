@@ -42,7 +42,8 @@ state_of() {
     if [[ $1 == "$2" ]]; then
         mark=▶ colour='1;32'
         step=$(cat "$logs/$1/step" 2>/dev/null) || step=''
-        since=$(stat -c %Y "$logs/$1/step" "$running" 2>/dev/null | sort -n | tail -n 1)
+        # A new ticket has no step until its box is ready
+        since=$(stat -c %Y "$logs/$1/step" "$running" 2>/dev/null | sort -n | tail -n 1) || true
         note="◀ ${step:-starting}${since:+, $(lasted $(($(now) - since)))}"
         return
     fi
@@ -59,6 +60,7 @@ state_of() {
 # <ticket> <what precedes it> <what precedes its children> <running ticket>
 branch_of() {
     local mark note colour dep others='' child children=() i last line
+    drawn+=" $1"
     state_of "$1" "$4"
     # The other tickets it still waits for: it is drawn once
     for dep in ${t_deps[$1]}; do
@@ -85,7 +87,7 @@ branch_of() {
 }
 
 tree() {
-    local current='' wave_of id dep roots outside='' owner=''
+    local current='' wave_of id dep roots outside='' owner='' drawn='' lost
     read_tree
     ! held "$logs/lock" || current=$(cat "$running" 2>/dev/null) || true
 
@@ -112,6 +114,12 @@ tree() {
             [[ -n ${t_under[$id]:-} ]] || roots+=("$id")
         done
         for id in "${roots[@]}"; do branch_of "$id" '' '' "$current"; done
+        # Tickets that wait for each other have no root: said, rather than lost
+        lost=''
+        for id in $(printf '%s\n' "${!t_wave[@]}" | sort); do
+            [[ ${t_wave[$id]} != "$wave_of" || "$drawn " == *" $id "* ]] || lost+=" $id"
+        done
+        [[ -z $lost ]] || echo "They wait for each other:$lost"
         echo
     done
     ((${#t_open[@]})) || printf 'No wave is open\n\n'
