@@ -17,6 +17,9 @@ free room and stays at the very bottom. To check here, in the frame of 0046.
 Wireframe: [`D-Compte`](wireframes/D-Compte.dc.html), without the theme, the way to rate nor the language. The notifications come
 with 0018.
 
+Since 0051, Discover shows the latest import: after a second one that fails, the first step no longer says that the history is
+there. To settle here, with "My history".
+
 ## Plan
 1. "My history", which leads to `/import`. No figure: no route gives how many tracks the user has.
 2. "Spotify", with the day it was connected, which leads to `/connect`.

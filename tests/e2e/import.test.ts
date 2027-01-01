@@ -5,7 +5,7 @@ import { expect, test } from "./test.ts";
 // The fictional history of the backend, at the commit the app targets.
 const HISTORY = ".e2e/museflow/e2e/assets/streaming-history.zip";
 
-test("a user imports their history, is asked before leaving while it is sent, then lands on Discover", async ({
+test("a user imports their history, is asked before leaving while it is sent, then is told on Discover when it is done", async ({
   page,
 }) => {
   const account = await createAccount();
@@ -54,11 +54,17 @@ test("a user imports their history, is asked before leaving while it is sent, th
   connection.resolve();
 
   await expect(page.getByRole("main")).toContainText("you can close the app");
-  await page.getByRole("link", { name: "Continue" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Discover" })).toBeVisible();
-  // Once the import, done on the server, is over, the first steps are gone.
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByText("Your listening leads you to new artists.")).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/");
+  // The user goes elsewhere without passing by Discover: the end of the import is told on its entry, without a reload.
+  await page.getByRole("link", { name: "Rate" }).click();
+  const discover = page.getByRole("link", { name: /Discover.*something new/ });
+  await expect(discover).toBeVisible({ timeout: 30_000 });
+  await discover.click();
+
+  await expect(page.getByRole("heading", { name: /tracks found$/ })).toBeVisible();
+  await expect(page.locator("[aria-current=step]")).toContainText("Your profile");
+  await expect(page.getByRole("link", { name: "Discover", exact: true })).toBeVisible();
+  // As on another device, or after a reload: the job is found again.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /tracks found$/ })).toBeVisible();
 });

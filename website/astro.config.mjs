@@ -52,6 +52,7 @@ export default defineConfig({
             { label: "A screen is a function", slug: "concepts/screens" },
             { label: "A session in the browser", slug: "concepts/browser-session" },
             { label: "Sending a file", slug: "concepts/sending-a-file" },
+            { label: "Following a job", slug: "concepts/following-a-job" },
             { label: "Accessibility and screen readers", slug: "concepts/accessibility" },
             { label: "The box of the loop", slug: "concepts/loop-box" },
             { label: "The loop", slug: "concepts/loop" },

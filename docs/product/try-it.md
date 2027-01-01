@@ -92,12 +92,15 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in as `ada@example.com`, look at Discover | "Let's start with your listening", three steps, the first one marked as next; one under the other on a phone, three cards side by side on a wide window |
 | "How do I get it?" | four gestures to ask Spotify for the file, Discover still marked; "Open Spotify's page" opens it in a new tab: the real Spotify site, even with `pnpm qa`, nothing to ask for there |
 | "I have my Spotify file", or "I got the file" under the four gestures | "Import your history", Discover still marked, and what MuseFlow keeps of the file |
-| Choose `.e2e/museflow/e2e/assets/streaming-history.zip` | "sent", "you can close the app", then "Continue" leads to Discover; reload a few seconds later: the first steps are gone |
+| Choose `.e2e/museflow/e2e/assets/streaming-history.zip` | "sent", "you can close the app", then "Continue" leads to Discover; a few seconds later, "… tracks found", the history ticked and the profile next |
 | On `/import`, choose a photo | "This file does not hold your listening", and "Choose another file" |
 | Make a big file that is no ZIP (`head -c 50M /dev/urandom > /tmp/big.zip`), slow the upload down (F12, Network, throttling, a custom profile with an upload of 8000 kbit/s), choose it | the bar moves with its percentage; at the end of the sending, it is refused as not a readable ZIP |
 | While it is sent, press "Rate" | "Stop sending the file?"; "Keep sending" stays, "Stop sending" leaves |
 | While it is sent, reload the page | the browser asks before leaving |
 | Go offline (F12, Network), then choose the history | "We cannot reach MuseFlow", "Try again", "Choose another file" |
+| As `grace@example.com`, who has no history, `docker stop museflow-e2e-worker-batch-1`, then import the history and "Continue" | "Your history is being imported", "Waiting to start", a bar with no end |
+| Still on it, `docker start museflow-e2e-worker-batch-1`, and press "Rate" at once | within seconds, a dot on Discover; open it: the tracks found, and the dot is gone |
+| Import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |
 | Open each entry, then reload | the same screen, its entry marked |
 | Open Rate or Profile, then "Import my history" | a screen that says what is missing; the button leads to "Import your history" |
 | Logged in, open `/rate/nothing-here` | "This page does not exist", without the entries |

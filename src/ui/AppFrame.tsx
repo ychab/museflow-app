@@ -16,7 +16,7 @@ const ENTRIES = [
 ] as const;
 
 const ENTRY = [
-  "flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-soft",
+  "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-soft",
   // The bar touches the edges of a phone: the outline of the focus goes inside, not to be cut off.
   "-outline-offset-4 md:outline-offset-2",
   "aria-[current=page]:font-semibold aria-[current=page]:text-ink",
@@ -28,11 +28,13 @@ type Props = {
   /** The budget in sight (ADR 0015): the pill of a phone's screen, and the card of a desktop's column. */
   budgetPill: ReactNode;
   budgetCard: ReactNode;
+  /** The addresses of the entries with something new to see (ADR 0015). */
+  newOn: string[];
   children: ReactNode;
 };
 
 /** The screens behind the login, and their entries: a bar at the bottom on a phone, a column on the left on a desktop. */
-export function AppFrame({ budgetPill, budgetCard, children }: Props) {
+export function AppFrame({ budgetPill, budgetCard, newOn, children }: Props) {
   const { t } = useTranslation();
   const pathname = useLocation({ select: (location) => location.pathname });
 
@@ -60,11 +62,27 @@ export function AppFrame({ budgetPill, budgetCard, children }: Props) {
                     <Icon />
                   </span>
                   {t(label)}
+                  {newOn.includes(to) && (
+                    <>
+                      {/* A mark and not a colour alone: it is there or not. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 left-1/2 ml-2.5 size-2.5 rounded-full bg-alert md:static md:ml-auto md:in-aria-[current=page]:bg-ground"
+                      />
+                      <span className="sr-only">{`, ${t("jobs.new")}`}</span>
+                    </>
+                  )}
                 </Link>
               </li>
             ))}
           </ul>
           {budgetCard}
+          {/* Says the mark when it comes: always there, as a screen reader only announces what changes inside it. */}
+          <output className="sr-only">
+            {ENTRIES.filter(({ to }) => newOn.includes(to))
+              .map(({ label }) => `${t(label)}, ${t("jobs.new")}`)
+              .join(". ")}
+          </output>
         </div>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">

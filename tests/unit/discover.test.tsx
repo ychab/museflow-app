@@ -32,7 +32,7 @@ test("a user whose history is imported no longer sees the first steps", async ()
 
   openApp("/");
 
-  expect(await screen.findByText("Your listening leads you to new artists.")).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "Your history is imported" })).toBeVisible();
   expect(screen.queryByRole("heading", { name: FIRST_DAY })).not.toBeInTheDocument();
   // Only the imported history counts: the API also keeps tracks from elsewhere.
   expect(asked).toEqual(["?provider=spotify&source=history&limit=1"]);
@@ -51,7 +51,7 @@ test("while the history is read, Discover says it is loading, and shows neither 
 
   expect(await screen.findByRole("status", { name: "Loading" })).toBeVisible();
   expect(screen.queryByRole("heading", { name: FIRST_DAY })).not.toBeInTheDocument();
-  expect(screen.queryByText("Your listening leads you to new artists.")).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "Your history is imported" })).not.toBeInTheDocument();
   answer.resolve();
   expect(await screen.findByRole("heading", { name: FIRST_DAY })).toBeVisible();
 });

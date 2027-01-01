@@ -12,6 +12,16 @@
   --color-edge: light-dark(#857c72, #7d756b);
   --color-alert: light-dark(#a8431c, #e58a5f);
   --color-good: light-dark(#2e7d4f, #6fcf8a);
+  --animate-slide: slide 1.6s ease-in-out infinite;
+
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 }
 
 @layer base {

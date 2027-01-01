@@ -91,6 +91,42 @@
       },
       "howTo": "¿Cómo lo consigo?",
       "haveFile": "Tengo mi archivo de Spotify"
+    },
+    "importing": {
+      "title": "Tu historial se está importando",
+      "intro": "Sigue con tu día, te avisaremos cuando esté listo.",
+      "step": {
+        "waiting": "Esperando para empezar",
+        "history_read": "Leyendo tus archivos",
+        "history_save": "Guardando tus canciones",
+        "unknown": "Importando tu historial"
+      },
+      "saved_one": "{{count, number}} canción guardada de {{total, number}}",
+      "saved_many": "{{count, number}} canciones guardadas de {{total, number}}",
+      "saved_other": "{{count, number}} canciones guardadas de {{total, number}}",
+      "count": "{{step}}: {{done, number}} de {{total, number}}",
+      "announce": "{{step}}: {{share}}"
+    },
+    "empty": {
+      "title": "No hay ninguna escucha en tu archivo",
+      "intro": "No contiene ninguna canción escuchada que cuente. Elige otro archivo."
+    },
+    "imported": {
+      "title": "Tu historial está importado",
+      "found_one": "{{count, number}} canción encontrada",
+      "found_many": "{{count, number}} canciones encontradas",
+      "found_other": "{{count, number}} canciones encontradas",
+      "intro": "La IA ya puede leerlo y crear tu perfil.",
+      "listens_one": "Y {{count, number}} escucha. La IA ya puede leerlas y crear tu perfil.",
+      "listens_many": "Y {{count, number}} escuchas. La IA ya puede leerlas y crear tu perfil.",
+      "listens_other": "Y {{count, number}} escuchas. La IA ya puede leerlas y crear tu perfil.",
+      "when": "Importado {{when}}",
+      "done": "Importado"
+    },
+    "failed": {
+      "title": "Tu historial no se ha importado",
+      "startAgain": "Volver a empezar",
+      "retryAt": "Podrás volver a empezar el {{date}} ({{time}})."
     }
   },
   "request": {
@@ -254,7 +290,10 @@
       "archive_too_large": "Elige un archivo de 100 MB como máximo.",
       "history_files_not_found": "Elige el ZIP «Historial de streaming ampliado» que has recibido de Spotify, sin descomprimirlo.",
       "job_already_active": "Espera a que termine y vuelve a intentarlo.",
-      "storage_unavailable": "No se ha podido guardar el archivo y no ha empezado ninguna importación. Vuelve a intentarlo en un momento."
+      "storage_unavailable": "No se ha podido guardar el archivo y no ha empezado ninguna importación. Vuelve a intentarlo en un momento.",
+      "history_invalid_format": "El historial de escucha de este ZIP no se puede leer. Pide un archivo nuevo a Spotify.",
+      "stalled": "Se detuvo antes del final. Vuelve a empezar.",
+      "unavailable": "Un servicio que necesitamos no ha respondido. Inténtalo de nuevo en un momento."
     }
   },
   "privacy": {
@@ -313,5 +352,8 @@
       "title": "Una pregunta, una copia de tus datos",
       "text": "Pregunta a la persona que te dio acceso a MuseFlow. No hay un robot en la ventanilla: te responderá en persona y puede enviarte una copia."
     }
+  },
+  "jobs": {
+    "new": "hay novedades"
   }
 }

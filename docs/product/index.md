@@ -12,9 +12,11 @@ screen with the four entries. The first journey, from Spotify to a first playlis
   and `state` out of the address at once ([why they are there](../concepts/single-page-app.md#leaving-the-app-and-coming-back)); a refusal or an expired
   agreement says so, with "Try again". A connected user may open `/connect` to connect again.
 - **Discover on the first day**: the three steps to the first playlist, the first one marked as next, and at
-  `/import/request` how to ask Spotify for the file. The steps show as long as the account has no history.
+  `/import/request` how to ask Spotify for the file. The steps stay once the history is imported, the
+  profile then marked as next.
 - **[The import](import.md)**, at `/import`: the file of the listening history is sent, with its progress. It opens from
-  Discover, and from Rate and Profile.
+  Discover, and from Rate and Profile. Discover follows the import to its end or its failure, and a dot marks its entry
+  when it ends while the user is elsewhere.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column

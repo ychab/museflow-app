@@ -1,8 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { toFailure } from "../../../api/failure.ts";
 import { trackStreamingHistoryImport } from "../../../api/generated/museflow.ts";
+import { jobsQuery } from "../../../api/jobs.ts";
 import { onSessionChange } from "../../../api/session.ts";
 import type { Failure } from "../../../lib/failure.ts";
 import { refusal } from "./refusal.ts";
@@ -17,6 +18,7 @@ export function useImportHistory() {
   const sending = useRef<AbortController>(null);
   // A screen that is left gives up its sending.
   useEffect(() => () => sending.current?.abort(), []);
+  const queryClient = useQueryClient();
 
   const { mutate, reset, isPending, isSuccess, error } = useMutation({
     mutationFn: (sent: File) => {
@@ -26,6 +28,8 @@ export function useImportHistory() {
       const archive = sent.slice(0, sent.size, "application/zip");
       return trackStreamingHistoryImport({ archive }, { signal: sending.current.signal, onProgress: setShare });
     },
+    // The job it queued is to be followed. Waited for: "Continue" then leads to a Discover that has it.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: jobsQuery.queryKey }),
   });
 
   // The file is the user's who chose it: another session must neither see it nor send it. A session refused while the
