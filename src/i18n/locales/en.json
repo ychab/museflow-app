@@ -602,6 +602,7 @@
     "dark": "Dark"
   },
   "playlist": {
+    "label": "Your playlist",
     "new": {
       "title": "New playlist",
       "optional": "Optional",
@@ -646,7 +647,7 @@
       "unknown": "Putting your playlist together"
     },
     "made": {
-      "text_one": "{{count, number}} track by artists you don't know. It is also in your music library.",
+      "text_one": "{{count, number}} track by an artist you don't know. It is also in your music library.",
       "text_other": "{{count, number}} tracks by artists you don't know. It is also in your music library.",
       "open": "Open the playlist"
     },

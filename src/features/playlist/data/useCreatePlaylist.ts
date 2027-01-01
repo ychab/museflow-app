@@ -4,7 +4,6 @@ import { toFailure } from "../../../api/failure.ts";
 import { playlistDiscoveryCreate } from "../../../api/generated/museflow.ts";
 import { type CreateDiscoveryPlaylistJobInput, DiscoveryFocus } from "../../../api/generated/museflow.schemas.ts";
 import { jobsQuery } from "../../../api/jobs.ts";
-import { meQuery } from "../../../api/me.ts";
 import { profilesQuery } from "../../../api/profiles.ts";
 
 /** The directions a playlist may take, in the order they are offered. */
@@ -18,9 +17,9 @@ export function useCreatePlaylist(renewsAt: string | null) {
     mutationFn: (input: CreateDiscoveryPlaylistJobInput) => playlistDiscoveryCreate(input),
     // The job it queued is to be followed. Waited for: the screen that comes next has it.
     onSuccess: () => read(jobsQuery.queryKey),
-    // A refusal says that what was read is out of date.
-    onError: () =>
-      Promise.all([read(["budget"]), read(jobsQuery.queryKey), read(profilesQuery.queryKey), read(meQuery.queryKey)]),
+    // A refusal says that what was read is out of date. Not the account: a Spotify found disconnected would replace the
+    // form by `/connect`, and what was typed with it.
+    onError: () => Promise.all([read(["budget"]), read(jobsQuery.queryKey), read(profilesQuery.queryKey)]),
   });
 
   const failure = error && toFailure(error);

@@ -9,8 +9,9 @@ import { Heading } from "../../ui/Heading.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { FOCUSES, useCreatePlaylist } from "./data/useCreatePlaylist.ts";
 import { usePlaylistJob } from "./data/usePlaylistJob.ts";
+import { useSessionCount } from "./data/useSessionCount.ts";
+import { NEEDS_PROFILE } from "./needsProfile.ts";
 
-const NO_PROFILE = new Set(["taste_profile_not_found", "taste_profile_not_ready"]);
 const MAX_TRACKS = 30;
 // Signs, the same in every language: each button is named by its label.
 const LESS = "−";
@@ -29,6 +30,7 @@ export function NewPlaylistScreen({ renewsAt, from }: Props) {
   const { t } = useTranslation();
   const { job, isPending } = usePlaylistJob(from);
   const input = job?.input;
+  const session = useSessionCount();
 
   return (
     <Screen back={<Link to="/">{t("discover.title")}</Link>}>
@@ -38,6 +40,7 @@ export function NewPlaylistScreen({ renewsAt, from }: Props) {
       ) : (
         // A job that cannot be read leaves an empty form: nothing to fill it with.
         <Fields
+          key={session}
           renewsAt={renewsAt}
           asked={{
             wish: input?.prompt ?? "",
@@ -65,7 +68,8 @@ function Fields({ renewsAt, asked }: { renewsAt: string | null; asked: Asked }) 
 
   function submit() {
     create(
-      { prompt: prompt || null, focus, playlist_limit: count },
+      // The picked one: the direction only shown is left to the API.
+      { prompt: prompt || null, focus: picked, playlist_limit: count },
       { onSuccess: ({ id }) => void navigate({ to: "/playlists/new/$jobId", params: { jobId: id } }) },
     );
   }
@@ -119,7 +123,12 @@ function Fields({ renewsAt, asked }: { renewsAt: string | null; asked: Asked }) 
 
           <TrackCount count={count} onChange={setCount} />
 
-          {NO_PROFILE.has(failure?.code ?? "") && (
+          {failure?.code === "provider_not_connected" && (
+            <Link to="/connect" className={buttonStyle("ghost")}>
+              {t("connect.title")}
+            </Link>
+          )}
+          {NEEDS_PROFILE.has(failure?.code ?? "") && (
             <Link to="/profile/build" className={buttonStyle("ghost")}>
               {t("build.mine")}
             </Link>

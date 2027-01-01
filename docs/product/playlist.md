@@ -18,6 +18,11 @@ user may leave. Discover shows the same playlist, the screen survives a reload, 
 A refusal is said above the button, and what was typed stays: no profile ready, a playlist already being made, a budget
 used up (said by the button, with the renewal day). A job that fails says why, on its screen and on Discover: nothing new
 found, for instance. "Start again" opens the form with the same choices filled in, and when the API names a date from
-which it may work, the date shows instead.
+which it may work, the date shows instead. When what is missing is a profile or the Spotify connection, the button leads
+there instead. A Spotify found disconnected as the playlist is asked for leaves the form as it is, with the way to
+connect it.
+
+A dot marks Discover when the playlist ends while the user is on any other screen, that of the job included, until
+Discover is opened.
 
 The screen of the playlist itself is not built yet, and Discover only tells of the latest one asked for.

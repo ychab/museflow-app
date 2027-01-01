@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type {
@@ -14,7 +14,6 @@ import { formatDaysAgo, formatShare } from "../../lib/format.ts";
 import { BuildBar, useBuildWords } from "../../ui/BuildProgress.tsx";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { ErrorBlock } from "../../ui/ErrorBlock.tsx";
-import { FailedPlaylist } from "../../ui/FailedPlaylist.tsx";
 import { CheckIcon } from "../../ui/icons.tsx";
 import { PlaylistBar, usePlaylistWords } from "../../ui/PlaylistProgress.tsx";
 import { ProgressBar } from "../../ui/ProgressBar.tsx";
@@ -37,11 +36,12 @@ type Props = {
   build: ProfileBuild;
   /** The latest discovery playlist asked for, if the API still has its job. */
   playlist: (PlaylistDiscoveryCreateJobResponse & { making: PlaylistStep | null }) | undefined;
+  failedPlaylist: (job: PlaylistDiscoveryCreateJobResponse) => ReactNode;
   stoppedAction: (build: StoppedBuild) => ReactNode;
 };
 
 /** The way to the first playlist, where the user is on it, and how the jobs on that way go. */
-export function FirstSteps({ job, hasHistory, build, playlist, stoppedAction }: Props) {
+export function FirstSteps({ job, hasHistory, build, playlist: asked, failedPlaylist, stoppedAction }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const running = job?.status === "pending" || job?.status === "running" ? job : null;
@@ -51,20 +51,25 @@ export function FirstSteps({ job, hasHistory, build, playlist, stoppedAction }: 
   const profile: ProfileBuild = isImported ? build : { state: "none" };
   const next: Step = !isImported ? "history" : profile.state === "ready" ? "playlist" : "profile";
   const result = isImported ? job?.result : null;
-  // A playlist comes after a profile, as the profile after a history.
-  const asked = profile.state === "ready" ? playlist : undefined;
+  // Shown whatever becomes of the history and the profile: it was asked for, and is followed here.
   const making = asked?.making ?? null;
   const made = asked?.result;
-  const notMade = asked?.status === "failed" ? asked : null;
+  // One block of failure at a time: those of the history and of the profile come first.
+  const notMade = asked?.status === "failed" && !failed && profile.state !== "stopped" ? asked : null;
   // The screen of 0055: until then, the app says that the page does not exist.
   const madeAddress: string = `/playlists/${made?.playlist_id}`;
   // Done with nothing in it: said, or the first step would come back as if nothing had been sent.
   const isEmpty = !hasHistory && job?.status === "done" && job.result?.unique_track_ids === 0;
-  const isRunning = running !== null || profile.state === "running" || making !== null;
   // An end is announced only to who saw the job under way: the others read it as they read the screen.
-  const [hasRun, setHasRun] = useState(false);
-  if (isRunning && !hasRun) setHasRun(true);
+  const underWay = running ? "history" : profile.state === "running" ? "profile" : making ? "playlist" : null;
+  const [lastRun, setLastRun] = useState<Step | null>(null);
+  if (underWay && underWay !== lastRun) setLastRun(underWay);
   const heading = useFocusAfterStop(profile.state);
+  // "Follow it" goes with the making, and a focus that was on it is lost: to the title.
+  const isMaking = making !== null;
+  useEffect(() => {
+    if (!isMaking && lastRun === "playlist" && document.activeElement === document.body) heading.current?.focus();
+  }, [isMaking, lastRun, heading]);
 
   const title = running
     ? t("discover.importing.title")
@@ -147,7 +152,8 @@ export function FirstSteps({ job, hasHistory, build, playlist, stoppedAction }: 
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:w-full md:flex-none">
                 <p className="font-semibold text-soft group-aria-[current=step]:text-ink md:text-lg">
-                  {t(`discover.start.${step}.title`)}
+                  {/* Once one is asked for, it may not be the first. */}
+                  {step === "playlist" && asked ? t("playlist.label") : t(`discover.start.${step}.title`)}
                 </p>
                 {step === "history" && running ? (
                   <RunningImport job={running} />
@@ -183,14 +189,18 @@ export function FirstSteps({ job, hasHistory, build, playlist, stoppedAction }: 
         running={running}
         build={profile.state === "running" ? profile.step : null}
         playlist={making}
-        ended={hasRun ? (made ? t("playlist.ready") : notMade ? t("playlist.failed.title") : title) : null}
+        ended={
+          lastRun === null
+            ? null
+            : lastRun !== "playlist"
+              ? title
+              : made
+                ? t("playlist.ready")
+                : t("playlist.failed.title")
+        }
       />
       {failed && <FailedImport job={failed} />}
-      {notMade && (
-        <div className="mt-auto md:mt-0">
-          <FailedPlaylist jobId={notMade.id} error={notMade.error} title={t("playlist.failed.title")} />
-        </div>
-      )}
+      {notMade && <div className="mt-auto md:mt-0">{failedPlaylist(notMade)}</div>}
       {profile.state === "stopped" && <div className="mt-auto md:mt-0">{stoppedAction(profile)}</div>}
       {!running && !failed && !isImported && (
         <div className="mt-auto flex flex-col gap-3 md:mt-0 md:flex-row md:justify-center">

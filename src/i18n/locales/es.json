@@ -328,7 +328,7 @@
       "discovery_no_new_tracks": "No se ha encontrado nada nuevo. Prueba otro deseo u otra dirección.",
       "discovery_strategy_failed": "La IA no ha podido elegir artistas para ti. Empieza de nuevo.",
       "playlist_no_tracks": "No se ha encontrado ninguna canción para esta playlist. Prueba otro deseo u otra dirección.",
-      "playlist_in_progress": "Ya se está creando una playlist: Descubrir la muestra. Espera a que termine.",
+      "playlist_in_progress": "Ya se está creando una playlist. Síguela en «Descubrir» y espera a que termine.",
       "provider_not_connected": "Tu Spotify ya no está conectado. Conéctalo de nuevo.",
       "taste_profile_not_found": "No tienes ningún perfil listo. Crea uno primero.",
       "taste_profile_not_ready": "Tu perfil aún no está listo. Termina primero de crearlo."
@@ -607,6 +607,7 @@
     "dark": "Oscuro"
   },
   "playlist": {
+    "label": "Tu playlist",
     "new": {
       "title": "Nueva playlist",
       "optional": "Opcional",
@@ -651,7 +652,7 @@
       "unknown": "Estamos componiendo tu playlist"
     },
     "made": {
-      "text_one": "{{count, number}} canción de artistas que no conoces. También está en tu biblioteca de música.",
+      "text_one": "{{count, number}} canción de un artista que no conoces. También está en tu biblioteca de música.",
       "text_many": "{{count, number}} de canciones de artistas que no conoces. También está en tu biblioteca de música.",
       "text_other": "{{count, number}} canciones de artistas que no conoces. También está en tu biblioteca de música.",
       "open": "Abrir la playlist"

@@ -20,6 +20,8 @@ export function Heading({ title, isEntry, children }: Props) {
 
   useEffect(() => {
     document.title = title === APP_NAME ? title : `${title} · ${APP_NAME}`;
+    // A title that changes with its screen, as when a job ends: what had the focus may be gone with the former one.
+    if (document.activeElement === document.body) heading.current?.focus();
   }, [title]);
 
   return (
@@ -27,7 +29,7 @@ export function Heading({ title, isEntry, children }: Props) {
       {/* A screen with neither this nor a back link, as the one that did not load, goes without the pill: a risk accepted.
           The same row with or without the pill, which comes after the title: the title keeps the focus. */}
       <div className={isEntry ? "flex items-center justify-between gap-3" : ""}>
-        <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance">
+        <h1 ref={heading} tabIndex={-1} className="outline-none text-3xl font-extrabold text-balance wrap-anywhere">
           {title}
         </h1>
         {isEntry && budgetPill}

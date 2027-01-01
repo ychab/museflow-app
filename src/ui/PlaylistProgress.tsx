@@ -14,5 +14,5 @@ export function usePlaylistWords(step: PlaylistStep) {
 export function PlaylistBar() {
   const { t } = useTranslation();
 
-  return <ProgressBar label={t("discover.start.playlist.title")} share={null} />;
+  return <ProgressBar label={t("playlist.label")} share={null} />;
 }

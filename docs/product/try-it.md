@@ -111,11 +111,10 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Type a wish, press a direction twice | no direction chosen, and "Without a direction, the playlist only follows your wish." |
 | `docker stop museflow-e2e-worker-interactive-1`, then "Create the playlist" | "We are putting your playlist together", "Waiting to start", a bar with no end; the same after a reload |
 | "Back to Discover" | the third step says "Waiting to start", with "Follow it", which leads back; no button to ask for another |
-| `docker start museflow-e2e-worker-interactive-1`, and stay on the screen of the playlist | within seconds (the fake AI is quick), the title of the playlist, the number of its tracks and "Open the playlist", which says "This page does not exist": the screen is not built yet |
+| `docker start museflow-e2e-worker-interactive-1`, and stay on the screen of the playlist | within seconds (the fake AI is quick), the title of the playlist, the number of its tracks and "Open the playlist", which says "This page does not exist": the screen is not built yet; a dot on Discover |
 | Go to Discover | "Open “…”" in the third step, and "New playlist" |
 | As `grace@example.com`, open `/playlists/new` | the button disabled, with "Your AI budget is used up" and the renewal day under it |
 | Open `/playlists/new/abc` | "This page does not exist" |
-| "Create my first playlist" on Discover | "This page does not exist": the screen is not built yet |
 | Open `/profile/build` again and send the same name | "You already have a profile of this name." above the button |
 | As `grace@example.com`, once the history is imported, "Build my profile" | the button disabled, with "Your AI budget is used up" and the renewal day under it |
 | As `grace@example.com`, import a ZIP with a broken history (`cd /tmp && echo broken > Streaming_History_Audio_0.json && python3 -m zipfile -c broken.zip Streaming_History_Audio_0.json`) | on Discover, "Your history was not imported", why, and "Start again" |

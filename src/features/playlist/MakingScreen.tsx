@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { PlaylistDiscoveryCreateJobResponse } from "../../api/generated/museflow.schemas.ts";
 import type { PlaylistStep } from "../../lib/playlistStep.ts";
 import { buttonStyle } from "../../ui/buttonStyle.ts";
-import { FailedPlaylist } from "../../ui/FailedPlaylist.tsx";
 import { Heading } from "../../ui/Heading.tsx";
 import { CheckIcon } from "../../ui/icons.tsx";
 import { LoadError } from "../../ui/LoadError.tsx";
@@ -13,6 +12,7 @@ import { NotFoundScreen } from "../../ui/NotFoundScreen.tsx";
 import { PlaylistBar, usePlaylistWords } from "../../ui/PlaylistProgress.tsx";
 import { Screen } from "../../ui/Screen.tsx";
 import { usePlaylistJob } from "./data/usePlaylistJob.ts";
+import { FailedPlaylist } from "./FailedPlaylist.tsx";
 
 /** A playlist being made, then ready or failed: the screen of its job, which a reload finds again. */
 export function MakingScreen({ jobId }: { jobId: string }) {

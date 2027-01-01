@@ -23,6 +23,8 @@ thumbs (a later wave).
    0003). The Content-Security-Policy opens for the images of Spotify's servers only.
 3. The colour of the band from the main genre of the playlist, a neutral one without it, readable in both themes.
 4. The links go only to `https` addresses. The names of the tracks and of the artists are shown as text only.
+5. Make typed links of the two that lead here by a plain string: `features/discover/FirstSteps.tsx` and
+   `features/playlist/MakingScreen.tsx`, and drop the "not built yet" of `docs/product/`.
 
 ## Done when
 - An e2e test opens the playlist made by the fake AI and sees its tracks and its reason.

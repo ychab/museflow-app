@@ -4,7 +4,15 @@ import { expect, test } from "./test.ts";
 // The fictional history of the backend, at the commit the app targets.
 const HISTORY = ".e2e/museflow/e2e/assets/streaming-history.zip";
 
+type Job = { kind: string };
+
+/** The playlist's job, as if it still ran. */
+const running = (job: Job) =>
+  job.kind === "playlist_discovery_create" ? { ...job, status: "running", result: null, error: null } : job;
+
 test("a user asks for a playlist, reloads while it is made, and gets to it", async ({ page }) => {
+  // Three jobs of the stack, an import, a build and a playlist, do not fit in the default time.
+  test.setTimeout(180_000);
   const account = await createAccount();
   await page.goto("/login");
   await page.getByLabel("Email").fill(account.email);
@@ -25,11 +33,22 @@ test("a user asks for a playlist, reloads while it is made, and gets to it", asy
   await page.getByLabel(/Anything in mind/).fill("Slow jazz for a rainy evening");
   await page.getByRole("button", { name: /Back to my roots/ }).click();
   await page.getByRole("button", { name: "Fewer tracks" }).click();
+  // The fake AI is quick: the list and the job say that it still runs, until the making has been seen.
+  await page.route("**/api/v1/jobs**", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Job & { items?: Job[] };
+    await route.fulfill({ response, json: body.items ? { ...body, items: body.items.map(running) } : running(body) });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: /Create the playlist/ }).click();
 
   await expect(page).toHaveURL(/\/playlists\/new\/[\da-f-]{36}$/);
+  await expect(page.getByRole("progressbar")).toBeVisible();
   await page.reload();
-  // The fake AI is quick: the playlist may be ready before it is seen being made.
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  // Under Reduce Motion, nothing moves.
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.unroute("**/api/v1/jobs**");
   await page.getByRole("link", { name: "Open the playlist" }).click({ timeout: 60_000 });
   await expect(page).toHaveURL(/\/playlists\/[\da-f-]{36}$/);
 });

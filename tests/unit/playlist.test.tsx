@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
 import { beforeEach, expect, test, vi } from "vitest";
 
@@ -96,7 +96,8 @@ test("without a wish, ten tracks that widen the taste are asked for", async () =
   press(/Create the playlist/);
 
   expect(await shownStep("Waiting to start")).toBeVisible();
-  expect(sent).toEqual([{ prompt: null, focus: "expansion", playlist_limit: 10 }]);
+  // The direction shown is the API's own choice: not sent.
+  expect(sent).toEqual([{ prompt: null, focus: null, playlist_limit: 10 }]);
 });
 
 test("a wish alone asks for no direction, and says so", async () => {
@@ -112,7 +113,20 @@ test("a wish alone asks for no direction, and says so", async () => {
   expect(sent).toEqual([{ prompt: "Slow jazz", focus: null, playlist_limit: 10 }]);
 });
 
-test("a direction picked is sent, and a second press takes it back", async () => {
+test("a direction picked is sent", async () => {
+  const sent = serveCreation();
+  openApp("/playlists/new");
+  await submitButton();
+  wish("Slow jazz");
+
+  press(/^Back to my roots/);
+  press(/Create the playlist/);
+
+  await shownStep("Waiting to start");
+  expect(sent).toEqual([{ prompt: "Slow jazz", focus: "roots_revival", playlist_limit: 10 }]);
+});
+
+test("a second press on a direction takes it back", async () => {
   const sent = serveCreation();
   openApp("/playlists/new");
   await submitButton();
@@ -120,11 +134,30 @@ test("a direction picked is sent, and a second press takes it back", async () =>
 
   press(/^Build a bridge/);
   press(/^Build a bridge/);
-  press(/^Back to my roots/);
-  press(/Create the playlist/);
 
+  expect(screen.getByRole("button", { name: /^Build a bridge/ })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByText("Without a direction, the playlist only follows your wish.")).toBeVisible();
+  press(/Create the playlist/);
   await shownStep("Waiting to start");
-  expect(sent).toEqual([{ prompt: "Slow jazz", focus: "roots_revival", playlist_limit: 10 }]);
+  expect(sent).toEqual([{ prompt: "Slow jazz", focus: null, playlist_limit: 10 }]);
+});
+
+test("a wish is 500 characters at most", async () => {
+  openApp("/playlists/new");
+  await submitButton();
+
+  expect(screen.getByLabelText(/Anything in mind/)).toHaveAttribute("maxlength", "500");
+});
+
+test("another account that logs in does not find the wish of the former one", async () => {
+  openApp("/playlists/new");
+  await submitButton();
+  wish("Slow jazz");
+
+  // As a login in another tab.
+  await act(() => openSession({ access_token: "b", refresh_token: "s", expires_in: 900 }));
+
+  await vi.waitFor(() => expect(screen.getByLabelText(/Anything in mind/)).toHaveValue(""));
 });
 
 test.each([
@@ -171,23 +204,62 @@ test.each([
   await submitButton();
 
   wish("Slow jazz");
+  press(/^Build a bridge/);
   press("More tracks");
   press(/Create the playlist/);
 
   expect(await screen.findByRole("alert")).toHaveTextContent(says);
+  expect(screen.getByRole("button", { name: /^Build a bridge/ })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByLabelText(/Anything in mind/)).toHaveValue("Slow jazz");
   expect(trackCount()).toHaveTextContent("11");
   expect(await submitButton()).toBeEnabled();
 });
 
-test("a refusal for want of a profile leads to its build", async () => {
-  serve(defineFixture("playlistDiscoveryCreate", respond(404, problem(404, "taste_profile_not_found"))));
+test.each([
+  { status: 404, code: "taste_profile_not_found" as const },
+  { status: 409, code: "taste_profile_not_ready" as const },
+])("a refusal with $code leads to the build of the profile", async ({ status, code }) => {
+  serve(defineFixture("playlistDiscoveryCreate", respond(status, problem(status, code))));
   openApp("/playlists/new");
   await submitButton();
 
   press(/Create the playlist/);
 
   expect(await screen.findByRole("link", { name: "Build my profile" })).toHaveAttribute("href", "/profile/build");
+});
+
+test("a Spotify found disconnected keeps the form, and leads to the connection", async () => {
+  openApp("/playlists/new");
+  await submitButton();
+  wish("Slow jazz");
+  // Read again, the account would say so too, and the form would be replaced.
+  serve(defineFixture("userMeGet", { email: "ada@example.com", providers: [] }));
+  serve(defineFixture("playlistDiscoveryCreate", respond(409, problem(409, "provider_not_connected"))));
+
+  press(/Create the playlist/);
+
+  expect(await screen.findByRole("link", { name: "Connect Spotify" })).toHaveAttribute("href", "/connect");
+  expect(screen.getByLabelText(/Anything in mind/)).toHaveValue("Slow jazz");
+});
+
+test("a playlist refused because one is being made is then shown by Discover", async () => {
+  serveReadyUser();
+  openApp("/playlists/new");
+  await submitButton();
+  server.use(
+    mock.post(`${API}/playlists/discovery`, () => {
+      // Asked for meanwhile, as by another device.
+      serveJobs(() => [playlistJob()]);
+      return HttpResponse.json(problem(409, "job_already_active"), { status: 409 });
+    }),
+  );
+  press(/Create the playlist/);
+  await screen.findByRole("alert");
+
+  // The entry of the frame, and the link back: both lead there.
+  fireEvent.click(screen.getByRole("link", { name: "Discover", current: "page" }));
+
+  expect(await screen.findByRole("link", { name: "Follow it" })).toHaveAttribute("href", MAKING);
 });
 
 test("a budget found used up at the start blocks the button, and says until when, once", async () => {
@@ -247,7 +319,7 @@ test("a playlist ready while the user waits is said, with the way to it", async 
   job = done(1);
 
   expect(await screen.findByRole("heading", { level: 1, name: "Slow summer night" })).toBeVisible();
-  expect(screen.getByText("1 track by artists you don't know. It is also in your music library.")).toBeVisible();
+  expect(screen.getByText("1 track by an artist you don't know. It is also in your music library.")).toBeVisible();
   expect(screen.getByRole("link", { name: "Open the playlist" })).toHaveAttribute(
     "href",
     "/playlists/1f0c1a6e-5a0e-4c43-9d57-0d6f2f6b7a21",
@@ -281,12 +353,33 @@ test("a playlist that may only be asked for again later says from when", async (
   expect(screen.queryByRole("link", { name: "Start again" })).not.toBeInTheDocument();
 });
 
-test("a playlist that failed for want of a profile leads to its build", async () => {
-  serveJobs(() => [failed("taste_profile_not_found")]);
+test("a retry date that has passed leaves the way to start again", async () => {
+  serveJobs(() => [failed("rate_limited", "2020-01-04T12:00:00Z")]);
 
   openApp(MAKING);
 
-  expect(await screen.findByRole("link", { name: "Build my profile" })).toHaveAttribute("href", "/profile/build");
+  expect(await screen.findByRole("link", { name: "Start again" })).toBeVisible();
+  expect(screen.queryByText(/^You can start again on/)).not.toBeInTheDocument();
+});
+
+test.each([{ code: "taste_profile_not_found" as const }, { code: "taste_profile_not_ready" as const }])(
+  "a playlist that failed with $code leads to the build of the profile",
+  async ({ code }) => {
+    serveJobs(() => [failed(code)]);
+
+    openApp(MAKING);
+
+    expect(await screen.findByRole("link", { name: "Build my profile" })).toHaveAttribute("href", "/profile/build");
+  },
+);
+
+test("a playlist that failed for want of Spotify leads to the connection", async () => {
+  serveJobs(() => [failed("provider_not_connected")]);
+
+  openApp(MAKING);
+
+  expect(await screen.findByRole("link", { name: "Connect Spotify" })).toHaveAttribute("href", "/connect");
+  expect(screen.queryByRole("link", { name: "Start again" })).not.toBeInTheDocument();
 });
 
 test("a playlist that failed without a reason says that something went wrong", async () => {
@@ -313,6 +406,31 @@ test("a job too old for the list of the jobs is read alone", async () => {
   openApp(MAKING);
 
   expect(await screen.findByRole("heading", { level: 1, name: "Slow summer night" })).toBeVisible();
+});
+
+test("a running job that the list does not hold is read until it ends", async () => {
+  let job = playlistJob();
+  server.use(mock.get(`${API}/jobs/:id`, () => HttpResponse.json(job, { headers: { "Retry-After": "0.05" } })));
+  openApp(MAKING);
+  await screen.findByRole("progressbar");
+  // The focus that was on the link goes with it, to the title.
+  screen.getByRole("link", { name: "Back to Discover" }).focus();
+
+  job = done();
+
+  const title = await screen.findByRole("heading", { level: 1, name: "Slow summer night" });
+  await vi.waitFor(() => expect(title).toHaveFocus());
+});
+
+test("a title written by the AI is shown as text only", async () => {
+  const title = "<img src=x onerror=alert(1)>";
+  const job = done();
+  serveJobs(() => [{ ...job, result: job.result && { ...job.result, title } }]);
+
+  openApp(MAKING);
+
+  expect(await screen.findByRole("heading", { level: 1, name: title })).toBeVisible();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
 });
 
 test.each([
@@ -345,15 +463,27 @@ test("a job that cannot be read says so, and is read again on demand", async () 
   expect(await screen.findByRole("heading", { level: 1, name: "Slow summer night" })).toBeVisible();
 });
 
-test.each([
-  { address: "no identifier", from: "nonsense" },
-  { address: "a job the user does not have", from: JOB_ID },
-])("starting again from $address leaves an empty form", async ({ from }) => {
+test("starting again from a job the user does not have leaves an empty form", async () => {
   server.use(mock.get(`${API}/jobs/:id`, () => HttpResponse.json(problem(404, "job_not_found"), { status: 404 })));
 
-  openApp(`/playlists/new?from=${from}`);
+  openApp(`/playlists/new?from=${JOB_ID}`);
 
   expect(await screen.findByLabelText(/Anything in mind/)).toHaveValue("");
+});
+
+test("starting again from what is no identifier reads no job", async () => {
+  const read: string[] = [];
+  server.use(
+    mock.get(`${API}/jobs/:id`, ({ request }) => {
+      read.push(request.url);
+      return HttpResponse.json(done());
+    }),
+  );
+
+  openApp("/playlists/new?from=nonsense");
+
+  expect(await screen.findByLabelText(/Anything in mind/)).toHaveValue("");
+  expect(read).toEqual([]);
 });
 
 /** A user whose history is imported and whose profile is ready, on Discover. */
@@ -380,7 +510,7 @@ test("Discover shows the playlist being made, and leads to its screen", async ()
   openApp("/");
 
   expect(await screen.findByRole("link", { name: "Follow it" })).toHaveAttribute("href", MAKING);
-  expect(screen.getAllByText("Looking for their tracks")).not.toHaveLength(0);
+  expect(await shownStep("Looking for their tracks")).toBeVisible();
   expect(screen.queryByRole("link", { name: createLink })).not.toBeInTheDocument();
 });
 
@@ -391,6 +521,8 @@ test("Discover says when the playlist is ready, and leads to it", async () => {
   openApp("/");
   await screen.findByRole("link", { name: "Follow it" });
 
+  screen.getByRole("link", { name: "Follow it" }).focus();
+
   job = done();
 
   expect(await screen.findByRole("link", { name: "Open “Slow summer night”" })).toHaveAttribute(
@@ -399,6 +531,7 @@ test("Discover says when the playlist is ready, and leads to it", async () => {
   );
   expect(screen.getByRole("link", { name: /^New playlist/ })).toHaveAttribute("href", "/playlists/new");
   expect(screen.getByText("Your playlist is ready")).toBeInTheDocument();
+  await vi.waitFor(() => expect(screen.getByRole("heading", { level: 2 })).toHaveFocus());
 });
 
 test("Discover says why the playlist was not made, and how to start again", async () => {
@@ -410,6 +543,28 @@ test("Discover says why the playlist was not made, and how to start again", asyn
   expect(await screen.findByRole("alert")).toHaveTextContent("Your playlist was not created");
   expect(screen.getByRole("link", { name: "Start again" })).toHaveAttribute("href", `/playlists/new?from=${JOB_ID}`);
   expect(screen.queryByRole("link", { name: createLink })).not.toBeInTheDocument();
+  // Ended before Discover was opened: read on the screen, not announced.
+  expect(screen.queryByText("Your playlist was not created", { selector: "output" })).not.toBeInTheDocument();
+});
+
+test("Discover still shows the playlist being made while the history is imported again", async () => {
+  serveReadyUser();
+  const imported = {
+    id: "1f0c1a6e-5a0e-4c43-9d57-0d6f2f6b7a22",
+    kind: "track_history_import",
+    status: "running",
+    error: null,
+    progress: null,
+    result: null,
+  };
+  server.use(
+    mock.get(`${API}/jobs`, () => HttpResponse.json({ items: [imported, playlistJob()] })),
+    mock.get(`${API}/jobs/:id`, ({ params }) => HttpResponse.json(params["id"] === JOB_ID ? playlistJob() : imported)),
+  );
+
+  openApp("/");
+
+  expect(await screen.findByRole("link", { name: "Follow it" })).toHaveAttribute("href", MAKING);
 });
 
 test("a playlist that fails while Discover is open is announced", async () => {
