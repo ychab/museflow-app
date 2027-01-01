@@ -2,7 +2,7 @@
 id: "0051"
 title: "Follow a running job"
 epic: 01-walking-skeleton
-status: todo
+status: in_progress
 owner_only: false
 depends_on: ["0050"]
 decisions: []
