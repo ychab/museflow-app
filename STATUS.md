@@ -27,4 +27,4 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0045, the backend with the default profile (ychab/museflow@40613d21);
   0046, the four entries and the frame of the screens
 - **Backend:** every request is shipped or answered (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 18 tickets, 0044, 0047 to 0062 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 19 tickets, 0044, 0047 to 0062, 0064 and 0018, for the loop. Parallel tickets are 0040, later
