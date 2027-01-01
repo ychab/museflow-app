@@ -51,6 +51,26 @@
     },
     "newLink": "Recibir un enlace nuevo"
   },
+  "connect": {
+    "title": "Conecta Spotify",
+    "completing": "Conectando con Spotify",
+    "intro": "MuseFlow necesita tu cuenta de Spotify para funcionar.",
+    "playlists": {
+      "title": "Crear tus playlists",
+      "text": "Llegan a tu biblioteca de Spotify."
+    },
+    "play": {
+      "title": "Poner una canción",
+      "text": "La escuchas y la puntúas sin salir de MuseFlow."
+    },
+    "premium": {
+      "title": "Hace falta Spotify Premium",
+      "text": "Sin él, no se puede reproducir desde la app."
+    },
+    "agreement": "Spotify te pedirá permiso en su propia página. MuseFlow nunca ve tu contraseña.",
+    "submit": "Continuar a Spotify",
+    "failed": "La conexión no se ha completado"
+  },
   "nav": "Menú principal",
   "discover": {
     "title": "Descubrir"
@@ -155,7 +175,9 @@
       "authentication_unavailable": "Ahora mismo no es posible. Vuelve a intentarlo en un momento.",
       "email_unavailable": "No se ha podido enviar el correo. Vuelve a intentarlo en un momento.",
       "email_taken": "Esta dirección ya tiene una cuenta. Inicia sesión.",
-      "link_invalid": "Este enlace ya no funciona: es demasiado antiguo o ya se ha usado. Pide uno nuevo."
+      "link_invalid": "Este enlace ya no funciona: es demasiado antiguo o ya se ha usado. Pide uno nuevo.",
+      "oauth_state_invalid": "El permiso se ha rechazado o ha caducado. No se pierde nada, vuelve a empezar.",
+      "oauth_code_exchange_failed": "El permiso se ha rechazado o ha caducado. No se pierde nada, vuelve a empezar."
     }
   },
   "privacy": {

@@ -44,6 +44,26 @@ export const AccountIcon = () => (
   </Icon>
 );
 
+export const PlaylistIcon = () => (
+  <Icon>
+    <path d="M4 7h10M4 12h10M4 17h6M18 18V8l3 1.5" />
+    <circle cx="16" cy="18" r="2" />
+  </Icon>
+);
+
+export const PlayIcon = () => (
+  <Icon>
+    <path d="M8 5l11 7-11 7z" />
+  </Icon>
+);
+
+export const InfoIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7.5v5.5M12 16.5v.01" />
+  </Icon>
+);
+
 export const ChevronIcon = () => (
   <Icon>
     <path d="M5 9l7 7 7-7" />

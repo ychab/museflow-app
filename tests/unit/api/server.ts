@@ -4,10 +4,14 @@ import { setupServer } from "msw/node";
 import type { AnyFixture } from "./generated/index.fixtures.ts";
 
 /**
- * The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts), but one: every screen behind the
- * login reads the budget of the AI. Nothing is capped, unless a test serves something else.
+ * The mocked API. A call that no fixture answers fails the test (tests/unit/setup.ts), but two, which every screen behind
+ * the login reads: the account, whose Spotify is connected, and the budget of the AI, which nothing caps. A test serves
+ * something else when it needs to.
  */
 export const server = setupServer(
+  http.get(`${import.meta.env.VITE_API_URL}/api/v1/users/me`, () =>
+    Response.json({ email: "ada@example.com", providers: [{ provider: "spotify" }] }),
+  ),
   http.get(`${import.meta.env.VITE_API_URL}/api/v1/llm-budgets`, () => Response.json({ items: [] })),
 );
 

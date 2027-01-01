@@ -9,7 +9,9 @@ async function logIn(page: Page, { email, password }: Account) {
   await page.getByRole("button", { name: "Log in" }).click();
 }
 
-test("a visitor registers through the link of the email, logs out, and logs in again", async ({ page }) => {
+test("a visitor registers through the link of the email, connects Spotify, logs out, and logs in again", async ({
+  page,
+}) => {
   const account = { email: newAddress(), password: "fictional-password" };
 
   await page.goto("/");
@@ -39,6 +41,10 @@ test("a visitor registers through the link of the email, logs out, and logs in a
 
   await page.getByLabel("Password").fill(account.password);
   await page.getByRole("button", { name: "Create my account" }).click();
+  // Spotify comes first: the stack's fake one agrees at once and sends the browser back.
+  await expect(page.getByRole("heading", { name: "Connect Spotify" })).toBeVisible();
+  await expect(page).toHaveURL("/connect");
+  await page.getByRole("button", { name: "Continue to Spotify" }).click();
   const discover = page.getByRole("heading", { level: 1, name: "Discover" });
   await expect(discover).toBeVisible();
 

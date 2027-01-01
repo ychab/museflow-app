@@ -56,6 +56,14 @@ sequenceDiagram
   end
 ```
 
+## Leaving the app, and coming back
+
+To connect Spotify, the browser leaves the app for Spotify's page: the program stops, and its memory is gone. Spotify
+sends it back to `/spotify/callback`, which loads the app anew. The address is the only thing Spotify can hand over, so
+the one-time `code` and the `state` come in it. The app moves them to its memory and replaces the address at once, so that
+the browser's history does not keep them. The API then ends the exchange
+([the backend's side](https://github.com/ychab/museflow/blob/main/docs/technical/oauth-flows.md)).
+
 ## See it yourself
 
 Run `pnpm build && pnpm preview`, then, in another terminal:

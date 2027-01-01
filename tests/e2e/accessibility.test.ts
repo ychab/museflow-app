@@ -1,3 +1,4 @@
+import { accessibilityCheck } from "./accessibility.ts";
 import { expect, test } from "./test.ts";
 
 // The check itself, on mistakes made on purpose.
@@ -49,6 +50,33 @@ test("a heading that skips a level is refused", async ({ page, inaccessible }) =
 
   await expect(title).toBeVisible();
   expect(inaccessible.splice(0)).toContainEqual(expect.stringMatching(/^\/login light: heading-order /));
+});
+
+test("a faulty screen left in the middle of its check is refused when it shows again", async ({
+  page,
+  inaccessible,
+}) => {
+  await page.goto("/login");
+  const email = page.getByLabel("Email");
+  await expect(email).toBeVisible();
+  await email.evaluate((input: HTMLInputElement) => input.labels?.[0]?.replaceWith(input));
+  const found: string[] = [];
+  const check = accessibilityCheck(found);
+  // What the browser throws when the page leaves, once.
+  const emulateMedia = page.emulateMedia.bind(page);
+  page.emulateMedia = () => {
+    page.emulateMedia = emulateMedia;
+    return Promise.reject(new Error("Execution context was destroyed, most likely because of a navigation"));
+  };
+
+  await check(page);
+  expect(found).toEqual([]);
+  await check(page);
+
+  expect(found).toContainEqual(expect.stringMatching(/^\/login: no label /));
+  // The test's own check saw the fault too.
+  await expect(page.getByPlaceholder("you@example.com")).toBeVisible();
+  expect(inaccessible.splice(0)).not.toEqual([]);
 });
 
 test("what the check refuses fails the test", async ({ page }) => {

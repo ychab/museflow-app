@@ -2,16 +2,14 @@ import { useTranslation } from "react-i18next";
 
 import { Heading } from "../../ui/Heading.tsx";
 import { LoadError } from "../../ui/LoadError.tsx";
-import { PendingButton } from "../../ui/PendingButton.tsx";
 import { Screen } from "../../ui/Screen.tsx";
-import { useLogout } from "./data/useLogout.ts";
 import { useMe } from "./data/useMe.ts";
+import { LogoutButton } from "./LogoutButton.tsx";
 
 /** The account and, with their tickets, its settings. The logout stays at the very bottom, below them. */
 export function AccountScreen() {
   const { t } = useTranslation();
   const { me, failure, retry } = useMe();
-  const { logOut, isPending } = useLogout();
 
   return (
     <Screen>
@@ -26,9 +24,7 @@ export function AccountScreen() {
           </dd>
         </dl>
       )}
-      <PendingButton kind="ghost" isPending={isPending} onClick={() => logOut()} className="mt-auto">
-        {t("account.logout")}
-      </PendingButton>
+      <LogoutButton kind="ghost" className="mt-auto" />
     </Screen>
   );
 }

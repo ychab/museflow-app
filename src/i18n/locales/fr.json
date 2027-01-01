@@ -51,6 +51,26 @@
     },
     "newLink": "Recevoir un nouveau lien"
   },
+  "connect": {
+    "title": "Connectez Spotify",
+    "completing": "Connexion à Spotify",
+    "intro": "MuseFlow a besoin de votre compte Spotify pour fonctionner.",
+    "playlists": {
+      "title": "Créer vos playlists",
+      "text": "Elles arrivent dans votre bibliothèque Spotify."
+    },
+    "play": {
+      "title": "Lancer un titre",
+      "text": "Vous l'écoutez et le notez sans quitter MuseFlow."
+    },
+    "premium": {
+      "title": "Il faut Spotify Premium",
+      "text": "Sans lui, la lecture depuis l'app ne marche pas."
+    },
+    "agreement": "Spotify vous demandera votre accord sur sa propre page. MuseFlow ne voit jamais votre mot de passe.",
+    "submit": "Continuer vers Spotify",
+    "failed": "La connexion n'a pas abouti"
+  },
   "nav": "Menu principal",
   "discover": {
     "title": "Découvrir"
@@ -155,7 +175,9 @@
       "authentication_unavailable": "Ce n'est pas possible pour le moment. Réessayez dans un instant.",
       "email_unavailable": "L'email n'a pas pu partir. Réessayez dans un instant.",
       "email_taken": "Cette adresse a déjà un compte. Connectez-vous.",
-      "link_invalid": "Ce lien ne marche plus : il est trop ancien ou a déjà servi. Demandez-en un nouveau."
+      "link_invalid": "Ce lien ne marche plus : il est trop ancien ou a déjà servi. Demandez-en un nouveau.",
+      "oauth_state_invalid": "L'accord a été refusé ou a expiré. Rien n'est perdu, recommencez.",
+      "oauth_code_exchange_failed": "L'accord a été refusé ou a expiré. Rien n'est perdu, recommencez."
     }
   },
   "privacy": {

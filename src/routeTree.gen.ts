@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
@@ -21,9 +22,15 @@ import { Route as PrivacyIndexRouteImport } from './routes/privacy.index'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
 import { Route as RegisterSentRouteImport } from './routes/register.sent'
+import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -81,9 +88,15 @@ const RegisterSentRoute = RegisterSentRouteImport.update({
   path: '/register/sent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpotifyCallbackRoute = SpotifyCallbackRouteImport.update({
+  id: '/spotify/callback',
+  path: '/spotify/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRouteWithChildren
   '/account': typeof AppAccountRoute
@@ -92,10 +105,12 @@ export interface FileRoutesByFullPath {
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
 }
 export interface FileRoutesByTo {
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/budget': typeof AppBudgetRoute
@@ -103,6 +118,7 @@ export interface FileRoutesByTo {
   '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
   '/': typeof AppIndexRoute
   '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
@@ -110,6 +126,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRouteWithChildren
   '/_app/account': typeof AppAccountRoute
@@ -118,6 +135,7 @@ export interface FileRoutesById {
   '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
   '/_app/': typeof AppIndexRoute
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
@@ -126,6 +144,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/connect'
     | '/login'
     | '/privacy'
     | '/account'
@@ -134,10 +153,12 @@ export interface FileRouteTypes {
     | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
     | '/privacy/'
     | '/register/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/connect'
     | '/login'
     | '/account'
     | '/budget'
@@ -145,12 +166,14 @@ export interface FileRouteTypes {
     | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
     | '/'
     | '/privacy'
     | '/register'
   id:
     | '__root__'
     | '/_app'
+    | '/connect'
     | '/login'
     | '/privacy'
     | '/_app/account'
@@ -159,6 +182,7 @@ export interface FileRouteTypes {
     | '/_app/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
     | '/_app/'
     | '/privacy/'
     | '/register/'
@@ -166,10 +190,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  ConnectRoute: typeof ConnectRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRouteWithChildren
   RegisterConfirmRoute: typeof RegisterConfirmRoute
   RegisterSentRoute: typeof RegisterSentRoute
+  SpotifyCallbackRoute: typeof SpotifyCallbackRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
 }
 
@@ -180,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -259,6 +292,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterSentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spotify/callback': {
+      id: '/spotify/callback'
+      path: '/spotify/callback'
+      fullPath: '/spotify/callback'
+      preLoaderRoute: typeof SpotifyCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -293,10 +333,12 @@ const PrivacyRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  ConnectRoute: ConnectRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRouteWithChildren,
   RegisterConfirmRoute: RegisterConfirmRoute,
   RegisterSentRoute: RegisterSentRoute,
+  SpotifyCallbackRoute: SpotifyCallbackRoute,
   RegisterIndexRoute: RegisterIndexRoute,
 }
 export const routeTree = rootRouteImport
