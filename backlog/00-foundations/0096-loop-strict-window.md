@@ -22,3 +22,4 @@ the 10 points lost since the launch, on top of each floor, made it hard to tell 
 ## Done when
 - The trial of the loop passes, with its new cases: a launch past each limit, each flag, a ticket that ends less than 10 points
   above the limit.
+- A real launch prints `The 5 hours are at N%` before its first ticket.

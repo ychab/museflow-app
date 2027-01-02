@@ -31,9 +31,10 @@ alone: a launch knew nothing of them, and began a ticket with the 5 hours nearly
 
 ## Consequences
 - A limit is on what begins, not on what is used: a ticket begun just under it goes past it. Those of 2027-01-01 took up to
-  36 points of the 5 hours. At the real limit of the 5 hours its session waits by itself; at that of the week, the loop stops.
+  36 points of the 5 hours. At the real limit of the 5 hours its session waits by itself; at that of the week, the loop stops,
+  unless its reset is less than 5 h 30 away.
 - A launch at 80% of the week or above does nothing without `--window-weekly`.
 - What the owner uses during a wait is not read again at its end.
-- Each launch costs one small call.
+- Each launch costs one small call, and so does a ticket that leaves no figure, a refused one for example.
 - Without a figure at the launch, the first ticket begins. After a ticket, no figure of the week stops the loop, and none of
   the 5 hours lets it go on, as in ADR 0026.

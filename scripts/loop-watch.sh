@@ -100,23 +100,23 @@ bar() {
     printf '%s %3d%%   %s' "$cells" "$1" "$2"
 }
 
-# The last figures that Claude gave, whatever the ticket
+# The last figures that Claude gave, to a ticket or to `all` itself
 quotas() {
-    local log figures week week_reset five five_reset limit text=''
+    local log figures week week_reset five five_reset hourly='' weekly='' week_text='' five_text=''
     while read -r _ log; do
         ! grep -q '"rate_limit_event"' "$log" || break
         log=''
-    done < <(find "$logs"/[0-9]* -name '*.jsonl' -printf '%T@ %p\n' | sort -rn)
+    done < <(find "$logs" -maxdepth 2 -name '*.jsonl' -printf '%T@ %p\n' | sort -rn)
     [[ -n $log ]] || return 0
     figures=$(grep '"rate_limit_event"' "$log" | tail -n 1 | jq -Rr 'fromjson? | .rate_limit_info.unifiedWindows
         | [.seven_day, .five_hour] | map((.utilization * 100 | round), (.resetsAt | floor)) | join(" ")')
     # They come from the box: a text in `(( ))` could run a command here
     [[ $figures =~ ^[0-9]{1,3}\ [0-9]{1,11}\ [0-9]{1,3}\ [0-9]{1,11}$ ]] || return 0
     read -r week week_reset five five_reset <<<"$figures"
-    limit=$(noted launch)
-    ! held "$all_lock" || [[ -z $limit ]] || text="the loop stops from $limit%, "
-    printf 'Week          %s\n' "$(since_reset "$week" "$week_reset" "$text")"
-    printf '5 hours       %s\n' "$(since_reset "$five" "$five_reset" '')"
+    ! held "$all_lock" || read -r hourly weekly <<<"$(noted launch)"
+    [[ -z $weekly ]] || week_text="the loop stops from $weekly%, " five_text="the loop waits from $hourly%, "
+    printf 'Week          %s\n' "$(since_reset "$week" "$week_reset" "$week_text")"
+    printf '5 hours       %s\n' "$(since_reset "$five" "$five_reset" "$five_text")"
 }
 
 # <share> <reset> <text>

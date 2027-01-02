@@ -80,20 +80,21 @@ one wave.
 
 ```mermaid
 flowchart LR
-  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 70%<br/>or more?"}
+  pick{"a ticket<br/>is ready?"} -- yes --> cap{"week at 80%<br/>or more?"}
+  cap -- no --> window{"5 hours at 70%<br/>or more?"}
   window -- no --> run["pnpm loop 0042"]
   window -- "yes: wait for the reset" --> run
-  run -- "merged, or blocked" --> cap{"week at 80%<br/>or more?"}
-  cap -- no --> pick
+  run -- "merged, or blocked" --> pick
   run -. "stopped" .-> you["your turn"]
-  cap -- "yes, or no figure" --> you
+  cap -- yes --> you
   pick -- no --> you
 ```
 
 - **No ticket begins at a limit or above.** Nothing else counts: no number of points to work out.
 - **The 5 hours, 70%:** the loop waits for the reset, then goes on. What is left is for you, to test what is done.
-- **The week, 80%:** the loop stops, as its reset may be days away. It also stops if Claude gives no figure of the week.
-- **At the launch,** the loop asks the smallest model for both shares, before its first ticket.
+- **The week, 80%:** the loop stops, as its reset may be days away. After a ticket, it also stops if Claude gives no figure of the week.
+- **At the launch,** the loop asks the smallest model for both shares, before its first ticket: from 80% of the week, it begins
+  nothing. Without a figure, the first ticket begins anyway, and brings one.
 - Your own sessions count too. Both limits are on what begins: a ticket that runs may go past them.
 - **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
   For both waits, `pnpm loop watch` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.

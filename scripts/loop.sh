@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026). It runs on the host; the
+# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026, 0029). It runs on the host; the
 # sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
 #   pnpm loop             these commands (--help, help)
@@ -200,8 +200,8 @@ after_merge() {
 
 # --- The box ---
 
-# Descriptor 9 is the lock: a program that outlives this script must not keep it
-box() { IN_LOOP=1 "$copies/loop-box.sh" "$@" 9>&-; }
+# Descriptors 7 and 9 are the locks: a program that outlives this script must not keep them
+box() { IN_LOOP=1 "$copies/loop-box.sh" "$@" 7>&- 9>&-; }
 
 # Docker's sign-in, needed to start, sometimes fails for a few seconds
 wake_box() {
@@ -655,16 +655,16 @@ next_ready() {
     id=$found
 }
 
-# <window>: "<reset> <share>" of the first figure the last ticket left for it, then of the last one, or nothing
+# <window>: "<reset> <share>" of the last figure left for it, or nothing
 shares() {
     local figures
     figures=$(jq -rs --arg window "$1" '[.. | objects | .[$window]? | objects | select(.utilization | numbers)]
-        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+        | if . == [] then empty else last | [(.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)] | join(" ") end' "$LOOP_QUOTA")
     # They come from the box: a text in `(( ))` could run a command here
-    [[ ! $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || echo "$figures"
+    [[ ! $figures =~ ^[0-9]{1,11}\ [0-9]{1,11}$ ]] || echo "$figures"
 }
 
-# Sets `why`, the reason to stop at the limit of the week, or empties it. Reads what the last ticket left
+# Sets `why`, the reason to stop at the limit of the week, or empties it. Reads what was left in $LOOP_QUOTA
 over_week() {
     local figures now
     why=''
@@ -673,7 +673,7 @@ over_week() {
     figures=$(shares seven_day)
     # Rather than go on without knowing what it spends
     [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
-    read -r _ _ _ now <<<"$figures"
+    read -r _ now <<<"$figures"
     ((now < week_limit)) || why="the week is at $now%, its limit is $week_limit% (--window-weekly)"
 }
 
@@ -685,30 +685,39 @@ over_window() {
     [[ -s $LOOP_QUOTA ]] || return 0
     figures=$(shares five_hour)
     [[ -n $figures ]] || return 0
-    read -r _ _ now_window now <<<"$figures"
-    ((now < hourly_limit)) || until=$now_window
+    read -r now_window now <<<"$figures"
+    ((now >= hourly_limit)) || return 0
+    until=$now_window
     # A time from the box: never longer than the 5 hours it names
-    ((until <= $(date +%s) + 19800)) || until=0
+    if ((until == 0 || until > $(date +%s) + 19800)); then
+        echo "The 5 hours are at $now%, with no reset time to wait for: the next ticket begins"
+        until=0
+    fi
 }
 
-# Before the first ticket, nothing else tells the shares of the quota, which every session of the owner takes from: the
-# smallest call there is gets them
+# When no ticket left them, before the first one or after one that was refused, nothing else tells the shares of the quota,
+# which every session of the owner takes from: the smallest call there is gets them
 probe() {
     local figures now
-    wake_box
+    # It says why before it exits, which the live screen would not know
+    (wake_box) || { note - end "the box does not start" && exit 1; }
     box run timeout 2m claude -p ok --model haiku --safe-mode --tools "" --system-prompt "Answer ok." \
         --no-session-persistence --output-format stream-json --verbose </dev/null 2>/dev/null |
         jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' >"$LOOP_QUOTA" || true
     figures=$(shares five_hour)
     if [[ -n $figures ]]; then
-        read -r _ _ _ now <<<"$figures"
+        read -r _ now <<<"$figures"
         printf 'The 5 hours are at %s%%: no ticket begins from %s%%\n' "$now" "$hourly_limit"
     else
-        echo "Claude gave no figure of the 5 hours: the first ticket begins without it"
+        echo "Claude gave no figure of the 5 hours: the next ticket begins without it"
     fi
     over_window
-    # Without a figure, the first ticket begins too: it brings one
-    [[ -z $(shares seven_day) ]] || over_week
+    # Without a figure, the ticket begins too: it brings one
+    if [[ -n $(shares seven_day) ]]; then
+        over_week
+    else
+        echo "Claude gave no figure of the week: the next ticket begins without it"
+    fi
 }
 
 # Fails if there is nothing to wait for
@@ -751,7 +760,7 @@ all() {
     trap 'exit 130' INT TERM HUP
     cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
     export LOOP_QUOTA=$copies/quota.jsonl
-    note - launch "$week_limit"
+    note - launch "$hourly_limit $week_limit"
 
     while [[ -z $why ]]; do
         next_ready "$target"
@@ -774,6 +783,8 @@ all() {
             [[ $recorded == "done" && $code != 130 ]] || break
             code=0
         fi
+        # Refused, or resumed at its merge: it left no figure, and hours may have passed
+        [[ -s $LOOP_QUOTA ]] || probe
         over_window
         over_week
     done
