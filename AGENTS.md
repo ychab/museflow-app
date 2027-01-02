@@ -137,8 +137,8 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 
 ## The loop (ADR 0021, ADR 0022, ADR 0024, ADR 0026, ADR 0027, ADR 0029)
 - `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop`,
-  `pnpm loop tree`, `pnpm loop watch` and `pnpm loop usage` are free. After a change to `scripts/loop.sh`,
-  `scripts/loop-watch.sh` or `scripts/loop-tree.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real box, for free.
+  `pnpm loop tree`, `pnpm loop watch`, `pnpm loop usage` and `pnpm loop stats` are free. After a change to `scripts/loop.sh`,
+  `scripts/loop-watch.sh`, `scripts/loop-tree.sh` or `scripts/loop-stats.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real box, for free.
 - Its sessions, gates and git commands run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in
   `scripts/loop-hosts.txt` with its reason, as narrow as possible. `pnpm box check` must pass after any change to the box. No
   secret goes in it.
