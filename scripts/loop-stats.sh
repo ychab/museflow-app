@@ -40,8 +40,8 @@ session_facts() {
 
         # A launch: what follows the empty line that loop.sh writes before each one
         def close:
-            if .first == null then . else
-                .spans += [[.first, .last]]
+            if .seen | not then . else
+                (if .first != null then .spans += [[.first, .last]] else . end)
                 | (if .waiting != null then .waits += [[.waiting, .last]] else . end)
                 # A run that a kill cut has no result: it counts, up to the last line
                 | reduce (.calls[]) as $call (.; .[$call.kind] += [[$call.from, .last]]
@@ -50,15 +50,15 @@ session_facts() {
                     # Cumulative over the session, its resumes included: the last one replaces the others
                     .sessions[.result.session_id | tostring] = (.result.modelUsage? // {} | objects) end
             end
-            | .first = null | .last = null | .waiting = null | .result = null | .calls = {} | .agents = {};
+            | .seen = false | .first = null | .last = null | .waiting = null | .result = null | .calls = {} | .agents = {};
 
         reduce inputs as $line (
             {spans: [], waits: [], full: [], targeted: [], reviewers: [], red: {unit: 0, e2e: 0, coverage: 0, unknown: 0},
-             sessions: {}, cut: false, logs: 0, first: null, last: null, waiting: null, result: null, calls: {}, agents: {}};
+             sessions: {}, cut: false, logs: 0, seen: false, first: null, last: null, waiting: null, result: null, calls: {}, agents: {}};
             if $line == "" then close else
                 ([$line | fromjson? | objects][0]) as $l
                 | if $l == null then . else
-                    .logs = 1
+                    .logs = 1 | .seen = true
                     | ($l | at) as $t
                     | (if $t != null then .first //= $t | .last = $t else . end)
                     # Since the last line of work: the retries go on until the limit resets
