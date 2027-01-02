@@ -3,7 +3,7 @@
 Changed with the commits of the tickets (ADR 0022). Read this first to know where things stand; live, `pnpm loop watch`.
 
 - **Phase:** Foundations are done (`backlog/00-foundations/`); wave 1 is accepted (`backlog/01-walking-skeleton/`)
-- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026, 0027); 0034, 0020, 0039, 0042 and 0043 went through it; its floors on the quota are done (0089), the one of the 5 hours lowered to 60% is in review (0092), and so are `/qa` and `/pr` (0093), its live screen is in review (0090), its tree too (0091)
+- **Loop:** `pnpm loop`, one ticket or the ready ones of a wave (ADR 0024, 0026, 0027); 0034, 0020, 0039, 0042 and 0043 went through it; its floors on the quota are done (0089), the one of the 5 hours lowered to 60% is in review (0092), and so are `/qa` and `/pr` (0093), its strict limits on the quota, read from the launch (0096, ADR 0029), its live screen is in review (0090), its tree too (0091)
 - **Running:** nothing
 - **Waiting for the owner:** the launch of wave 1; one ticket followed with `pnpm loop watch` (0090), the tree read once with `pnpm loop tree` (0091); a first part of wave 1 taken to `main` with `/qa 1`, then `/pr 1` (0093); the trial with a screen reader (0035) and the notifications on real phones (0063), in `backlog/99-later/`, toward the end of the project; what is shown when a second profile fails to build (0069)
 - **Done:** 0001, 0002 (the backend's `frontend-web` milestone, ychab/museflow@bd431dbe); 0003, the design direction, closed

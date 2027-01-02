@@ -47,7 +47,7 @@ session_log() { find "$logs/$1" -name '*.jsonl' -printf '%T@ %p\n' 2>/dev/null |
 ending() {
     local id event detail
     [[ -f $events ]] || { echo "nothing was launched since this screen exists" && return; }
-    IFS=$'\t' read -r _ id event detail < <(grep -vP '\t-\tbase\t' "$events" | tail -n 1)
+    IFS=$'\t' read -r _ id event detail < <(tail -n 1 "$events")
     case $event in
         end) echo "$detail" ;;
         stopped) echo "$id: $detail" ;;
@@ -102,7 +102,7 @@ bar() {
 
 # The last figures that Claude gave, whatever the ticket
 quotas() {
-    local log figures week week_reset five five_reset cap base limit text=''
+    local log figures week week_reset five five_reset limit text=''
     while read -r _ log; do
         ! grep -q '"rate_limit_event"' "$log" || break
         log=''
@@ -113,15 +113,8 @@ quotas() {
     # They come from the box: a text in `(( ))` could run a command here
     [[ $figures =~ ^[0-9]{1,3}\ [0-9]{1,11}\ [0-9]{1,3}\ [0-9]{1,11}$ ]] || return 0
     read -r week week_reset five five_reset <<<"$figures"
-    cap=$(noted launch) base=$(noted base)
-    if held "$all_lock" && [[ -n $cap ]]; then
-        limit=$((${base:-0} + cap))
-        ((limit > week_floor)) || limit=$week_floor
-        text="the loop stops from $limit%"
-        # Counted once the first ticket of the launch ends
-        [[ -n $base ]] || text+=" at the earliest"
-        text+=", "
-    fi
+    limit=$(noted launch)
+    ! held "$all_lock" || [[ -z $limit ]] || text="the loop stops from $limit%, "
     printf 'Week          %s\n' "$(since_reset "$week" "$week_reset" "$text")"
     printf '5 hours       %s\n' "$(since_reset "$five" "$five_reset" '')"
 }

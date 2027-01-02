@@ -30,8 +30,9 @@ flowchart LR
 | `pnpm loop` | shows these commands |
 | `pnpm loop tree` | what is left, each ticket under what it waits for, the running one marked |
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
-| `pnpm loop all` | runs the ready tickets of a wave one after the other, under a [cap](#several-tickets-in-a-row) on your week and your 5 hours |
-| `pnpm loop all 5` | the same, but past 80% of the week it stops after 5 points instead of 10. Under 80%, the number changes nothing |
+| `pnpm loop all` | runs the ready tickets of a wave one after the other, within [limits](#several-tickets-in-a-row) on your 5 hours and your week |
+| `pnpm loop all --window-hourly 90` | the same, but a ticket may begin until the 5 hours are at 90%, instead of 70% |
+| `pnpm loop all --window-weekly 100` | the same, but a ticket may begin until the week is used up, instead of 80%. The two flags go together |
 | `pnpm loop watch` | live, in a terminal you leave open: does it run, on what, what comes next. Not the tokens used |
 | `pnpm loop usage` | what the tickets used |
 
@@ -79,20 +80,21 @@ one wave.
 
 ```mermaid
 flowchart LR
-  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 60%,<br/>and 10 points lost?"}
+  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 70%<br/>or more?"}
   window -- no --> run["pnpm loop 0042"]
   window -- "yes: wait for the reset" --> run
-  run -- "merged, or blocked" --> cap{"week at 80%,<br/>and 10 points lost?"}
+  run -- "merged, or blocked" --> cap{"week at 80%<br/>or more?"}
   cap -- no --> pick
   run -. "stopped" .-> you["your turn"]
   cap -- "yes, or no figure" --> you
   pick -- no --> you
 ```
 
-- **The week:** the loop stops once it is at 80% **and** has lost 10 points since the launch. Under 80%, the cap does not stop it. It also stops if Claude gives no figure of the week.
-- **The 5 hours:** the same rule from 60%, but the loop waits for the reset before the next ticket, then goes on. What is left
-  is for you, to test what is done.
-- Your own sessions count too. Both are looked at between two tickets: the last one may go past them.
+- **No ticket begins at a limit or above.** Nothing else counts: no number of points to work out.
+- **The 5 hours, 70%:** the loop waits for the reset, then goes on. What is left is for you, to test what is done.
+- **The week, 80%:** the loop stops, as its reset may be days away. It also stops if Claude gives no figure of the week.
+- **At the launch,** the loop asks the smallest model for both shares, before its first ticket.
+- Your own sessions count too. Both limits are on what begins: a ticket that runs may go past them.
 - **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
   For both waits, `pnpm loop watch` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
 - **Leave the lid open:** the laptop does not fall asleep by itself meanwhile, but a closed lid still puts it to sleep.
@@ -101,7 +103,7 @@ flowchart LR
 - **Notifications:** when a ticket is blocked, and when the run ends. A merged ticket sends none.
 
 The decisions: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md), [ADR 0026](../adr/0026-loop-floors-on-the-quota.md) and
-[ADR 0027](../adr/0027-loop-pauses-at-60-percent.md).
+[ADR 0029](../adr/0029-loop-strict-limits-on-the-quota.md).
 
 ## How it ends
 

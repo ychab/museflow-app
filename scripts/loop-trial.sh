@@ -80,10 +80,10 @@ sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state
     -e 's#command -v notify-send#false#' \
     -e "s#--exclude=refs/heads/wave/99 'refs/heads/wave/\*'#refs/heads/wave/99#" \
     -e "s#^trial_lock=.*#trial_lock=$trial/no-lock#" \
-    -e 's#}" claude -p#}" /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/scripts/loop.sh"
+    -e 's#\(}"\|timeout 2m\) claude -p#\1 /home/agent/fake/claude -p#' scripts/loop.sh >"$trial/scripts/loop.sh"
 chmod +x "$trial/scripts/loop.sh"
 # Not one real session, were a line above changed in the loop
-[[ $(grep -o '[^ ]*claude -p' "$trial/scripts/loop.sh") == /home/agent/fake/claude\ -p ]] ||
+[[ $(grep -o '[^ ]*claude -p' "$trial/scripts/loop.sh" | sort -u) == /home/agent/fake/claude\ -p ]] ||
     { echo "The fake Claude is not in place" >&2 && exit 1; }
 
 files() {
@@ -104,6 +104,13 @@ box run bash -c 'rm -rf ~/fake; mkdir -p ~/fake; cat >~/fake/claude; chmod +x ~/
 #!/usr/bin/env bash
 # Plays Claude: what it does depends on the ticket and on how often it was called for it
 set -euo pipefail
+# The probe of the quota: one figure, when a case asks for it
+if [[ $* == *--safe-mode* ]]; then
+    [[ -e ~/fake/probe ]] || exit 0
+    read -r share week reset <~/fake/probe && rm ~/fake/probe
+    echo '{"type":"rate_limit_event","rate_limit_info":{"unifiedWindows":{"five_hour":{"utilization":'"$share"',"resetsAt":'"$reset"'},"seven_day":{"utilization":'"$week"',"resetsAt":1000}}}}'
+    exit
+fi
 prompt=$2 flag=$3 uuid=$4
 id=$(git branch --show-current) && id=${id#ticket/} && id=${id::4}
 file=backlog/99-trial/$id-trial.md
@@ -112,25 +119,21 @@ transcript=~/.claude/projects/fake/$uuid.jsonl
 mkdir -p ~/.claude/projects/fake
 echo "$flag" >>~/fake/calls-$id
 call=$(wc -l <~/fake/calls-$id)
+[[ -e ~/fake/at-$id ]] || date +%s >~/fake/at-$id
 echo '{"message":{"id":"m'"$call"'","usage":{"output_tokens":200000}}}' >>"$transcript"
 answer() {
     # The share of the week, and the week
     local week=(0.11 1000) five='' reset
     case $id in
-        9911) week=(0.81 1000) ;;
-        9912) week=(0.86 1000) ;;
-        9913) week=(0.91 1000) ;;
-        9928) week=(0.50 1000) ;;
+        9911) week=(0.70 1000) ;;
+        9912) week=(0.79 1000) ;;
+        9913) week=(0.80 1000) ;;
         9929)
-            # One window for the whole ticket, which takes more than 10 points of it, and ends just above the floor
+            # One window for the whole ticket, which ends just above the floor, less than 10 points after its start
             [[ -e ~/fake/reset ]] || echo $(($(date +%s) + 120)) >~/fake/reset
             reset=$(<~/fake/reset)
-            five=',"five_hour":{"utilization":'$([[ $call == 1 ]] && echo 0.50 || echo 0.61)',"resetsAt":'$reset'}'
+            five=',"five_hour":{"utilization":'$([[ $call == 1 ]] && echo 0.65 || echo 0.71)',"resetsAt":'$reset'}'
             ;;
-        9930) [[ -e ~/fake/started ]] || date +%s >~/fake/started ;;
-        9915) week=(0.90 1000) ;;
-        9916) week=(0.05 2000) ;;
-        9918 | 9922 | 9923) week=(0.06 2000) ;;
         9921) week=(0.06 '"0 a[$(touch${IFS}.logs/loop-trial/evil)]"') ;;
     esac
     [[ $id == 9914 ]] ||
@@ -243,7 +246,7 @@ expect "a ticket written on the wave is merged" "done" "$(ticket_state 9909)"
 expect "with nothing left, it calls for the review of the wave" "/wave 99; " "$(told)"
 
 # One after the other
-all() { echo "-- all" >>"$trial/output.log" && loop all; }
+all() { echo "-- all" >>"$trial/output.log" && loop all "$@"; }
 # The tickets that the last `all` took
 order() { awk '/^-- all$/ { text = "" } /^== [0-9]+ ==$/ { text = text $2 " " } END { print text }' "$trial/output.log"; }
 patience() { box run cat "/home/agent/fake/patience-$1" 2>/dev/null; }
@@ -257,7 +260,10 @@ unblock_9916=${unblock_9905//9905/9916}
 # systemd-inhibit adds a line of its own
 expect "\`all\` is refused during a trial" "A trial of the loop runs: try later" "$(scripts/loop.sh all 2>&1 </dev/null 8>&- | head -n 1)"
 expect "the real loop does not see the tickets of the trial" "0" "$(scripts/loop.sh tree 8>&- | grep -c ' 99[0-9][0-9] ')"
-expect "a cap that is no number is refused" "refused" "$(loop all ten && echo ran || echo refused)"
+expect "anything else than a limit is refused" "refused" "$(loop all 5 && echo ran || echo refused)"
+for limit in '' 0 101 ten; do
+    expect "a limit of '$limit' is refused" "refused" "$(loop all --window-hourly $limit && echo ran || echo refused)"
+done
 new_tickets 9911 9912 9913 9914
 all &
 said=''
@@ -270,7 +276,7 @@ expect "the live screen says that a session waits for the limit" "yes" "$([[ $sa
 expect "the tree marks the running ticket" "yes" "$(grep -qE '^▶ .*9911 ' <<<"$("$trial/scripts/loop.sh" tree 8>&-)" && echo yes || echo no)"
 expect "a second \`all\` is refused" "\`pnpm loop all\` already runs" "$("$trial/scripts/loop.sh" all 2>&1 </dev/null 8>&- | head -n 1)"
 wait $! || true
-expect "tickets run one after the other, up to the cap" "9911 9912 9913 " "$(order)"
+expect "tickets run one after the other, up to the limit of the week" "9911 9912 9913 " "$(order)"
 expect "they are merged" "done done done" "$(ticket_state 9911) $(ticket_state 9912) $(ticket_state 9913)"
 expect "the next one is left, and said" "todo pnpm loop 9914; pnpm loop all; /wave 99; " "$(ticket_state 9914) $(told)"
 expect "their sessions wait for the limit" "1 19800000" "$(patience 9911)"
@@ -283,12 +289,12 @@ expect "a ticket that began goes first, and no figure of the quota stops them" "
 
 new_tickets 9916 9918
 all
-expect "a new week starts from nothing, and a blocked ticket stops no other" "9915 9916 9918 " "$(order)"
+expect "a blocked ticket stops no other" "9915 9916 9918 " "$(order)"
 expect "the blocked one is recalled at the end" "blocked $unblock_9916" "$(ticket_state 9916) $(told)"
 
 new_tickets 9919 9920
 expect "a ticket that stops stops them all" "stopped" "$(all && echo ended || echo stopped)"
-expect "it says how to go on" "9919 pnpm loop all 10; " "$(order)$(told)"
+expect "it says how to go on" "9919 pnpm loop all; " "$(order)$(told)"
 all
 expect "and they go on" "9919 9920 " "$(order)"
 
@@ -314,10 +320,6 @@ all
 wait $! || true
 expect "one merged meanwhile, or resumed after its last session, stops nothing" "9924 9925 9922 9926 done" "$(order)$(ticket_state 9926)"
 
-new_tickets 9927 9928 9931
-all
-expect "under 80% of the week, the cap stops nothing" "9927 9928 9931 " "$(order)"
-
 new_tickets 9929 9930
 all &
 said=''
@@ -328,11 +330,39 @@ for _ in {1..1200}; do
 done
 expect "the live screen says that \`all\` waits for the 5 hours" "yes" "$([[ $said == *"waits for the 5 hours"* ]] && echo yes || echo no)"
 wait $! || true
-started=$(box run cat /home/agent/fake/started) reset=$(box run cat /home/agent/fake/reset)
+started=$(box run cat /home/agent/fake/at-9930) reset=$(box run cat /home/agent/fake/reset)
 # From the box: digits only, as a text in `(( ))` could run a command here
 waited=no
 [[ ! "$started $reset" =~ ^[0-9]{1,11}\ [0-9]{1,11}$ ]] || ((started < reset)) || waited=yes
-expect "past 60% of the 5 hours, the next ticket waits for the reset" "yes done" "$waited $(ticket_state 9930)"
+expect "at 70% of the 5 hours or more, the next ticket waits for the reset" "yes done" "$waited $(ticket_state 9930)"
+
+# <5 hours> <week>: what the next launch reads before its first ticket, both resetting in 2 minutes
+quota_at() {
+    reset=$(($(date +%s) + 120))
+    box run bash -c "echo $1 $2 $reset >~/fake/probe" >/dev/null
+}
+# <ticket>: says whether it began, before or after the reset
+began() {
+    local at
+    at=$(box run cat "/home/agent/fake/at-$1" 2>/dev/null || true)
+    [[ $at =~ ^[0-9]{1,11}$ ]] || { echo "never" && return; }
+    ((at < reset)) && echo "before the reset" || echo "after the reset"
+}
+new_tickets 9932
+quota_at 0.74 0.11
+all
+expect "a launch past the limit of the 5 hours waits before its first ticket" "after the reset" "$(began 9932)"
+new_tickets 9933
+quota_at 0.74 0.11
+all --window-hourly=90
+expect "\`--window-hourly\` raises it" "before the reset" "$(began 9933)"
+new_tickets 9934
+quota_at 0.10 0.90
+all
+expect "a launch past the limit of the week stops before any ticket" "never" "$(began 9934)"
+quota_at 1 0.90
+all --window-hourly 100 --window-weekly 100
+expect "at 100% of the 5 hours, even the highest limit waits" "after the reset" "$(began 9934)"
 
 files() { new_ticket 9908; }
 commit_on "$wave" "docs(backlog): a last one"
