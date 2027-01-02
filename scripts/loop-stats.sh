@@ -6,7 +6,11 @@
 
 # <log>…: one JSON of facts for the sessions of a ticket
 session_facts() {
-    cat -- "$@" /dev/null | jq -cRn '
+    local log
+    # An empty line after each file: two sessions never pass for one launch. A missing file is a session that did not run
+    for log in "$@"; do
+        [[ ! -f $log ]] || { cat -- "$log" && echo; }
+    done | jq -cRn '
         def union: sort | reduce .[] as [$a, $b] ([];
             if length > 0 and $a <= .[-1][1] then .[-1][1] = ([.[-1][1], $b] | max) else . + [[$a, $b]] end);
         def length_of: map(.[1] - .[0]) | add // 0;
@@ -15,7 +19,7 @@ session_facts() {
         def at: [(.timestamp? // .written_at?) | strings | sub("\\.[0-9]+Z$"; "Z") | fromdate?][0];
         def command: gsub("<<-? *[\"\u0027]?(?<d>[A-Za-z_]+)[\"\u0027]?[\\s\\S]*?\\n\\k<d>"; "");
         # Where a command begins: a text that names one is not a run
-        def runs($what): test("(^|[;&|\\n(]) *(timeout \\S+ +)?(env )?([A-Z_]+=\\S* +)*pnpm (run )?" + $what);
+        def runs($what): test("(^|[;&|\\n(]) *((do|then) +)?(timeout \\S+ +)?(env )?([A-Z_]+=\\S* +)*pnpm (run )?" + $what);
         def kind:
             if runs("test($|[ \\n>|;&)])") then "full"
             elif runs("(test:|exec (vitest|playwright))") then "targeted"
@@ -25,10 +29,12 @@ session_facts() {
             gsub("\u001b\\[[0-9;]*m"; "")
             | [ (select(test("(Tests|Test Files) +[0-9]+ failed")) | "unit"),
                 (select(test("(^|\\n)([0-9]+[:-])? *[0-9]+ failed *(\\r?\\n|$)")) | "e2e"),
-                (select(test("ERROR: Coverage for")) | "coverage") ]
+                # A `grep` may drop the error and keep the table: a total under 100
+                (select(test("ERROR: Coverage for|All files +\\|( +100 +\\|)* +[0-9]{1,2}(\\.[0-9]+)? +\\|")) | "coverage") ]
             | if length > 0 then .
               # Coverage runs once the tests passed, and prints its errors after its table: the end of the table alone is a pass
               else null end;
+        def failed: test("(^|\\n)test( exit)?[=: ]+[1-9]");
         def green: test("All files +\\||-{10,}\\|-{5,}\\|") or test("(^|\\n)test( exit)?[=: ]+0(\\n|$)");
         def model: if type != "string" then "other" elif test("opus") then "opus" elif test("sonnet") then "sonnet" else "other" end;
 
@@ -37,15 +43,18 @@ session_facts() {
             if .first == null then . else
                 .spans += [[.first, .last]]
                 | (if .waiting != null then .waits += [[.waiting, .last]] else . end)
+                # A run that a kill cut has no result: it counts, up to the last line
+                | reduce (.calls[]) as $call (.; .[$call.kind] += [[$call.from, .last]]
+                    | if $call.kind == "full" then .red.unknown += 1 else . end)
                 | if .result == null then .cut = true else
-                    reduce (.result.modelUsage? // {} | objects | to_entries[]) as $m (.;
-                        .cost[$m.key | model] += ($m.value.costUSD? | numbers // 0)) end
+                    # Cumulative over the session, its resumes included: the last one replaces the others
+                    .sessions[.result.session_id | tostring] = (.result.modelUsage? // {} | objects) end
             end
             | .first = null | .last = null | .waiting = null | .result = null | .calls = {} | .agents = {};
 
         reduce inputs as $line (
             {spans: [], waits: [], full: [], targeted: [], reviewers: [], red: {unit: 0, e2e: 0, coverage: 0, unknown: 0},
-             cost: {}, cut: false, logs: 0, first: null, last: null, waiting: null, result: null, calls: {}, agents: {}};
+             sessions: {}, cut: false, logs: 0, first: null, last: null, waiting: null, result: null, calls: {}, agents: {}};
             if $line == "" then close else
                 ([$line | fromjson? | objects][0]) as $l
                 | if $l == null then . else
@@ -78,7 +87,7 @@ session_facts() {
                                     ($done.content | if type == "array" then map(.text? // "") | join("\n") else tostring end) as $out
                                     | ($out | verdict) as $broke
                                     | if $broke then reduce $broke[] as $k (.; .red[$k] += 1)
-                                      elif $out | green then . else .red.unknown += 1 end
+                                      elif ($out | green and (failed | not)) then . else .red.unknown += 1 end
                                   end
                               end)
                       else . end
@@ -86,7 +95,8 @@ session_facts() {
             end)
         | close
         | (.waits | union) as $waits
-        | {logs, cut, cost, red, waits: $waits,
+        | (reduce (.sessions[] | to_entries[]) as $m ({}; .[$m.key | model] += ($m.value.costUSD? | numbers // 0))) as $cost
+        | {logs, cut, cost: $cost, red, waits: $waits,
            wait: ($waits | length_of),
            full_runs: (.full | length), full: (.full | outside($waits)),
            targeted_runs: (.targeted | length), targeted: (.targeted | outside($waits)),
@@ -137,8 +147,8 @@ findings() {
 # Reads one JSON per ticket
 tables() {
     jq -rs '
-        def lasted: if . == null then "?" elif . < 60 then "\(floor) s" elif . < 3600 then "\(. / 60 | round) min"
-            else (. / 60 | round) as $m | "\($m / 60 | floor) h \($m % 60 | if . < 10 then "0\(.)" else . end)" end;
+        def lasted: if . == null then "?" elif . < 60 then "\(floor) s" elif . < 3600 then "\(. / 60 | floor) min"
+            else (. / 60 | floor) as $m | "\($m / 60 | floor) h \($m % 60 | if . < 10 then "0\(.)" else . end)" end;
         def money: if . == null then "?" else (. * 100 | round) as $c
             | "\($c / 100 | floor).\($c % 100 | if . < 10 then "0\(.)" else . end)" end;
         def median: map(select(. != null)) | sort
@@ -155,7 +165,9 @@ tables() {
             | .cut_steps = (.steps | map(select(.to == null) | .step))
             | .took = ($names | map(. as $n | [$ended[] | select(.step == $n) | .took] | if length == 0 then null else add end))
             | .total = (.took | map(select(. != null)) | if length == 0 then null else add end)
-            | .untouched = (if (.steps | length) > 0 then "-" else "?" end)) as $tickets
+            | .untouched = (if (.steps | length) > 0 then "-" else "?" end)
+            # A total that a kill cut is only a floor: not one for the median
+            | .whole = (if (.cut_steps | length) == 0 then .total else null end)) as $tickets
         | ($tickets | map(select(.logs == 1))) as $logged
         | ($tickets | length > 1) as $several
 
@@ -164,12 +176,13 @@ tables() {
           (["ticket", "prepare", "implement", "gates", "review", "again", "merge", "block", "total", "wait"] | row($w)),
           ($tickets[] | . as $t
             | [.id] + [range($names | length) as $i
-                | (if $t.cut_steps | index($names[$i]) then "≥ " else "" end) + ($t.took[$i] | if . == null then $t.untouched else lasted end)]
+                | ($t.cut_steps | index($names[$i]) != null) as $cut
+                | $t.took[$i] | if . == null then (if $cut then "≥ ?" else $t.untouched end) else (if $cut then "≥ " else "" end) + lasted end]
               + [(if ($t.cut_steps | length) > 0 then "≥ " else "" end) + ($t.total | lasted),
                  (if $t.logs != 1 then "?" elif $t.wait == 0 then "-" else $t.wait | lasted end)]
             | row($w)),
           (select($several) | ["median"] + [range($names | length) as $i | [$tickets[].took[$i]] | median | if . == null then "-" else lasted end]
-              + [([$tickets[].total] | median | lasted), ([$logged[].wait] | median | if . == 0 then "-" else lasted end)] | row($w)),
+              + [([$tickets[].whole] | median | lasted), ([$logged[].wait] | median | if . == 0 then "-" else lasted end)] | row($w)),
 
           "", "Inside the sessions (full tests: the whole command that ran them)",
           ([8, 18, 18, 11, 9, 13, 5, 5, 3] as $w
@@ -222,7 +235,7 @@ stats() {
 
     [[ -n $1 ]] || return 0
     printf '\nFindings (## Review)\n'
-    found=$(findings "$1")
+    found=$(findings "$1") || found=''
     [[ -n $found ]] || { echo "unknown: no table to read" && return; }
     printf '%-44s %7s %8s %5s\n%s\n' reviewer blocker warning info "$found"
 }

@@ -31,7 +31,7 @@ has no such logs, hence `owner_only`.
 
 Traps met by the first reading:
 - A wait for the quota lasts hours, inside a step or a session: told apart, never counted as work.
-- A resumed session appends to the same log, and its `result` cost is cumulative per launch.
+- A resumed session appends to the same log, and its `result` cost is cumulative over the session.
 - A test command piped to `tail` hides its exit code: red is read in the output.
 - The tables of `## Review` differ from a ticket to the next: a figure that can't be read is shown as unknown, never as zero.
 - A log comes from the box: untrusted, as in `loop.sh` (`plain`, no text inside `(( ))`).

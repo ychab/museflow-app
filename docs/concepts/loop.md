@@ -171,7 +171,22 @@ and no ticket is written before your go. The decision: [ADR 0023](../adr/0023-wa
 
 ## Where the time goes
 
-`pnpm loop stats` reads the logs of the tickets and prints, ticket by ticket with the medians:
+`pnpm loop stats` reads the logs of the tickets and prints three tables, ticket by ticket with the medians. One line of
+each, with made-up figures:
+
+```text
+ticket      prepare implement    gates  review   again   merge   block    total     wait
+0042           10 s    14 min    2 min  18 min   3 min    12 s       -   37 min        -
+
+ticket          full tests          targeted  reviewers     rest    red: unit  e2e  cov  ?
+0042             6 × 15 min         4 × 2 min      1 min   12 min            1    0    1  2
+
+ticket       sonnet     opus    total
+0042           2.10     2.90     5.00
+```
+
+`6 × 15 min` is six runs, 15 minutes in all. `again` is the gates after the review, `block` the step of a blocked ticket,
+`cov` the coverage.
 
 - **the time of each step**, as noted for `watch`: a ticket that ran before it shows `?`;
 - **inside the sessions**: the full `pnpm test`, the targeted runs, the reviewers (in parallel, so the time they cover, not
@@ -184,10 +199,10 @@ spends nothing.
 
 Read with care:
 
-- **The time of the full tests is that of the whole command** that ran them, which often runs `check` and `build` first. The
-  number of runs is exact.
+- **A full run is a command that holds `pnpm test`.** Its time is that of the whole command, which often runs `check` and
+  `build` first. It counts once if it loops, and counts even if it failed before reaching the tests.
 - **`?` is never zero.** A red run may go unseen when the command cut its output: it is counted under `?`.
-- **`≥`** marks a figure that a kill left incomplete.
+- **`≥`** marks a figure left incomplete by a session that was killed or ended without an answer.
 
 ## What it used
 
