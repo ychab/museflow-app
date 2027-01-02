@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { expect, test } from "vitest";
 
 import { GenreTag, Locale, MoodTag } from "../../src/api/generated/museflow.schemas.ts";
@@ -61,13 +59,4 @@ test.each(languages)("$language names every genre and every mood the API knows",
   ];
 
   expect(expected.filter((key) => !(key in texts))).toEqual([]);
-});
-
-test("each colour of a playlist's band is named after a genre of the API", () => {
-  const styles = readFileSync("src/styles.css", "utf8");
-
-  const named = [...styles.matchAll(/\.band\[data-genre="([^"]+)"\]/g)].map(([, genre]) => genre);
-
-  expect(named).not.toHaveLength(0);
-  expect(Object.values(GenreTag)).toEqual(expect.arrayContaining(named));
 });

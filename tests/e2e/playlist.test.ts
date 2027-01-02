@@ -64,4 +64,15 @@ test("a user asks for a playlist, reloads while it is made, and reads it", async
         .evaluateAll((images) => (images as HTMLImageElement[]).filter((image) => image.naturalWidth > 0).length),
     )
     .toBeGreaterThan(1);
+  // The colour of the band is all that says the genre: its style is read, then again for the same playlist without one.
+  const band = page.getByRole("banner");
+  const colour = () => band.evaluate((header) => getComputedStyle(header).backgroundColor);
+  const ofItsGenre = await colour();
+  await page.route("**/api/v1/playlists/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...((await response.json()) as object), dominant_genre: null } });
+  });
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Night Harbour" })).toBeVisible();
+  expect(await colour()).not.toBe(ofItsGenre);
 });

@@ -1,8 +1,14 @@
-import { fireEvent, screen } from "@testing-library/react";
-import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test } from "vitest";
+import { readFileSync } from "node:fs";
 
-import type { PlaylistResponse, PlaylistTrackResponse } from "../../src/api/generated/museflow.schemas.ts";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { HttpResponse, http as mock } from "msw";
+import { beforeEach, expect, test, vi } from "vitest";
+
+import {
+  GenreTag,
+  type PlaylistResponse,
+  type PlaylistTrackResponse,
+} from "../../src/api/generated/museflow.schemas.ts";
 import { openSession } from "../../src/api/session.ts";
 import { i18n } from "../../src/i18n/i18n.ts";
 import { createQueryClient } from "../../src/queryClient.ts";
@@ -71,20 +77,71 @@ test("a playlist counts what is left to rate, and shows each score and cover at 
   openApp(ADDRESS);
 
   expect(await screen.findByText("2 tracks · 1 to rate")).toBeVisible();
-  expect(screen.getByText("Rated 8 out of 10")).toBeInTheDocument();
   // The large one for the playlist, the small one for its track; the second track has none.
   await expect.poll(covers).toEqual([LARGE, SMALL]);
+  const [first, second] = within(screen.getByRole("main")).getAllByRole("listitem");
+  expect(first).toHaveTextContent("Glass Meridian");
+  expect(first).toHaveTextContent("Aurora Pines, Lumen Atlas");
+  expect(first).toHaveTextContent("to rate");
+  // The small image is in the first row: as there are only two images, the second row has none.
+  expect(first).toContainElement(screen.getAllByRole("presentation")[1] ?? null);
+  expect(second).toHaveTextContent("Longitude");
+  expect(second).toHaveTextContent("Rated 8 out of 10");
 });
 
-test("a playlist all rated, and made without a reason, says so and offers none", async () => {
-  serve(defineFixture("playlistGet", playlist({ reasoning: null, tracks: [track("Longitude", "two", 0)] })));
+test("a playlist all rated says so, a score of 0 counting as a rating", async () => {
+  serve(defineFixture("playlistGet", playlist({ tracks: [track("Longitude", "two", 0)] })));
   serve(defineFixture("trackCoverList", { provider: "spotify", covers: { one: null, two: null } }));
 
   openApp(ADDRESS);
 
   expect(await screen.findByText("1 track · all rated")).toBeVisible();
   expect(screen.getByText("Rated 0 out of 10")).toBeInTheDocument();
+});
+
+test("a playlist made without a reason offers none", async () => {
+  serve(defineFixture("playlistGet", playlist({ reasoning: null, tracks: [track("Longitude", "two")] })));
+  serve(defineFixture("trackCoverList", { provider: "spotify", covers: { one: null, two: null } }));
+
+  openApp(ADDRESS);
+
+  expect(await screen.findByText("Longitude")).toBeVisible();
   expect(screen.queryByText("Why these tracks?")).not.toBeInTheDocument();
+});
+
+test("the screen says that it loads until the playlist is there", async () => {
+  const answer = deferred();
+  server.use(
+    mock.get(`${API}/playlists/:id`, async () => {
+      await answer.promise;
+      return HttpResponse.json(playlist({ cover_provider_id: null }));
+    }),
+  );
+  openApp(ADDRESS);
+  expect(await screen.findByRole("status", { name: "Loading" })).toBeVisible();
+
+  answer.resolve();
+
+  expect(await title()).toBeVisible();
+  expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+});
+
+test("everything the AI and the provider wrote is shown as text only", async () => {
+  const written = "<img src=x onerror=alert(1)>";
+  const hostile = { ...track(written, "one"), artists: [written], provider_links: [] };
+  serve(
+    defineFixture(
+      "playlistGet",
+      playlist({ title: written, reasoning: written, cover_provider_id: null, tracks: [hostile] }),
+    ),
+  );
+
+  openApp(ADDRESS);
+
+  expect(await screen.findByRole("heading", { level: 1, name: written })).toBeVisible();
+  // The title, the name, the artist and the reason.
+  expect(screen.getAllByText(written)).toHaveLength(4);
+  expect(covers()).toEqual([]);
 });
 
 test("a playlist without a cover shows a plain square in its place", async () => {
@@ -160,8 +217,8 @@ test("covers that do not come leave the list as it is", async () => {
 
   expect(await screen.findByText("Glass Meridian")).toBeVisible();
   await expect.poll(() => isAsked).toBe(true);
-  // The reading has failed for good, its retries included.
-  await expect.poll(() => queryClient.isFetching(), { timeout: 4000 }).toBe(0);
+  // The reading of the covers has ended, in failure.
+  await expect.poll(() => queryClient.isFetching()).toBe(0);
   expect(screen.getByText("Glass Meridian")).toBeVisible();
   expect(covers()).toEqual([]);
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -182,6 +239,27 @@ test("a cover the API had no time to read is asked for again", async () => {
   openApp(ADDRESS);
 
   await expect.poll(covers, { timeout: 4000 }).toEqual([LARGE, SMALL]);
+});
+
+test("a cover that never comes is asked for a few times, then its square stays", async () => {
+  // The test moves the clock itself, as minutes on the screen would.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  let asked = 0;
+  server.use(
+    mock.get(`${API}/tracks/covers`, () => {
+      asked += 1;
+      return HttpResponse.json({ provider: "spotify", covers: {} });
+    }),
+  );
+  serve(defineFixture("playlistGet", playlist({ tracks: [track("Glass Meridian", "one")] })));
+  openApp(ADDRESS);
+  await expect.poll(() => asked).toBe(1);
+
+  await vi.advanceTimersByTimeAsync(60_000);
+
+  expect(asked).toBe(4);
+  expect(covers()).toEqual([]);
+  vi.useRealTimers();
 });
 
 test("a long playlist asks for the covers the API gives in one call", async () => {
@@ -264,4 +342,13 @@ test("a playlist that cannot be read says so, and is read again on demand", asyn
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
   expect(await title()).toBeVisible();
+});
+
+test("each colour of the band is named after a genre of the API: a misspelt one would leave the band neutral", () => {
+  const styles = readFileSync("src/styles.css", "utf8");
+
+  const named = [...styles.matchAll(/\.band\[data-genre="([^"]+)"\]/g)].map(([, genre]) => genre);
+
+  expect(named).not.toHaveLength(0);
+  expect(Object.values(GenreTag)).toEqual(expect.arrayContaining(named));
 });
