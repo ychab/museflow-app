@@ -12,3 +12,8 @@ skills:
 allowBuilds:
   # Its script only swaps a launcher for the native binary, to start faster. orval works without it.
   esbuild: false
+
+overrides:
+  # orval pins 4.3.2, which has a denial of service advisory (GHSA-2xrw-5p2q-h55j). Remove once orval asks for 4.3.3
+  # or later.
+  "js-yaml@4.3.2": 4.3.3
