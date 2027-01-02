@@ -2,7 +2,7 @@
 id: "0097"
 title: "Loop stats"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: true
 depends_on: ["0096"]
 decisions: []

@@ -74,7 +74,7 @@ rm -rf "$trial"
 mkdir -p "$trial/state" "$trial/scripts"
 # No notification: the owner would take its tickets for real ones that wait for him.
 # It sees no wave but its own: `all` would take the real tickets that are ready
-cp scripts/loop-box.sh scripts/loop-prompt.md scripts/loop-watch.sh scripts/loop-tree.sh "$trial/scripts/"
+cp scripts/loop-box.sh scripts/loop-prompt.md scripts/loop-watch.sh scripts/loop-tree.sh scripts/loop-stats.sh "$trial/scripts/"
 trap clean EXIT
 sed -e 's#^main=.*#main=refs/heads/loop-trial#' -e "s#^logs=.*#logs=$trial/state#" \
     -e 's#command -v notify-send#false#' \
@@ -369,5 +369,15 @@ commit_on "$wave" "docs(backlog): a last one"
 
 expect "a wave with a planted git hook is refused" "refused" "$(loop 9908 && echo accepted || echo refused)"
 expect "and does not move here" "todo" "$(ticket_state 9908)"
+
+# The logs of the cases above, one cut in the middle of a line and one gone
+printf '{"type":"assistant","timestamp":"2027-01-01T10:00:00.000Z"}\n{"type":"res' >"$trial/state/9901/review.jsonl"
+rm -f "$trial/state/9902/implement.jsonl"
+shown=$("$trial/scripts/loop.sh" stats 2>&1 8>&-) || shown="failed: $shown"
+# Its time by step, its work and its cost: a row in each table
+expect "the stats show a ticket whose log is cut, and one whose log is gone" "3 3" \
+    "$(grep -c '^9901 ' <<<"$shown") $(grep -c '^9902 ' <<<"$shown")"
+expect "the stats of a ticket without a table of findings say so" "unknown: no table to read" \
+    "$("$trial/scripts/loop.sh" stats 9901 2>&1 8>&- | tail -n 1)"
 
 [[ -z $failed ]] || { echo "Read $trial/output.log" && exit 1; }
