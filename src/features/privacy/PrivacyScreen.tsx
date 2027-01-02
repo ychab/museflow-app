@@ -8,7 +8,8 @@ import { Screen } from "../../ui/Screen.tsx";
 
 const ESSENTIALS = ["ai", "kept", "readers", "leave"] as const;
 
-const DETAILS: { title: ParseKeys; paragraphs: ParseKeys[] }[] = [
+// Checked as keys, and typed as these ones only: `<Trans>` is too complex for the compiler with every key of the app.
+const DETAILS = [
   {
     title: "privacy.kept.title",
     paragraphs: [
@@ -42,7 +43,7 @@ const DETAILS: { title: ParseKeys; paragraphs: ParseKeys[] }[] = [
     ],
   },
   { title: "privacy.question.title", paragraphs: ["privacy.question.text"] },
-];
+] as const satisfies readonly { title: ParseKeys; paragraphs: readonly ParseKeys[] }[];
 
 /**
  * "Your data": what the app keeps and sends. The facts are those of the backend's privacy page, which stays the

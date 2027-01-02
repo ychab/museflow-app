@@ -21,7 +21,7 @@ screen with the four entries. The first journey, from Spotify to a first playlis
   and Profile. A build that stopped says why, and goes on. The Profile entry then opens the portrait of the default
   profile.
 - **[The playlist](playlist.md)**, at `/playlists/new`: a wish, a direction and a number of tracks, then the making,
-  followed on its screen and on Discover. The screen of the playlist itself is still to come.
+  followed on its screen and on Discover, then its tracks and their reason at `/playlists/:id`.
 - **Your data**, at `/privacy`, logged in or not: what is kept, what an AI receives, who can read it, and how to have the
   account deleted ([its rules](your-data.md)). The registration says that an AI will read the history, and leads there.
 - **Behind the login**, four entries: Discover, Rate, Profile and Account, in a bar at the bottom on a phone, in a column

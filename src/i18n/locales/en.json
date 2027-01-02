@@ -656,6 +656,17 @@
       "title": "Your playlist was not created",
       "startAgain": "Start again",
       "retryAt": "You can start again on {{date}} at {{time}}."
+    },
+    "screen": {
+      "tracks_one": "{{count, number}} track",
+      "tracks_other": "{{count, number}} tracks",
+      "left_one": "{{count, number}} to rate",
+      "left_other": "{{count, number}} to rate",
+      "allRated": "all rated",
+      "open": "Open in Spotify",
+      "why": "Why these tracks?",
+      "toRate": "to rate",
+      "rated": "Rated {{score, number}} out of 10"
     }
   }
 }

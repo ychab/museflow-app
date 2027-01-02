@@ -10,7 +10,7 @@ type Job = { kind: string };
 const running = (job: Job) =>
   job.kind === "playlist_discovery_create" ? { ...job, status: "running", result: null, error: null } : job;
 
-test("a user asks for a playlist, reloads while it is made, and gets to it", async ({ page }) => {
+test("a user asks for a playlist, reloads while it is made, and reads it", async ({ page }) => {
   // Three jobs of the stack, an import, a build and a playlist, do not fit in the default time.
   test.setTimeout(180_000);
   const account = await createAccount();
@@ -51,4 +51,17 @@ test("a user asks for a playlist, reloads while it is made, and gets to it", asy
   await page.unroute("**/api/v1/jobs**");
   await page.getByRole("link", { name: "Open the playlist" }).click({ timeout: 60_000 });
   await expect(page).toHaveURL(/\/playlists\/[\da-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Night Harbour" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Glass Meridian" })).toContainText("to rate");
+  await expect(page.getByRole("link", { name: /Open in Spotify/ })).toHaveAttribute("href", /^https:\/\/open\.spotify/);
+  await page.getByText("Why these tracks?").click();
+  await expect(page.getByText(/warm, nocturnal sounds/)).toBeVisible();
+  // The covers come after the list, and the policy lets them in.
+  await expect
+    .poll(() =>
+      page
+        .locator("img")
+        .evaluateAll((images) => (images as HTMLImageElement[]).filter((image) => image.naturalWidth > 0).length),
+    )
+    .toBeGreaterThan(1);
 });

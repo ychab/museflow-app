@@ -662,6 +662,19 @@
       "title": "Tu playlist no se ha creado",
       "startAgain": "Empezar de nuevo",
       "retryAt": "Podrás empezar de nuevo el {{date}} a las {{time}}."
+    },
+    "screen": {
+      "tracks_one": "{{count, number}} canción",
+      "tracks_many": "{{count, number}} canciones",
+      "tracks_other": "{{count, number}} canciones",
+      "left_one": "{{count, number}} por valorar",
+      "left_many": "{{count, number}} por valorar",
+      "left_other": "{{count, number}} por valorar",
+      "allRated": "todo valorado",
+      "open": "Abrir en Spotify",
+      "why": "¿Por qué estas canciones?",
+      "toRate": "por valorar",
+      "rated": "Valorada con un {{score, number}} sobre 10"
     }
   }
 }

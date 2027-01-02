@@ -2,7 +2,7 @@
 id: "0055"
 title: "The playlist"
 epic: 01-walking-skeleton
-status: in_progress
+status: review
 owner_only: false
 depends_on: ["0054"]
 decisions: []

@@ -10,7 +10,8 @@ export function securityHeaders(apiUrl: string): Record<string, string> {
     "script-src": "'self'",
     "style-src": "'self'",
     "font-src": "'self'",
-    "img-src": "'self'",
+    // The album covers, on the server of the images of Spotify and no other.
+    "img-src": "'self' https://i.scdn.co",
     "connect-src": new URL(apiUrl).origin,
     "base-uri": "'none'",
     "form-action": "'none'",

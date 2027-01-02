@@ -34,6 +34,7 @@ Changed with the commits of the tickets (ADR 0022). Read this first to know wher
   0051, a running job followed on Discover, and the mark of its end;
   0052, the build of the taste profile;
   0053, the taste profile read on Profile;
-  0054, a discovery playlist asked for and followed until ready
+  0054, a discovery playlist asked for and followed until ready;
+  0055, the screen of the playlist: its tracks, their reason and the way to Spotify
 - **Backend:** two requests to open, 31, a history upload longer than the token lasts, and 32, moods among the genres (`backlog/backend-requests.md`)
-- **Next:** wave 1, the walking skeleton: 15 tickets, 0055 to 0062, 0064 to 0068, 0070 and 0018, for the loop. Parallel tickets are 0040, later
+- **Next:** wave 1, the walking skeleton: 14 tickets, 0056 to 0062, 0064 to 0068, 0070 and 0018, for the loop. Parallel tickets are 0040, later
