@@ -33,8 +33,9 @@ review included, while the `review` skill read in the box is the one of the wave
 
 | | Full test runs | Time in them | Total time of a ticket | Red gates of the script |
 |---|---|---|---|---|
-| Before, 2027-01-02 (up to 0061, unfinished) | 5 | 10 min | 39 min | to count |
+| Before, 2027-01-02 (up to 0061, unfinished) | 5 | 10 min | 39 min | 2 (0052, 0055, both `pnpm test`) |
 | After | to fill after a few tickets | | | |
 
-Red gates of the script before: `events.tsv` does not record them; to count in the transcripts of the box, once it is free.
-Still to try: a targeted e2e run in the box, which must leave nothing running.
+Red gates of the script are not in `events.tsv`: they were read from the transcripts of the box, as the messages that
+start with "The gates of the loop are red", over the 24 tickets from 0020 to 0061.
+A targeted e2e run works in the box (one file, 6 tests, 17 s), and `pnpm qa:down` leaves no container nor process.
