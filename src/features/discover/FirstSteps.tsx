@@ -56,8 +56,6 @@ export function FirstSteps({ job, hasHistory, build, playlist: asked, failedPlay
   const made = asked?.result;
   // One block of failure at a time: those of the history and of the profile come first.
   const notMade = asked?.status === "failed" && !failed && profile.state !== "stopped" ? asked : null;
-  // The screen of 0055: until then, the app says that the page does not exist.
-  const madeAddress: string = `/playlists/${made?.playlist_id}`;
   // Done with nothing in it: said, or the first step would come back as if nothing had been sent.
   const isEmpty = !hasHistory && job?.status === "done" && job.result?.unique_track_ids === 0;
   // An end is announced only to who saw the job under way: the others read it as they read the screen.
@@ -164,7 +162,8 @@ export function FirstSteps({ job, hasHistory, build, playlist: asked, failedPlay
                 ) : step === "playlist" && made ? (
                   // The title comes from the AI: shown as text only.
                   <Link
-                    to={madeAddress}
+                    to="/playlists/$playlistId"
+                    params={{ playlistId: made.playlist_id }}
                     className="flex min-h-11 items-center underline underline-offset-4 wrap-anywhere"
                   >
                     {t("discover.ready.open", { title: made.title })}

@@ -41,8 +41,6 @@ function Made({ job, step, back }: Props) {
   const words = usePlaylistWords(step);
   const { status, result, error } = job;
   const isRunning = status === "pending" || status === "running";
-  // The screen of 0055: until then, the app says that the page does not exist.
-  const playlist: string = `/playlists/${result?.playlist_id}`;
   // The title comes from the AI: shown as text only.
   const title = result?.title ?? t(isRunning ? "playlist.making.title" : "playlist.failed.title");
 
@@ -72,7 +70,11 @@ function Made({ job, step, back }: Props) {
           </span>
           <p className="text-center text-pretty text-soft">{t("playlist.made.text", { count: result.tracks_count })}</p>
           <div className="mt-auto md:mt-0">
-            <Link to={playlist} className={buttonStyle("main")}>
+            <Link
+              to="/playlists/$playlistId"
+              params={{ playlistId: result.playlist_id }}
+              className={buttonStyle("main")}
+            >
               {t("playlist.made.open")}
             </Link>
           </div>

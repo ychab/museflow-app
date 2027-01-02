@@ -34,7 +34,7 @@ export default defineConfig({
             { label: "Your data", slug: "product/your-data" },
             { label: "Import the history", slug: "product/import" },
             { label: "Build the profile", slug: "product/profile" },
-            { label: "Ask for a playlist", slug: "product/playlist" },
+            { label: "The playlist", slug: "product/playlist" },
           ],
         },
         {

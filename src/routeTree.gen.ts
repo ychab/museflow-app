@@ -24,6 +24,7 @@ import { Route as RegisterSentRouteImport } from './routes/register.sent'
 import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
 import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
 import { Route as AppImportRequestRouteImport } from './routes/_app.import.request'
+import { Route as AppPlaylistsPlaylistIdRouteImport } from './routes/_app.playlists.$playlistId'
 import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
 import { Route as AppProfileBuildRouteImport } from './routes/_app.profile.build'
 import { Route as AppPlaylistsNewIndexRouteImport } from './routes/_app.playlists.new.index'
@@ -103,6 +104,11 @@ const AppImportRequestRoute = AppImportRequestRouteImport.update({
   path: '/import/request',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlaylistsPlaylistIdRoute = AppPlaylistsPlaylistIdRouteImport.update({
+  id: '/playlists/$playlistId',
+  path: '/playlists/$playlistId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
   id: '/profile/',
   path: '/profile/',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
   '/profile/build': typeof AppProfileBuildRoute
   '/import/': typeof AppImportIndexRoute
   '/profile/': typeof AppProfileIndexRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
   '/import/request': typeof AppImportRequestRoute
+  '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
   '/profile/build': typeof AppProfileBuildRoute
   '/import': typeof AppImportIndexRoute
   '/profile': typeof AppProfileIndexRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
   '/_app/import/request': typeof AppImportRequestRoute
+  '/_app/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
   '/_app/profile/build': typeof AppProfileBuildRoute
   '/_app/import/': typeof AppImportIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/import/request'
+    | '/playlists/$playlistId'
     | '/profile/build'
     | '/import/'
     | '/profile/'
@@ -220,6 +230,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/register'
     | '/import/request'
+    | '/playlists/$playlistId'
     | '/profile/build'
     | '/import'
     | '/profile'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/privacy/'
     | '/register/'
     | '/_app/import/request'
+    | '/_app/playlists/$playlistId'
     | '/_app/profile/build'
     | '/_app/import/'
     | '/_app/profile/'
@@ -366,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppImportRequestRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/playlists/$playlistId': {
+      id: '/_app/playlists/$playlistId'
+      path: '/playlists/$playlistId'
+      fullPath: '/playlists/$playlistId'
+      preLoaderRoute: typeof AppPlaylistsPlaylistIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/profile/': {
       id: '/_app/profile/'
       path: '/profile'
@@ -403,6 +422,7 @@ interface AppRouteChildren {
   AppRateRoute: typeof AppRateRoute
   AppIndexRoute: typeof AppIndexRoute
   AppImportRequestRoute: typeof AppImportRequestRoute
+  AppPlaylistsPlaylistIdRoute: typeof AppPlaylistsPlaylistIdRoute
   AppProfileBuildRoute: typeof AppProfileBuildRoute
   AppImportIndexRoute: typeof AppImportIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
@@ -416,6 +436,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppRateRoute: AppRateRoute,
   AppIndexRoute: AppIndexRoute,
   AppImportRequestRoute: AppImportRequestRoute,
+  AppPlaylistsPlaylistIdRoute: AppPlaylistsPlaylistIdRoute,
   AppProfileBuildRoute: AppProfileBuildRoute,
   AppImportIndexRoute: AppImportIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,

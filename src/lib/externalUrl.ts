@@ -8,3 +8,8 @@ export function isOpenable(address: string): boolean {
   const { protocol, hostname } = new URL(address);
   return protocol === "https:" || (protocol === "http:" && ["127.0.0.1", "localhost"].includes(hostname));
 }
+
+/** Says whether an address of a link is one over HTTPS: the only ones a link of the API may lead to. */
+export function isHttps(address: string): boolean {
+  return URL.canParse(address) && new URL(address).protocol === "https:";
+}

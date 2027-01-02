@@ -662,6 +662,23 @@
       "title": "Votre playlist n'a pas été créée",
       "startAgain": "Recommencer",
       "retryAt": "Vous pourrez recommencer le {{date}} à {{time}}."
+    },
+    "screen": {
+      "tracks_one": "{{count, number}} titre",
+      "tracks_many": "{{count, number}} titres",
+      "tracks_other": "{{count, number}} titres",
+      "left_one": "{{count, number}} à noter",
+      "left_many": "{{count, number}} à noter",
+      "left_other": "{{count, number}} à noter",
+      "allRated": "tout est noté",
+      "open": "Ouvrir dans Spotify",
+      "empty": {
+        "title": "Aucun titre dans cette playlist",
+        "text": "Ses titres s'affichent ici, chacun à noter. Demandez une autre playlist pour en avoir."
+      },
+      "why": "Pourquoi ces titres ?",
+      "toRate": "à noter",
+      "rated": "Noté {{score, number}} sur 10"
     }
   }
 }

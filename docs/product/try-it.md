@@ -111,7 +111,12 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Type a wish, press a direction twice | no direction chosen, and "Without a direction, the playlist only follows your wish." |
 | `docker stop museflow-e2e-worker-interactive-1`, then "Create the playlist" | "We are putting your playlist together", "Waiting to start", a bar with no end; the same after a reload |
 | "Back to Discover" | the third step says "Waiting to start", with "Follow it", which leads back; no button to ask for another |
-| `docker start museflow-e2e-worker-interactive-1`, and stay on the screen of the playlist | within seconds (the fake AI is quick), the title of the playlist, the number of its tracks and "Open the playlist", which says "This page does not exist": the screen is not built yet; a dot on Discover |
+| `docker start museflow-e2e-worker-interactive-1`, and stay on the screen of the playlist | within seconds (the fake AI is quick), the title of the playlist, the number of its tracks and "Open the playlist"; a dot on Discover |
+| "Open the playlist" | the title on a band of colour, "… tracks · … to rate", "Open in Spotify", and ten tracks marked "to rate"; Discover still marked. The covers stay plain squares: the stack's fake Spotify has no real image, and the app refuses its address (F12 says so) |
+| "Why these tracks?" | the reason of the AI unfolds, then folds again |
+| Reload, then narrow the window to a phone, and switch the device between light and dark | the same playlist; the band stays dark, its text readable |
+| "Open in Spotify" | a new tab on `open.spotify.com`: the real site, which does not know this fictional playlist |
+| Open `/playlists/00000000-0000-0000-0000-000000000000` | "This page does not exist" |
 | Go to Discover | "Open “…”" in the third step, and "New playlist" |
 | As `grace@example.com`, open `/playlists/new` | the button disabled, with "Your AI budget is used up" and the renewal day under it |
 | Open `/playlists/new/abc` | "This page does not exist" |
@@ -146,4 +151,4 @@ You log in with your own MuseFlow account. The app never starts, stops nor fills
 | Logged in with two tabs on `/account`, change the value of `museflow.refreshToken` (F12, Application), then reload one | both say the session has ended, and a login leads back to `/account` |
 
 The history to import is the fictional one of the backend, `.e2e/museflow/e2e/assets/streaming-history.zip`. Once
-imported, an account keeps it: `pnpm qa:down` brings the first day back. The screen of a playlist is not built yet.
+imported, an account keeps it: `pnpm qa:down` brings the first day back.

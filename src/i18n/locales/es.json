@@ -662,6 +662,23 @@
       "title": "Tu playlist no se ha creado",
       "startAgain": "Empezar de nuevo",
       "retryAt": "Podrás empezar de nuevo el {{date}} a las {{time}}."
+    },
+    "screen": {
+      "tracks_one": "{{count, number}} canción",
+      "tracks_many": "{{count, number}} canciones",
+      "tracks_other": "{{count, number}} canciones",
+      "left_one": "{{count, number}} por puntuar",
+      "left_many": "{{count, number}} por puntuar",
+      "left_other": "{{count, number}} por puntuar",
+      "allRated": "todo puntuado",
+      "open": "Abrir en Spotify",
+      "empty": {
+        "title": "No hay canciones en esta playlist",
+        "text": "Aquí aparecen sus canciones, cada una para puntuar. Pide otra playlist para tenerlas."
+      },
+      "why": "¿Por qué estas canciones?",
+      "toRate": "por puntuar",
+      "rated": "Puntuada con un {{score, number}} sobre 10"
     }
   }
 }
