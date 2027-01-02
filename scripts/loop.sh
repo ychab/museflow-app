@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026). It runs on the host; the
+# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026, 0029). It runs on the host; the
 # sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
 #   pnpm loop             these commands (--help, help)
 #   pnpm loop tree        what is left, each ticket under what it waits for (loop-tree.sh)
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
-#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
+#   pnpm loop all [--window-hourly <n>] [--window-weekly <n>]
+#                         run the ready tickets of a wave one after the other. No ticket begins once the 5 hours are at 70% (it
+#                         waits for their reset), nor once the week is at 80% (it stops). Each flag replaces its limit, 1 to 100
 #   pnpm loop watch       live: does it run, on what, what comes next (loop-watch.sh)
 #   pnpm loop usage       what the tickets used
 set -euo pipefail
@@ -28,12 +30,11 @@ all_lock=$logs/all.lock
 quota_file=${LOOP_QUOTA:-}
 # After as many failed corrections, the Dead End Protocol
 max_fixes=3
-# Under these shares, `pnpm loop all` is neither stopped nor paused: what is left is enough for the owner (ADR 0026, 0027)
-week_floor=80
-# Lower: one ticket may take 36 points, and the owner tests what is done with Claude meanwhile
-window_floor=60
-# The points of the 5 hours that a launch begun above that floor may still take
-window_cap=10
+# No ticket of `pnpm loop all` begins at these shares of the quota or above, one `--window-*` each to replace them (ADR 0029).
+# The week: the loop stops, as its reset may be days away
+week_limit=80
+# The 5 hours: it waits for their reset. One ticket may take 36 points
+hourly_limit=70
 # Written while `all` waits for the 5 hours: the time they reset
 paused=$logs/paused
 # What `pnpm loop watch` can't read elsewhere, one line each: time, ticket or -, event, detail
@@ -199,8 +200,8 @@ after_merge() {
 
 # --- The box ---
 
-# Descriptor 9 is the lock: a program that outlives this script must not keep it
-box() { IN_LOOP=1 "$copies/loop-box.sh" "$@" 9>&-; }
+# Descriptors 7 and 9 are the locks: a program that outlives this script must not keep them
+box() { IN_LOOP=1 "$copies/loop-box.sh" "$@" 7>&- 9>&-; }
 
 # Docker's sign-in, needed to start, sometimes fails for a few seconds
 wake_box() {
@@ -654,54 +655,76 @@ next_ready() {
     id=$found
 }
 
-# <window>: "<reset> <share>" of the first figure the last ticket left for it, then of the last one, or nothing
+# <window>: "<reset> <share>" of the last figure left for it, or nothing
 shares() {
     local figures
     figures=$(jq -rs --arg window "$1" '[.. | objects | .[$window]? | objects | select(.utilization | numbers)]
-        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+        | if . == [] then empty else last | [(.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)] | join(" ") end' "$LOOP_QUOTA")
     # They come from the box: a text in `(( ))` could run a command here
-    [[ ! $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || echo "$figures"
+    [[ ! $figures =~ ^[0-9]{1,11}\ [0-9]{1,11}$ ]] || echo "$figures"
 }
 
-# <cap>: sets `why`, the reason to stop, or nothing. Reads what the last ticket left, and keeps `week` and `base`: the week
-# it counts in, and the share used when this launch began
-over_cap() {
-    local figures first_week first now_week now
+# Sets `why`, the reason to stop at the limit of the week, or empties it. Reads what was left in $LOOP_QUOTA
+over_week() {
+    local figures now
     why=''
     # Resumed at its merge, say: it spent nothing
     [[ -s $LOOP_QUOTA ]] || return 0
     figures=$(shares seven_day)
     # Rather than go on without knowing what it spends
     [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
-    read -r first_week first now_week now <<<"$figures"
-    [[ -n $week ]] || { week=$first_week && base=$first && note - base "$base"; }
-    # A new week starts from nothing
-    [[ $now_week == "$week" ]] || { week=$now_week && base=0 && note - base 0; }
-    ((now < week_floor || now - base < $1)) ||
-        why="the week is at $now% and lost $((now - base)) points since the start: the cap is $1, from $week_floor%"
+    read -r _ now <<<"$figures"
+    ((now < week_limit)) || why="the week is at $now%, its limit is $week_limit% (--window-weekly)"
 }
 
-# Sets `until`, the time to wait for before the next ticket, or 0. Keeps `window` and `window_base`, as `over_cap` does
-# for the week. No figure stops nothing: at the real limit, the session itself waits
+# Sets `until`, the time to wait for before the next ticket, or 0. No figure stops nothing: at the real limit, the session
+# itself waits
 over_window() {
-    local figures first_window first now_window now
-    [[ -s $LOOP_QUOTA ]] || return 0
+    local figures now_window now
     until=0
+    [[ -s $LOOP_QUOTA ]] || return 0
     figures=$(shares five_hour)
     [[ -n $figures ]] || return 0
-    read -r first_window first now_window now <<<"$figures"
-    [[ -n $window ]] || { window=$first_window && window_base=$first; }
-    [[ $now_window == "$window" ]] || { window=$now_window && window_base=0; }
-    ((now < window_floor || now - window_base < window_cap)) || until=$now_window
+    read -r now_window now <<<"$figures"
+    ((now >= hourly_limit)) || return 0
+    until=$now_window
     # A time from the box: never longer than the 5 hours it names
-    ((until <= $(date +%s) + 19800)) || until=0
+    if ((until == 0 || until > $(date +%s) + 19800)); then
+        echo "The 5 hours are at $now%, with no reset time to wait for: the next ticket begins"
+        until=0
+    fi
+}
+
+# When no ticket left them, before the first one or after one that was refused, nothing else tells the shares of the quota,
+# which every session of the owner takes from: the smallest call there is gets them
+probe() {
+    local figures now
+    # It says why before it exits, which the live screen would not know
+    (wake_box) || { note - end "the box does not start" && exit 1; }
+    box run timeout 2m claude -p ok --model haiku --safe-mode --tools "" --system-prompt "Answer ok." \
+        --no-session-persistence --output-format stream-json --verbose </dev/null 2>/dev/null |
+        jq -Rc 'fromjson? | select(.type? == "rate_limit_event")' >"$LOOP_QUOTA" || true
+    figures=$(shares five_hour)
+    if [[ -n $figures ]]; then
+        read -r _ now <<<"$figures"
+        printf 'The 5 hours are at %s%%: no ticket begins from %s%%\n' "$now" "$hourly_limit"
+    else
+        echo "Claude gave no figure of the 5 hours: the next ticket begins without it"
+    fi
+    over_window
+    # Without a figure, the ticket begins too: it brings one
+    if [[ -n $(shares seven_day) ]]; then
+        over_week
+    else
+        echo "Claude gave no figure of the week: the next ticket begins without it"
+    fi
 }
 
 # Fails if there is nothing to wait for
 wait_for_window() {
     local left=$((until - $(date +%s)))
     ((left > 0)) || return 1
-    printf '\nThe 5 hours are past %s%%: the next ticket waits until %s\n' "$window_floor" "$(date -d "@$until" +'%F %R')"
+    printf '\nThe 5 hours are at %s%% or more: the next ticket waits until %s (--window-hourly raises the limit)\n' "$hourly_limit" "$(date -d "@$until" +'%F %R')"
     echo "Meanwhile, you can test what is done. In Claude: /qa ${target#wave/}"
     echo "$until" >"$paused"
     # Without the lock: a killed loop must not leave it held. Ctrl+C ends it, a `kill` of the script alone waits for its end
@@ -711,11 +734,22 @@ wait_for_window() {
 
 # Each ticket is a `pnpm loop <NNNN>` of its own, with its locks, its box and its cleanup
 all() {
-    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0 window='' window_base=0 until=0
-    [[ $cap =~ ^[1-9][0-9]?$ ]] || { echo "The cap is a number of points of the week, 1 to 99: pnpm loop all 10" >&2 && exit 1; }
+    local asked=() target='' taken=' ' why='' code=0 until=0
+    while (($#)); do
+        # `--flag=n` too
+        [[ $1 != --*=* ]] || set -- "${1%%=*}" "${1#*=}" "${@:2}"
+        [[ $1 =~ ^--window-(hourly|weekly)$ && ${2:-} =~ ^([1-9][0-9]?|100)$ ]] ||
+            { echo "A limit is a share of the quota, 1 to 100: pnpm loop all --window-hourly 90 --window-weekly 100" >&2 && exit 1; }
+        case $1 in
+            --window-hourly) hourly_limit=$2 ;;
+            --window-weekly) week_limit=$2 ;;
+        esac
+        asked+=("$1" "$2")
+        shift 2
+    done
     # The lid is left to the owner: closed, the laptop sleeps
     [[ -n ${LOOP_AWAKE:-} ]] ||
-        LOOP_AWAKE=yes exec systemd-inhibit --what=sleep:idle --who="MuseFlow loop" --why="It runs tickets" "$from/loop.sh" all "$cap"
+        LOOP_AWAKE=yes exec systemd-inhibit --what=sleep:idle --who="MuseFlow loop" --why="It runs tickets" "$from/loop.sh" all "${asked[@]}"
     exec 7>"$all_lock"
     flock --nonblock 7 || { echo "\`pnpm loop all\` already runs" >&2 && exit 1; }
     [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
@@ -726,7 +760,7 @@ all() {
     trap 'exit 130' INT TERM HUP
     cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
     export LOOP_QUOTA=$copies/quota.jsonl
-    note - launch "$cap"
+    note - launch "$hourly_limit $week_limit"
 
     while [[ -z $why ]]; do
         next_ready "$target"
@@ -734,6 +768,8 @@ all() {
         if [[ -z $target ]]; then
             look_at "$id"
             target=$wave
+            probe
+            [[ -z $why ]] || break
         fi
         # Hours may have passed: the ticket is chosen again
         ! wait_for_window || continue
@@ -747,8 +783,10 @@ all() {
             [[ $recorded == "done" && $code != 130 ]] || break
             code=0
         fi
+        # Refused, or resumed at its merge: it left no figure, and hours may have passed
+        [[ -s $LOOP_QUOTA ]] || probe
         over_window
-        over_cap "$cap"
+        over_week
     done
     [[ -n $target ]] || { echo "No ticket is ready:" && list && note - end "no ticket is ready" && return; }
 
@@ -758,7 +796,7 @@ all() {
     ! git rev-parse --verify --quiet "refs/heads/$wave" >/dev/null || say_unread
     if ((code)); then
         [[ $code == 130 ]] || notify "The loop stops at $id" "The loop stops at $id, and waits for you"
-        printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"
+        printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all%s\n' "$id" "${asked[*]:+ ${asked[*]}}"
         exit "$code"
     fi
     note - end "${why:-no other ticket is ready}"
@@ -791,7 +829,9 @@ pnpm loop <command>
           usage         what it cost
 
   Run     <NNNN>        one ticket, or resume it                 spends your quota
-          all [<cap>]   the ready tickets, one after the other   spends your quota
+          all           the ready tickets, one after the other   spends your quota
+              --window-hourly <n>   no ticket begins once the 5 hours are at <n>% (70): it waits
+              --window-weekly <n>   no ticket begins once the week is at <n>% (80): it stops
 TEXT
 }
 
@@ -808,7 +848,7 @@ case ${1:-} in
         source "$from/loop-tree.sh"
         tree
         ;;
-    all) all "${2:-}" ;;
+    all) all "${@:2}" ;;
     usage) usage_report ;;
     watch)
         # shellcheck source=scripts/loop-watch.sh

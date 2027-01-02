@@ -2,7 +2,7 @@
 title: "0024. The loop runs the ready tickets of a wave, under a cap"
 ---
 
-- **Status:** Accepted, amended by [0026](0026-loop-floors-on-the-quota.md) (when the cap applies, the 5 hours)
+- **Status:** Accepted, amended by [0026](0026-loop-floors-on-the-quota.md) (when the cap applies, the 5 hours) and [0029](0029-loop-strict-limits-on-the-quota.md) (no cap)
 - **Date:** 2026-12-30
 - **Decided by:** owner (the script is the agent's)
 

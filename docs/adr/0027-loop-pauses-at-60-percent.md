@@ -2,7 +2,7 @@
 title: "0027. The loop pauses at 60% of the 5 hours"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0029](0029-loop-strict-limits-on-the-quota.md) (strict, from 70%)
 - **Date:** 2027-01-01
 - **Decided by:** owner
 
