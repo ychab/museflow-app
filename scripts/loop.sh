@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024). It runs on the host; the
+# The loop: takes a ticket from `todo` to merged into its wave, alone (ADR 0009, 0022, 0024, 0026). It runs on the host; the
 # sessions of Claude, the gates and git all run in the box (ADR 0021).
 #
-#   pnpm loop             the tickets that are ready, and why the others are not
+#   pnpm loop             these commands (--help, help)
+#   pnpm loop tree        what is left, each ticket under what it waits for (loop-tree.sh)
 #   pnpm loop <NNNN>      run this ticket, or resume it where it stopped
-#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, until the week lost <cap> points (10)
-#   pnpm loop status      where it is, and what the last ones used
+#   pnpm loop all [<cap>] run the ready tickets of a wave one after the other, from 80% of the week, until it lost <cap> points (10)
+#   pnpm loop watch       live: does it run, on what, what comes next (loop-watch.sh)
+#   pnpm loop usage       what the tickets used
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -26,6 +28,16 @@ all_lock=$logs/all.lock
 quota_file=${LOOP_QUOTA:-}
 # After as many failed corrections, the Dead End Protocol
 max_fixes=3
+# Under these shares, `pnpm loop all` is neither stopped nor paused: what is left is enough for the owner (ADR 0026, 0027)
+week_floor=80
+# Lower: one ticket may take 36 points, and the owner tests what is done with Claude meanwhile
+window_floor=60
+# The points of the 5 hours that a launch begun above that floor may still take
+window_cap=10
+# Written while `all` waits for the 5 hours: the time they reset
+paused=$logs/paused
+# What `pnpm loop watch` can't read elsewhere, one line each: time, ticket or -, event, detail
+events=$logs/events.tsv
 
 mkdir -p "$logs"
 
@@ -34,6 +46,12 @@ mkdir -p "$logs"
 value() { awk -v key="$1:" '/^---$/ && ++fence == 2 { exit } $1 == key { sub(/^[^:]*: */, ""); print; exit }' <<<"$2" | tr -d '"' | plain; }
 
 ids() { grep -oE '[0-9]{4}' <<<"$1" || true; }
+
+# <ticket, or -> <event> [<detail>]. A screen that misses a line must not stop the loop, nor its cleanup
+note() {
+    local detail=${3:-}
+    printf '%s\t%s\t%s\t%s\n' "$(date +%s)" "$1" "$2" "${detail//[$'\t\n']/ }" >>"$events" || true
+}
 
 # <ref> <folder> <id>: the path of a ticket or of a decision
 path_of() {
@@ -92,6 +110,8 @@ look_at() {
     [[ $(value owner_only "$text") != true ]] || { refusal="for the owner" && return; }
     [[ $(value status "$epic") =~ ^(accepted|running)$ ]] || { refusal="its epic is not accepted" && return; }
     for other in $(ids "$(value depends_on "$text")"); do
+        # The forecast of `watch` takes the ones before it for done
+        [[ $assumed != *" $other "* ]] || continue
         path=$(path_of "$ref" backlog "$other")
         [[ -n $path && $(value status "$(git show "$ref:$path")") == "done" ]] || { refusal="waits for $other" && return; }
     done
@@ -174,6 +194,7 @@ after_merge() {
     elif [[ -z $ready ]]; then
         printf 'Your turn, no other ticket is ready: /wave %s in Claude, to review it\n    /wave %s\n' "${wanted#wave/}" "${wanted#wave/}"
     fi
+    [[ -z $ready && ${#waiting[@]} == 0 ]] || printf '    # to test what is done already, in Claude: /qa %s\n' "${wanted#wave/}"
 }
 
 # --- The box ---
@@ -205,7 +226,7 @@ in_box() { box run bash -euo pipefail -c "$(cat)" in_box "$@" </dev/null 2> >(pl
 # --- What the owner sees ---
 
 # What comes from the box is not trusted: it could hide an order to the terminal
-plain() { tr -d '\000-\010\013-\037\177'; }
+plain() { tr -d '\000-\010\013-\037\177' | LC_ALL=C sed 's/\xc2[\x80-\x9f]//g'; }
 
 notify() {
     printf '\n%s\n' "$1"
@@ -215,7 +236,7 @@ notify() {
 }
 
 stop() {
-    told=yes
+    told=yes reason=$1
     notify "$1" "${id:-The loop} stopped"
     exit 1
 }
@@ -527,6 +548,12 @@ finish() {
     local code=$?
     trap - EXIT
     [[ $code == 0 || $code == 130 || -n $told ]] || notify "The loop failed at $step (exit code $code). Then: pnpm loop $id" "$id stopped"
+    if [[ $outcome == stopped ]]; then
+        [[ $code != 130 ]] || reason=interrupted
+        note "$id" stopped "${reason:-failed at $step, exit code $code}"
+    else
+        note "$id" "$outcome"
+    fi
     report_usage || true
     # The last thing on the screen
     [[ -z $your_turn || -n $quota_file ]] || printf '\n%s\n' "$your_turn"
@@ -538,6 +565,12 @@ finish() {
 }
 
 forget_steps() { rm -f "${state:?}/step" "${state:?}/validated" "${state:?}/fixes" "${state:?}/review-from" "${state:?}"/*.session; }
+
+refuse() {
+    note "$id" stopped "$1"
+    echo "$1" >&2
+    exit 1
+}
 
 run() {
     local next
@@ -552,6 +585,9 @@ run() {
     [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
         { echo "A trial of the loop runs: try later" >&2 && exit 1; }
 
+    # Under `all`, the launch is its own
+    ! flock --nonblock "$all_lock" true || note - launch
+
     # A command of the box outlives its caller: an agent may still be at work in there
     if [[ -f $running ]]; then
         echo "The last run was killed: the box is restarted"
@@ -565,14 +601,16 @@ run() {
     # Merged, whatever a kill left here
     [[ $recorded != "done" ]] || forget_steps
     if [[ -n $refusal ]]; then
-        echo "$id can't run: $refusal" >&2 && exit 1
+        refuse "$id can't run: $refusal"
     fi
-    [[ $(git branch --show-current) != "$wave" ]] || { echo "$wave is checked out here, and must move: \`git switch ${main##*/}\`" >&2 && exit 1; }
+    [[ $(git branch --show-current) != "$wave" ]] ||
+        refuse "$wave is checked out here, and must move: \`git switch ${main##*/}\`"
     branch=ticket/$(basename "$ticket" .md)
     [[ $ref == "refs/heads/$wave" ]] || git branch --quiet --force --no-track "$wave" "$main"
 
     mkdir -p "$state"
     echo "$id" >"$running"
+    note "$id" run
     trap finish EXIT
     trap 'exit 130' INT TERM HUP
     wake_box
@@ -587,6 +625,7 @@ run() {
     while [[ -n $step ]]; do
         # Before it runs: a kill makes it run again
         echo "$step" >"$state/step"
+        note "$id" step "$step"
         next=''
         "$step"
         step=$next
@@ -606,13 +645,22 @@ run() {
 # the box would refuse any other. Each one once per launch: a dead end whose decisions are answered would come back for ever
 next_ready() {
     local other found=''
-    for other in $(tickets); do
+    for other in ${pool:-$(tickets)}; do
         look_at "$other"
         [[ -z $refusal && $wave == "${1:-$wave}" && $taken != *" $other "* ]] || continue
         if [[ -s $logs/$other/step ]]; then found=$other && break; fi
         found=${found:-$other}
     done
     id=$found
+}
+
+# <window>: "<reset> <share>" of the first figure the last ticket left for it, then of the last one, or nothing
+shares() {
+    local figures
+    figures=$(jq -rs --arg window "$1" '[.. | objects | .[$window]? | objects | select(.utilization | numbers)]
+        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
+    # They come from the box: a text in `(( ))` could run a command here
+    [[ ! $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || echo "$figures"
 }
 
 # <cap>: sets `why`, the reason to stop, or nothing. Reads what the last ticket left, and keeps `week` and `base`: the week
@@ -622,20 +670,48 @@ over_cap() {
     why=''
     # Resumed at its merge, say: it spent nothing
     [[ -s $LOOP_QUOTA ]] || return 0
-    figures=$(jq -rs '[.. | objects | .seven_day? | objects | select(.utilization | numbers)]
-        | if . == [] then empty else [first, last] | map((.resetsAt | numbers | floor) // 0, (.utilization * 100 | round)) | join(" ") end' "$LOOP_QUOTA")
-    # Rather than go on without knowing what it spends. They come from the box: a text in `(( ))` could run a command here
-    [[ $figures =~ ^[0-9]{1,11}(\ [0-9]{1,11}){3}$ ]] || { why="Claude gave no figure of the week" && return; }
+    figures=$(shares seven_day)
+    # Rather than go on without knowing what it spends
+    [[ -n $figures ]] || { why="Claude gave no figure of the week" && return; }
     read -r first_week first now_week now <<<"$figures"
-    [[ -n $week ]] || { week=$first_week && base=$first; }
+    [[ -n $week ]] || { week=$first_week && base=$first && note - base "$base"; }
     # A new week starts from nothing
-    [[ $now_week == "$week" ]] || { week=$now_week && base=0; }
-    ((now - base < $1)) || why="the week lost $((now - base)) points since the start, and the cap is $1"
+    [[ $now_week == "$week" ]] || { week=$now_week && base=0 && note - base 0; }
+    ((now < week_floor || now - base < $1)) ||
+        why="the week is at $now% and lost $((now - base)) points since the start: the cap is $1, from $week_floor%"
+}
+
+# Sets `until`, the time to wait for before the next ticket, or 0. Keeps `window` and `window_base`, as `over_cap` does
+# for the week. No figure stops nothing: at the real limit, the session itself waits
+over_window() {
+    local figures first_window first now_window now
+    [[ -s $LOOP_QUOTA ]] || return 0
+    until=0
+    figures=$(shares five_hour)
+    [[ -n $figures ]] || return 0
+    read -r first_window first now_window now <<<"$figures"
+    [[ -n $window ]] || { window=$first_window && window_base=$first; }
+    [[ $now_window == "$window" ]] || { window=$now_window && window_base=0; }
+    ((now < window_floor || now - window_base < window_cap)) || until=$now_window
+    # A time from the box: never longer than the 5 hours it names
+    ((until <= $(date +%s) + 19800)) || until=0
+}
+
+# Fails if there is nothing to wait for
+wait_for_window() {
+    local left=$((until - $(date +%s)))
+    ((left > 0)) || return 1
+    printf '\nThe 5 hours are past %s%%: the next ticket waits until %s\n' "$window_floor" "$(date -d "@$until" +'%F %R')"
+    echo "Meanwhile, you can test what is done. In Claude: /qa ${target#wave/}"
+    echo "$until" >"$paused"
+    # Without the lock: a killed loop must not leave it held. Ctrl+C ends it, a `kill` of the script alone waits for its end
+    sleep "$((left + 5))" 7>&-
+    rm -f "${paused:?}"
 }
 
 # Each ticket is a `pnpm loop <NNNN>` of its own, with its locks, its box and its cleanup
 all() {
-    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0
+    local cap=${1:-10} target='' taken=' ' week='' base=0 why='' code=0 window='' window_base=0 until=0
     [[ $cap =~ ^[1-9][0-9]?$ ]] || { echo "The cap is a number of points of the week, 1 to 99: pnpm loop all 10" >&2 && exit 1; }
     # The lid is left to the owner: closed, the laptop sleeps
     [[ -n ${LOOP_AWAKE:-} ]] ||
@@ -645,11 +721,12 @@ all() {
     [[ ! -f $trial_lock ]] || flock --nonblock "$trial_lock" true ||
         { echo "A trial of the loop runs: try later" >&2 && exit 1; }
     copies=$(mktemp -d "$logs/run.XXXXXX")
-    trap 'rm -rf "${copies:?}"' EXIT
+    trap 'rm -rf "${copies:?}"; rm -f "${paused:?}"' EXIT
     # Bash waits for the ticket, which cleans up, then runs this
     trap 'exit 130' INT TERM HUP
     cp "$from"/loop{.sh,-box.sh,-prompt.md} "$copies/"
     export LOOP_QUOTA=$copies/quota.jsonl
+    note - launch "$cap"
 
     while [[ -z $why ]]; do
         next_ready "$target"
@@ -658,6 +735,8 @@ all() {
             look_at "$id"
             target=$wave
         fi
+        # Hours may have passed: the ticket is chosen again
+        ! wait_for_window || continue
         taken+="$id "
         printf '\n== %s ==\n' "$id"
         : >"$LOOP_QUOTA"
@@ -668,9 +747,10 @@ all() {
             [[ $recorded == "done" && $code != 130 ]] || break
             code=0
         fi
+        over_window
         over_cap "$cap"
     done
-    [[ -n $target ]] || { echo "No ticket is ready:" && list && return; }
+    [[ -n $target ]] || { echo "No ticket is ready:" && list && note - end "no ticket is ready" && return; }
 
     wave=$target
     echo
@@ -681,6 +761,7 @@ all() {
         printf '\nYour turn, once %s is settled, as said above. It resumes first:\n    pnpm loop all %s\n' "$id" "$cap"
         exit "$code"
     fi
+    note - end "${why:-no other ticket is ready}"
     your_turn=$(after_merge "$target" | plain)
     notify "The loop ends: ${why:-no other ticket is ready}" "The loop ends. ${your_turn%%$'\n'*}"
     printf '\n%s\n' "$your_turn"
@@ -696,26 +777,45 @@ waits_until() {
     ((until <= $(date +%s))) || echo ", waits for your usage limit until $(date -d "@$until" +'%F %R')"
 }
 
-status() {
-    local file at
-    if [[ -f $running ]] && ! flock --nonblock "$logs/lock" true; then
-        echo "Running: $(<"$running")$(waits_until "$(<"$running")")"
-    else
-        echo "Running: nothing"
-    fi
-    for file in "$logs"/*/step; do
-        [[ -f $file ]] || continue
-        at=$(dirname "$file")
-        echo "$(basename "$at"): at $(<"$file") since $(date -r "$file" +'%F %R')"
-    done
-    [[ ! -f $logs/usage.csv ]] || { echo && column -s, -t "$logs/usage.csv"; }
+usage_report() {
+    [[ -f $logs/usage.csv ]] || { echo "No ticket has ended yet" && return; }
+    column -s, -t "$logs/usage.csv"
+}
+
+help() {
+    cat <<'TEXT'
+pnpm loop <command>
+
+  See     tree          what is left, and in which order
+          watch         what happens, live
+          usage         what it cost
+
+  Run     <NNNN>        one ticket, or resume it                 spends your quota
+          all [<cap>]   the ready tickets, one after the other   spends your quota
+TEXT
 }
 
 # Read by the steps and by `finish`, which runs once `run` has ended
-id='' step='' before='' outcome=stopped told='' copies='' your_turn=''
+id='' step='' before='' outcome=stopped told='' copies='' your_turn='' reason=''
+# Set by the forecast of `watch` alone: not by what the shell of the owner exports
+assumed='' pool=''
 case ${1:-} in
-    '') list ;;
+    '' | help | --help | -h) help ;;
+    tree)
+        # shellcheck source=scripts/loop-watch.sh
+        source "$from/loop-watch.sh"
+        # shellcheck source=scripts/loop-tree.sh
+        source "$from/loop-tree.sh"
+        tree
+        ;;
     all) all "${2:-}" ;;
-    status) status ;;
-    *) id=$1 && run ;;
+    usage) usage_report ;;
+    watch)
+        # shellcheck source=scripts/loop-watch.sh
+        source "$from/loop-watch.sh"
+        watch_loop
+        ;;
+    # `run` says what a ticket looks like
+    [0-9]*) id=$1 && run ;;
+    *) help >&2 && exit 1 ;;
 esac

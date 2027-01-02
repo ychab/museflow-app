@@ -27,19 +27,50 @@ flowchart LR
 
 | Command | What it does |
 |---|---|
-| `pnpm loop` | lists the tickets that are left: ready, or why not |
+| `pnpm loop` | shows these commands |
+| `pnpm loop tree` | what is left, each ticket under what it waits for, the running one marked |
 | `pnpm loop 0042` | runs this ticket, or resumes it where it stopped |
-| `pnpm loop all` | runs the ready tickets of a wave one after the other, until your week has lost 10 points |
-| `pnpm loop all 5` | the same, with a cap of 5 points |
-| `pnpm loop status` | the step it is at, and what the last tickets used |
+| `pnpm loop all` | runs the ready tickets of a wave one after the other, under a [cap](#several-tickets-in-a-row) on your week and your 5 hours |
+| `pnpm loop all 5` | the same, but past 80% of the week it stops after 5 points instead of 10. Under 80%, the number changes nothing |
+| `pnpm loop watch` | live, in a terminal you leave open: does it run, on what, what comes next. Not the tokens used |
+| `pnpm loop usage` | what the tickets used |
 
-A session of Claude says nothing until it ends, ten minutes or more for a long review: the loop is not stuck.
+In its own terminal, a session of Claude says nothing until it ends, ten minutes or more for a long review. To know that the
+loop is not stuck, open `pnpm loop watch` in another one.
 
 Leave your clone on any branch but the wave: the script must be able to move it. You may change branch while a ticket
 runs, or waits for its turn, as the loop works on a copy of its scripts. `/post-merge` still refuses meanwhile: it may
 check out and pull the wave, which the loop could then no longer move. A second `pnpm loop 0042` waits for the first one to
 end. While the trial of the loop runs (`scripts/loop-trial.sh`), a ticket is refused: the trial resets the box. Ctrl+C
 stops the loop and its box.
+
+## Follow it live
+
+`pnpm loop watch` only reads: open it, leave it with `q`, as often as you like. It spends nothing, and the loop goes on.
+
+- **The first line answers "does it still run?"**, and why not if it stopped. `?` explains each state.
+- **`SILENT` is the one to worry about:** Claude writes at least every minute and a half, so 5 minutes without a word are not
+  normal. The gates and the merge are commands, which write nothing until they end: 30 minutes for them.
+- **`Next` is a forecast**, as if every ticket were merged. A blocked ticket, or your quota, may change it.
+- **The duration of a ticket** is that of its last launch, its waits for your quota included. It is missing for the tickets that ran before
+  this screen existed.
+
+## The tree
+
+```text
+wave/1
+✔  0001  A first screen
+▶  ├─ 0002  A second one   ◀ review, 12 min
+   │  └─ 0004  What needs both   +0003
+●  └─ 0003  A third one
+
+Outside these waves: 0005
+For you: 0006
+```
+
+`pnpm loop tree` shows the open waves. Under them: the tickets of an epic that you have not accepted into a wave, then yours
+from the other waves. A ticket is drawn once, under the longest chain it waits for: after `+` come the others
+it still waits for. The done tickets stay, to show how far the wave is. It is a picture of the moment: `watch` is the live one.
 
 ## Several tickets in a row
 
@@ -48,24 +79,29 @@ one wave.
 
 ```mermaid
 flowchart LR
-  pick{"a ticket<br/>is ready?"} -- yes --> run["pnpm loop 0042"]
-  run -- "merged, or blocked" --> cap{"the week lost<br/>10 points?"}
+  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 60%,<br/>and 10 points lost?"}
+  window -- no --> run["pnpm loop 0042"]
+  window -- "yes: wait for the reset" --> run
+  run -- "merged, or blocked" --> cap{"week at 80%,<br/>and 10 points lost?"}
   cap -- no --> pick
   run -. "stopped" .-> you["your turn"]
   cap -- "yes, or no figure" --> you
   pick -- no --> you
 ```
 
-- **The cap** is counted from the start of the launch, in the share of the week that Claude gives. Your own sessions count too. It is looked
-  at between two tickets: the last one may go past it.
-- **At the limit of the 5 hours**, it waits for the reset and goes on, where `pnpm loop 0042` stops. `pnpm loop status` says until
-  when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
+- **The week:** the loop stops once it is at 80% **and** has lost 10 points since the launch. Under 80%, the cap does not stop it. It also stops if Claude gives no figure of the week.
+- **The 5 hours:** the same rule from 60%, but the loop waits for the reset before the next ticket, then goes on. What is left
+  is for you, to test what is done.
+- Your own sessions count too. Both are looked at between two tickets: the last one may go past them.
+- **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
+  For both waits, `pnpm loop watch` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
 - **Leave the lid open:** the laptop does not fall asleep by itself meanwhile, but a closed lid still puts it to sleep.
 - `/post-merge`, the trial of the loop and a second `pnpm loop all` are refused until the last ticket ends. A ticket you name
   meanwhile waits for the current one only.
 - **Notifications:** when a ticket is blocked, and when the run ends. A merged ticket sends none.
 
-The decision: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md).
+The decisions: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md), [ADR 0026](../adr/0026-loop-floors-on-the-quota.md) and
+[ADR 0027](../adr/0027-loop-pauses-at-60-percent.md).
 
 ## How it ends
 
@@ -87,6 +123,28 @@ With `pnpm loop all`, they come once, after the last ticket.
 - **"Refused: the box changed more…":** a blocked ticket may only bring its question. Do not check that branch out: something in the
   box wrote where it should not. The wave did not move, so `/wave <N> read` would not see them: ask Claude the sentence that the
   loop prints.
+
+## Test a part before the end
+
+You need not wait for the whole wave. While the loop waits for your quota, or whenever you like, `/qa <N>` in Claude prepares the
+test of what is finished (not to be confused with `pnpm qa`, which starts the app).
+
+```mermaid
+flowchart LR
+  cut["/qa 1<br/>Claude proposes where to cut,<br/>and reads the diff"] --> test["you test<br/>on the branch qa/1-…"]
+  test -- "something to change" --> fix["/qa 1<br/>small defects fixed there,<br/>the rest becomes tickets"] --> test
+  test -- "all good" --> pr["/pr 1<br/>the pull request"] --> merge["you merge"] --> back["/post-merge<br/>main goes back into the wave"]
+  back --> loop["pnpm loop all"]
+```
+
+- **A part is all that comes before one finished ticket.** A ticket under way is never in it. One in the middle can't be left out:
+  it is fixed, or the part waits.
+- **The loop may go on meanwhile:** the part has its own branch. But it shares your quota, and `/post-merge` is refused until it
+  is stopped. Ctrl+C stops it, even in the middle of a ticket; `pnpm loop all` resumes there.
+- **If `/post-merge` meets a conflict**, Claude solves it there. Do not start the loop before it says so: the wave lacks your fixes.
+- **One part at a time**, and `/wave <N>` still ends the wave, with what is left.
+
+The decision: [ADR 0028](../adr/0028-wave-merged-in-parts.md).
 
 ## The end of a wave
 

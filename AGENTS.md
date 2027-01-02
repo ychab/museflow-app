@@ -99,7 +99,7 @@ backlog/<NN-epic>/<NNNN>-<slug>.md   one ticket
 decisions/pending/<NNNN>-<slug>.md   a question waiting for the owner
 decisions/answered/<NNNN>-<slug>.md  the same, answered: the loop moves it there
 waves/<N>/FEEDBACK.md                what the owner saw while testing a wave, and what each line became
-STATUS.md                            what is done and what comes next (live: `pnpm loop status`)
+STATUS.md                            what is done and what comes next (live: `pnpm loop watch`)
 backlog/backend-requests.md          what the app would like changed in the API
 ```
 
@@ -115,7 +115,8 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Remind the owner:** whenever something waits for him (a test, his notes, a command, a merge), say it at that moment, last in
   the message, with the exact commands. He forgets what he has to do by himself.
 - **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, then `/wave <N>` takes it to its
-  merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023).
+  merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023). Before its end,
+  `/qa <N>` has him test a finished part of it, and `/pr <N>` takes that part to `main` (ADR 0028).
 
 ### Blocking decisions
 An owner decision the ticket did not settle (see [Decision rights](#decision-rights-adr-0008)):
@@ -126,18 +127,18 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 3. Commit, and end the session. Never build on an assumed answer, not even "temporarily".
 
 ## Git (ADR 0009, ADR 0018)
-- `main` only receives merged waves, by the owner, and the updates Renovate merges. A wave builds on `wave/<N>`; a ticket on
-  `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
+- `main` only receives waves, whole or in parts (`qa/<N>-<name>`), merged by the owner, and the updates Renovate merges. A wave
+  builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
 - Once the owner has merged a pull request, `/post-merge` cleans up.
 - Conventional commits, scoped by theme: `feat(auth): …`, `fix(playlist): …`, `test(…)`, `docs(…)`, `chore(…)`,
   `refactor(…)`. A commit that closes a ticket ends with `Ticket: NNNN`.
 - Never commit secrets, real user data (listening history, taste profiles, emails), nor a `.env`. Fixtures are
   fictional.
 
-## The loop (ADR 0021, ADR 0022, ADR 0024)
-- `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop` and
-  `pnpm loop status` are free. After a change to `scripts/loop.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real
-  box, for free.
+## The loop (ADR 0021, ADR 0022, ADR 0024, ADR 0026, ADR 0027)
+- `pnpm loop <NNNN>` and `pnpm loop all` are the owner's: they spend his quota, so never start one without his word for it. `pnpm loop`,
+  `pnpm loop tree`, `pnpm loop watch` and `pnpm loop usage` are free. After a change to `scripts/loop.sh`,
+  `scripts/loop-watch.sh` or `scripts/loop-tree.sh`, run `./scripts/loop-trial.sh`: a fake Claude, on the real box, for free.
 - Its sessions, gates and git commands run in a micro-VM, `pnpm box`; only its script runs on the host. A host it needs goes in
   `scripts/loop-hosts.txt` with its reason, as narrow as possible. `pnpm box check` must pass after any change to the box. No
   secret goes in it.
