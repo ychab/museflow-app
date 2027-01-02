@@ -79,7 +79,7 @@ one wave.
 
 ```mermaid
 flowchart LR
-  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 80%,<br/>and 10 points lost?"}
+  pick{"a ticket<br/>is ready?"} -- yes --> window{"5 hours at 60%,<br/>and 10 points lost?"}
   window -- no --> run["pnpm loop 0042"]
   window -- "yes: wait for the reset" --> run
   run -- "merged, or blocked" --> cap{"week at 80%,<br/>and 10 points lost?"}
@@ -90,7 +90,8 @@ flowchart LR
 ```
 
 - **The week:** the loop stops once it is at 80% **and** has lost 10 points since the launch. Under 80%, the cap does not stop it. It also stops if Claude gives no figure of the week.
-- **The 5 hours:** the same rule, but the loop waits for the reset before the next ticket, then goes on.
+- **The 5 hours:** the same rule from 60%, but the loop waits for the reset before the next ticket, then goes on. What is left
+  is for you, to test what is done.
 - Your own sessions count too. Both are looked at between two tickets: the last one may go past them.
 - **If a ticket hits the real limit while it runs**, its session waits for the reset and goes on, where `pnpm loop 0042` stops.
   For both waits, `pnpm loop watch` says until when. At the limit of the week, it stops, unless the reset is less than 5 h 30 away.
@@ -99,7 +100,8 @@ flowchart LR
   meanwhile waits for the current one only.
 - **Notifications:** when a ticket is blocked, and when the run ends. A merged ticket sends none.
 
-The decisions: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md) and [ADR 0026](../adr/0026-loop-floors-on-the-quota.md).
+The decisions: [ADR 0024](../adr/0024-loop-ready-tickets-under-a-cap.md), [ADR 0026](../adr/0026-loop-floors-on-the-quota.md) and
+[ADR 0027](../adr/0027-loop-pauses-at-60-percent.md).
 
 ## How it ends
 

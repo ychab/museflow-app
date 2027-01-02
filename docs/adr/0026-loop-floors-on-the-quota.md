@@ -2,7 +2,7 @@
 title: "0026. The loop uses the quota freely up to 80%"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0027](0027-loop-pauses-at-60-percent.md) (the 5 hours, from 60%)
 - **Date:** 2027-01-01
 - **Decided by:** owner (the script is the agent's)
 

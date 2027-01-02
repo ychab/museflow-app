@@ -194,7 +194,7 @@ about() {
 legend() {
     cat <<'TEXT'
 ● WORKING     a ticket runs, or the next one starts
-◌ WAITING     a limit of your quota is near or reached: it goes on alone at the time shown
+◌ WAITING     your quota is past the limit set for the loop, or used up: it goes on alone at the time shown
 ▲ SILENT      nothing was written for 5 minutes, 30 when no session of Claude runs: look at the terminal of the loop
 ■ STOPPED     nothing runs, and why
 merged        in the wave           blocked   waits for you

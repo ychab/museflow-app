@@ -38,6 +38,7 @@ history of the reasoning stays readable.
 | [0023](0023-wave-review-in-its-pull-request.md) | A wave is reviewed in its pull request | owner | Accepted, amended by 0025 |
 | [0024](0024-loop-ready-tickets-under-a-cap.md) | The loop runs the ready tickets of a wave, under a cap | owner | Accepted, amended by 0026 |
 | [0025](0025-claude-reads-what-leaves-the-box.md) | Claude reads what leaves the box, at each `/wave` | owner | Accepted |
-| [0026](0026-loop-floors-on-the-quota.md) | The loop uses the quota freely up to 80% | owner | Accepted |
+| [0026](0026-loop-floors-on-the-quota.md) | The loop uses the quota freely up to 80% | owner | Accepted, amended by 0027 |
+| [0027](0027-loop-pauses-at-60-percent.md) | The loop pauses at 60% of the 5 hours | owner | Accepted |
 
 New ADRs start from `TEMPLATE.md`, in this folder.

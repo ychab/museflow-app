@@ -122,10 +122,10 @@ answer() {
         9913) week=(0.91 1000) ;;
         9928) week=(0.50 1000) ;;
         9929)
-            # One window for the whole ticket, which takes more than 10 points of it
+            # One window for the whole ticket, which takes more than 10 points of it, and ends just above the floor
             [[ -e ~/fake/reset ]] || echo $(($(date +%s) + 120)) >~/fake/reset
             reset=$(<~/fake/reset)
-            five=',"five_hour":{"utilization":'$([[ $call == 1 ]] && echo 0.80 || echo 0.91)',"resetsAt":'$reset'}'
+            five=',"five_hour":{"utilization":'$([[ $call == 1 ]] && echo 0.50 || echo 0.61)',"resetsAt":'$reset'}'
             ;;
         9930) [[ -e ~/fake/started ]] || date +%s >~/fake/started ;;
         9915) week=(0.90 1000) ;;
@@ -332,7 +332,7 @@ started=$(box run cat /home/agent/fake/started) reset=$(box run cat /home/agent/
 # From the box: digits only, as a text in `(( ))` could run a command here
 waited=no
 [[ ! "$started $reset" =~ ^[0-9]{1,11}\ [0-9]{1,11}$ ]] || ((started < reset)) || waited=yes
-expect "near the limit of the 5 hours, the next ticket waits for the reset" "yes done" "$waited $(ticket_state 9930)"
+expect "past 60% of the 5 hours, the next ticket waits for the reset" "yes done" "$waited $(ticket_state 9930)"
 
 files() { new_ticket 9908; }
 commit_on "$wave" "docs(backlog): a last one"
