@@ -113,7 +113,8 @@ backlog/backend-requests.md          what the app would like changed in the API
 - **Remind the owner:** whenever something waits for him (a test, his notes, a command, a merge), say it at that moment, last in
   the message, with the exact commands. He forgets what he has to do by himself.
 - **Waves:** the owner accepts a set of tickets (a wave), the loop runs it, then `/wave <N>` takes it to its
-  merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023).
+  merge: the report in its pull request, the owner's tests, his feedback turned into tickets (ADR 0023). Before its end,
+  `/qa <N>` has him test a finished part of it, and `/pr <N>` takes that part to `main` (ADR 0028).
 
 ### Blocking decisions
 An owner decision the ticket did not settle (see [Decision rights](#decision-rights-adr-0008)):
@@ -124,8 +125,8 @@ An owner decision the ticket did not settle (see [Decision rights](#decision-rig
 3. Commit, and end the session. Never build on an assumed answer, not even "temporarily".
 
 ## Git (ADR 0009, ADR 0018)
-- `main` only receives merged waves, by the owner, and the updates Renovate merges. A wave builds on `wave/<N>`; a ticket on
-  `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
+- `main` only receives waves, whole or in parts (`qa/<N>-<name>`), merged by the owner, and the updates Renovate merges. A wave
+  builds on `wave/<N>`; a ticket on `ticket/<NNNN>-<slug>`, branched from the wave branch and merged back by the loop when its gates and reviewers are green.
 - Once the owner has merged a pull request, `/post-merge` cleans up.
 - Conventional commits, scoped by theme: `feat(auth): …`, `fix(playlist): …`, `test(…)`, `docs(…)`, `chore(…)`,
   `refactor(…)`. A commit that closes a ticket ends with `Ticket: NNNN`.

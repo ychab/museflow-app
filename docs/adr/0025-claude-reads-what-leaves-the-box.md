@@ -2,7 +2,7 @@
 title: "0025. Claude reads what leaves the box, at each /wave"
 ---
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0028](0028-wave-merged-in-parts.md) (`/qa` reads too)
 - **Date:** 2026-12-30
 - **Decided by:** owner
 

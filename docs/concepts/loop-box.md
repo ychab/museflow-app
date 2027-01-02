@@ -63,7 +63,7 @@ opened on one path only.
 ## What it does not protect
 
 - **What comes out of it.** The branch of an agent is code: once checked out, `pnpm install` or a commit runs it on your
-  laptop. You are not asked to read it: Claude does, at [`/wave`](loop.md#the-end-of-a-wave), before anything is checked out. It reads the
+  laptop. You are not asked to read it: Claude does, at [`/wave`](loop.md#the-end-of-a-wave) or [`/qa`](loop.md#test-a-part-before-the-end), before anything is checked out. It reads the
   whole diff of the wave: scripts, hooks, dependencies, and the app's own code. A reviewer that is a model can be fooled by what it
   reads ([ADR 0025](../adr/0025-claude-reads-what-leaves-the-box.md)).
 - **What it may read.** The box sees your whole folder, what git ignores included (`.logs/`, a `.env`), and a hostile package
