@@ -2,7 +2,7 @@
 id: "0093"
 title: "Test and merge a wave in parts"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0016", "0092"]
 decisions: []

@@ -2,7 +2,7 @@
 id: "0092"
 title: "The loop pauses at 60% of the 5 hours"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0089"]
 decisions: []

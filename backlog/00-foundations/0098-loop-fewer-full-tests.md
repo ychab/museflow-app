@@ -2,7 +2,7 @@
 id: "0098"
 title: "Fewer full test runs"
 epic: 00-foundations
-status: todo
+status: review
 owner_only: true
 depends_on: ["0097"]
 decisions: []
@@ -26,3 +26,16 @@ The gates do not change: the script still runs `check`, `build` and `test` on wh
 - A targeted e2e run works in the box and leaves nothing running.
 - After a few tickets, `pnpm loop stats` shows fewer full runs per ticket than before, and no more red gates of the script. Both
   figures are written here. If the red gates go up, the change is reverted.
+
+## Figures
+`pnpm loop stats`, medians per ticket. The rule is in `scripts/loop-prompt.md` alone: every session of the loop gets it, the
+review included, while the `review` skill read in the box is the one of the wave.
+
+| | Full test runs | Time in them | Total time of a ticket | Red gates of the script |
+|---|---|---|---|---|
+| Before, 2027-01-02 (up to 0061, unfinished) | 5 | 10 min | 39 min | 2 (0052, 0055, both `pnpm test`) |
+| After | to fill after a few tickets | | | |
+
+Red gates of the script are not in `events.tsv`: they were read from the transcripts of the box, as the messages that
+start with "The gates of the loop are red", over the 24 tickets from 0020 to 0061.
+A targeted e2e run works in the box (one file, 6 tests, 17 s), and `pnpm qa:down` leaves no container nor process.
