@@ -11,6 +11,17 @@
   --color-line: light-dark(#ddd6cc, #2e2a26);
   --color-edge: light-dark(#857c72, #7d756b);
   --color-alert: light-dark(#a8431c, #e58a5f);
+  --color-good: light-dark(#2e7d4f, #6fcf8a);
+  --animate-slide: slide 1.6s ease-in-out infinite;
+
+  @keyframes slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
 }
 
 @layer base {
@@ -18,6 +29,13 @@
     color-scheme: light dark;
     /* What the focus scrolls to stops below the offline banner, two lines high on a narrow phone. */
     scroll-padding-top: 5.5rem;
+  }
+
+  /* The same below, above the bar of the entries that a phone keeps at the bottom. */
+  @media (width < 48rem) {
+    :root:has(.entries) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
   }
 
   body {
@@ -81,5 +99,83 @@
   }
   .cover:nth-child(8) {
     background: linear-gradient(140deg, #2d8a6e, #0f2b22);
+  }
+}
+
+/*
+ * The band of colour of a playlist, dark in both themes. Its own palette, the dark one: the build settles `light-dark()`
+ * on the root, so a `color-scheme` set here would change nothing.
+ */
+@layer components {
+  .band {
+    --color-ground: #141210;
+    --color-ink: #f7f4ef;
+    --color-soft: #e9e3da;
+    --color-card: #1e1b18;
+    --color-line: rgb(255 255 255 / 0.22);
+    --color-edge: rgb(255 255 255 / 0.55);
+    --color-alert: #e58a5f;
+    --color-good: #6fcf8a;
+    --band-from: #3b3631;
+    --band-to: #1f1c19;
+    color: var(--color-ink);
+  }
+  .band-top {
+    background: var(--band-from);
+  }
+  .band-bottom {
+    background: linear-gradient(var(--band-from), var(--band-to));
+  }
+  .band[data-genre="hip-hop"] {
+    --band-from: #6b4a0f;
+    --band-to: #2e2006;
+  }
+  .band[data-genre="electronic"] {
+    --band-from: #1d3f7a;
+    --band-to: #101f3d;
+  }
+  .band[data-genre="rock"] {
+    --band-from: #7a2323;
+    --band-to: #321010;
+  }
+  .band[data-genre="pop"] {
+    --band-from: #862a5c;
+    --band-to: #391228;
+  }
+  .band[data-genre="r-n-b"] {
+    --band-from: #5b2a75;
+    --band-to: #27123a;
+  }
+  .band[data-genre="jazz"] {
+    --band-from: #8a3a22;
+    --band-to: #3a1812;
+  }
+  .band[data-genre="classical"] {
+    --band-from: #4a4f2a;
+    --band-to: #20230f;
+  }
+  .band[data-genre="reggae"] {
+    --band-from: #1f5c36;
+    --band-to: #0d2817;
+  }
+  .band[data-genre="country"] {
+    --band-from: #704522;
+    --band-to: #301d0e;
+  }
+  .band[data-genre="latin"] {
+    --band-from: #8a2a45;
+    --band-to: #3a101d;
+  }
+  .band[data-genre="metal"] {
+    --band-from: #3d4148;
+    --band-to: #15171a;
+  }
+  .band[data-genre="folk"] {
+    --band-from: #3f5647;
+    --band-to: #1a261f;
+  }
+  .band[data-genre="world"] {
+    --band-from: #0f5a63;
+    --band-to: #07282c;
   }
 }

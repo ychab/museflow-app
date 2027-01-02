@@ -25,6 +25,8 @@ already made in an ADR is not reopened by a ticket: propose a new ADR that super
 Everything written for the repo is in English, whatever the conversation language: code, comments, tests, commit
 messages, tickets, decisions, ADRs and docs. The UI itself speaks French, English and Spanish (ADR 0013): a new text comes in
 the three languages, in `src/i18n/locales/`.
+A text of the app names the music provider only when the user has to act there (connect, ask for the file, open a track);
+elsewhere it says "listening history" or "music provider", even where a wireframe says Spotify.
 
 ## Stack (ADR 0016)
 TypeScript, React, TanStack Router and Query, Tailwind CSS, built to static files by Vite.

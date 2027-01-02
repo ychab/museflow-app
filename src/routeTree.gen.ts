@@ -9,27 +9,70 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppAccountRouteImport } from './routes/_app.account'
+import { Route as AppBudgetRouteImport } from './routes/_app.budget'
+import { Route as AppRateRouteImport } from './routes/_app.rate'
+import { Route as PrivacyIndexRouteImport } from './routes/privacy.index'
 import { Route as RegisterIndexRouteImport } from './routes/register.index'
 import { Route as RegisterConfirmRouteImport } from './routes/register.confirm'
 import { Route as RegisterSentRouteImport } from './routes/register.sent'
+import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
+import { Route as AppImportIndexRouteImport } from './routes/_app.import.index'
+import { Route as AppImportRequestRouteImport } from './routes/_app.import.request'
+import { Route as AppPlaylistsPlaylistIdRouteImport } from './routes/_app.playlists.$playlistId'
+import { Route as AppProfileIndexRouteImport } from './routes/_app.profile.index'
+import { Route as AppProfileBuildRouteImport } from './routes/_app.profile.build'
+import { Route as AppPlaylistsNewIndexRouteImport } from './routes/_app.playlists.new.index'
+import { Route as AppPlaylistsNewJobIdRouteImport } from './routes/_app.playlists.new.$jobId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetRoute = AppBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRateRoute = AppRateRouteImport.update({
+  id: '/rate',
+  path: '/rate',
+  getParentRoute: () => AppRoute,
+} as any)
+const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PrivacyRoute,
 } as any)
 const RegisterIndexRoute = RegisterIndexRouteImport.update({
   id: '/register/',
@@ -46,82 +89,202 @@ const RegisterSentRoute = RegisterSentRouteImport.update({
   path: '/register/sent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpotifyCallbackRoute = SpotifyCallbackRouteImport.update({
+  id: '/spotify/callback',
+  path: '/spotify/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppImportIndexRoute = AppImportIndexRouteImport.update({
+  id: '/import/',
+  path: '/import/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppImportRequestRoute = AppImportRequestRouteImport.update({
+  id: '/import/request',
+  path: '/import/request',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaylistsPlaylistIdRoute = AppPlaylistsPlaylistIdRouteImport.update({
+  id: '/playlists/$playlistId',
+  path: '/playlists/$playlistId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileBuildRoute = AppProfileBuildRouteImport.update({
+  id: '/profile/build',
+  path: '/profile/build',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaylistsNewIndexRoute = AppPlaylistsNewIndexRouteImport.update({
+  id: '/playlists/new/',
+  path: '/playlists/new/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlaylistsNewJobIdRoute = AppPlaylistsNewJobIdRouteImport.update({
+  id: '/playlists/new/$jobId',
+  path: '/playlists/new/$jobId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/': typeof AppIndexRoute
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRouteWithChildren
+  '/account': typeof AppAccountRoute
+  '/budget': typeof AppBudgetRoute
+  '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/import/request': typeof AppImportRequestRoute
+  '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
+  '/profile/build': typeof AppProfileBuildRoute
+  '/import/': typeof AppImportIndexRoute
+  '/profile/': typeof AppProfileIndexRoute
+  '/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/playlists/new/': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
+  '/account': typeof AppAccountRoute
+  '/budget': typeof AppBudgetRoute
+  '/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
+  '/': typeof AppIndexRoute
+  '/privacy': typeof PrivacyIndexRoute
   '/register': typeof RegisterIndexRoute
+  '/import/request': typeof AppImportRequestRoute
+  '/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
+  '/profile/build': typeof AppProfileBuildRoute
+  '/import': typeof AppImportIndexRoute
+  '/profile': typeof AppProfileIndexRoute
+  '/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/playlists/new': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/_app': typeof AppRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRouteWithChildren
+  '/_app/account': typeof AppAccountRoute
+  '/_app/budget': typeof AppBudgetRoute
+  '/_app/rate': typeof AppRateRoute
   '/register/confirm': typeof RegisterConfirmRoute
   '/register/sent': typeof RegisterSentRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
+  '/_app/': typeof AppIndexRoute
+  '/privacy/': typeof PrivacyIndexRoute
   '/register/': typeof RegisterIndexRoute
+  '/_app/import/request': typeof AppImportRequestRoute
+  '/_app/playlists/$playlistId': typeof AppPlaylistsPlaylistIdRoute
+  '/_app/profile/build': typeof AppProfileBuildRoute
+  '/_app/import/': typeof AppImportIndexRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
+  '/_app/playlists/new/$jobId': typeof AppPlaylistsNewJobIdRoute
+  '/_app/playlists/new/': typeof AppPlaylistsNewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/account'
+    | '/connect'
     | '/login'
+    | '/privacy'
+    | '/account'
+    | '/budget'
+    | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
+    | '/privacy/'
     | '/register/'
+    | '/import/request'
+    | '/playlists/$playlistId'
+    | '/profile/build'
+    | '/import/'
+    | '/profile/'
+    | '/playlists/new/$jobId'
+    | '/playlists/new/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/account'
+    | '/connect'
     | '/login'
+    | '/account'
+    | '/budget'
+    | '/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
+    | '/'
+    | '/privacy'
     | '/register'
+    | '/import/request'
+    | '/playlists/$playlistId'
+    | '/profile/build'
+    | '/import'
+    | '/profile'
+    | '/playlists/new/$jobId'
+    | '/playlists/new'
   id:
     | '__root__'
-    | '/'
-    | '/account'
+    | '/_app'
+    | '/connect'
     | '/login'
+    | '/privacy'
+    | '/_app/account'
+    | '/_app/budget'
+    | '/_app/rate'
     | '/register/confirm'
     | '/register/sent'
+    | '/spotify/callback'
+    | '/_app/'
+    | '/privacy/'
     | '/register/'
+    | '/_app/import/request'
+    | '/_app/playlists/$playlistId'
+    | '/_app/profile/build'
+    | '/_app/import/'
+    | '/_app/profile/'
+    | '/_app/playlists/new/$jobId'
+    | '/_app/playlists/new/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
+  AppRoute: typeof AppRouteWithChildren
+  ConnectRoute: typeof ConnectRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRouteWithChildren
   RegisterConfirmRoute: typeof RegisterConfirmRoute
   RegisterSentRoute: typeof RegisterSentRoute
+  SpotifyCallbackRoute: typeof SpotifyCallbackRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -130,6 +293,48 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account': {
+      id: '/_app/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AppAccountRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/budget': {
+      id: '/_app/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof AppBudgetRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rate': {
+      id: '/_app/rate'
+      path: '/rate'
+      fullPath: '/rate'
+      preLoaderRoute: typeof AppRateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/privacy/': {
+      id: '/privacy/'
+      path: '/'
+      fullPath: '/privacy/'
+      preLoaderRoute: typeof PrivacyIndexRouteImport
+      parentRoute: typeof PrivacyRoute
     }
     '/register/': {
       id: '/register/'
@@ -152,15 +357,114 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterSentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spotify/callback': {
+      id: '/spotify/callback'
+      path: '/spotify/callback'
+      fullPath: '/spotify/callback'
+      preLoaderRoute: typeof SpotifyCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/import/': {
+      id: '/_app/import/'
+      path: '/import'
+      fullPath: '/import/'
+      preLoaderRoute: typeof AppImportIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/import/request': {
+      id: '/_app/import/request'
+      path: '/import/request'
+      fullPath: '/import/request'
+      preLoaderRoute: typeof AppImportRequestRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/playlists/$playlistId': {
+      id: '/_app/playlists/$playlistId'
+      path: '/playlists/$playlistId'
+      fullPath: '/playlists/$playlistId'
+      preLoaderRoute: typeof AppPlaylistsPlaylistIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/build': {
+      id: '/_app/profile/build'
+      path: '/profile/build'
+      fullPath: '/profile/build'
+      preLoaderRoute: typeof AppProfileBuildRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/playlists/new/': {
+      id: '/_app/playlists/new/'
+      path: '/playlists/new'
+      fullPath: '/playlists/new/'
+      preLoaderRoute: typeof AppPlaylistsNewIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/playlists/new/$jobId': {
+      id: '/_app/playlists/new/$jobId'
+      path: '/playlists/new/$jobId'
+      fullPath: '/playlists/new/$jobId'
+      preLoaderRoute: typeof AppPlaylistsNewJobIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppAccountRoute: typeof AppAccountRoute
+  AppBudgetRoute: typeof AppBudgetRoute
+  AppRateRoute: typeof AppRateRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppImportRequestRoute: typeof AppImportRequestRoute
+  AppPlaylistsPlaylistIdRoute: typeof AppPlaylistsPlaylistIdRoute
+  AppProfileBuildRoute: typeof AppProfileBuildRoute
+  AppImportIndexRoute: typeof AppImportIndexRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
+  AppPlaylistsNewJobIdRoute: typeof AppPlaylistsNewJobIdRoute
+  AppPlaylistsNewIndexRoute: typeof AppPlaylistsNewIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAccountRoute: AppAccountRoute,
+  AppBudgetRoute: AppBudgetRoute,
+  AppRateRoute: AppRateRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppImportRequestRoute: AppImportRequestRoute,
+  AppPlaylistsPlaylistIdRoute: AppPlaylistsPlaylistIdRoute,
+  AppProfileBuildRoute: AppProfileBuildRoute,
+  AppImportIndexRoute: AppImportIndexRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
+  AppPlaylistsNewJobIdRoute: AppPlaylistsNewJobIdRoute,
+  AppPlaylistsNewIndexRoute: AppPlaylistsNewIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
+interface PrivacyRouteChildren {
+  PrivacyIndexRoute: typeof PrivacyIndexRoute
+}
+
+const PrivacyRouteChildren: PrivacyRouteChildren = {
+  PrivacyIndexRoute: PrivacyIndexRoute,
+}
+
+const PrivacyRouteWithChildren =
+  PrivacyRoute._addFileChildren(PrivacyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
+  AppRoute: AppRouteWithChildren,
+  ConnectRoute: ConnectRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRouteWithChildren,
   RegisterConfirmRoute: RegisterConfirmRoute,
   RegisterSentRoute: RegisterSentRoute,
+  SpotifyCallbackRoute: SpotifyCallbackRoute,
   RegisterIndexRoute: RegisterIndexRoute,
 }
 export const routeTree = rootRouteImport

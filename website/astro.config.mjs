@@ -31,6 +31,10 @@ export default defineConfig({
           items: [
             { label: "Overview", slug: "product" },
             { label: "Try the app", slug: "product/try-it" },
+            { label: "Your data", slug: "product/your-data" },
+            { label: "Import the history", slug: "product/import" },
+            { label: "Build the profile", slug: "product/profile" },
+            { label: "The playlist", slug: "product/playlist" },
           ],
         },
         {
@@ -49,6 +53,8 @@ export default defineConfig({
             { label: "A single-page app", slug: "concepts/single-page-app" },
             { label: "A screen is a function", slug: "concepts/screens" },
             { label: "A session in the browser", slug: "concepts/browser-session" },
+            { label: "Sending a file", slug: "concepts/sending-a-file" },
+            { label: "Following a job", slug: "concepts/following-a-job" },
             { label: "Accessibility and screen readers", slug: "concepts/accessibility" },
             { label: "The box of the loop", slug: "concepts/loop-box" },
             { label: "The loop", slug: "concepts/loop" },

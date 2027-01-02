@@ -5,6 +5,8 @@ import type en from "./locales/en.json";
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: "translation";
-    resources: { translation: typeof en };
+    // Without the names of the genres and of the moods, which `useTagName` reads: hundreds of keys, and the union of
+    // them all is then too complex for the compiler.
+    resources: { translation: Omit<typeof en, "genre" | "mood"> };
   }
 }

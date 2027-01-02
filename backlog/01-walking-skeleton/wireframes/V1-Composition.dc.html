@@ -48,9 +48,9 @@ class Component extends DCLogic {
   componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     const n = (this.state && this.state.n) || 0, ok = n > 3;
-    const etapes = ["L'IA choisit des artistes pour vous", 'On cherche leurs titres', "L'IA garde les meilleurs", 'On crée la playlist dans Spotify'];
+    const etapes = ["L'IA choisit des artistes pour vous", 'On cherche leurs titres', "L'IA garde les meilleurs", 'On crée la playlist chez votre fournisseur musical'];
     return { attente: !ok, prete: ok, titre: ok ? "Nuit d'été lente" : 'On compose votre playlist',
-      texte: ok ? "10 titres d'artistes que vous ne connaissez pas. Elle est aussi dans votre bibliothèque Spotify." : 'Une petite minute en général. Vous pouvez quitter cet écran.', etape: ok ? '' : etapes[n] };
+      texte: ok ? "10 titres d'artistes que vous ne connaissez pas. Elle est aussi dans votre bibliothèque musicale." : 'Une petite minute en général. Vous pouvez quitter cet écran.', etape: ok ? '' : etapes[n] };
   }
 }
 </script>

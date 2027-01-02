@@ -5,7 +5,7 @@ test("the page is sent with its security headers", async ({ page }) => {
 
   expect(response?.headers()).toMatchObject({
     "content-security-policy":
-      "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; " +
+      "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://i.scdn.co; " +
       "connect-src http://127.0.0.1:8010; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
       "require-trusted-types-for 'script'",
     "referrer-policy": "no-referrer",

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http as mock } from "msw";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { ProblemCode } from "../../../src/api/generated/museflow.schemas.ts";
 import { closeSession, openSession } from "../../../src/api/session.ts";
@@ -10,6 +10,10 @@ import { defineFixture, respond } from "../api/generated/index.fixtures.ts";
 import { problem } from "../api/problem.ts";
 import { serve, server } from "../api/server.ts";
 import { openApp } from "../app.tsx";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 beforeEach(async () => {
   closeSession();
@@ -197,4 +201,20 @@ test("“Log in” cannot be pressed again while the app opens", async () => {
 
   expect(button).toBeDisabled();
   expect(localStorage.getItem("museflow.refreshToken")).toBe("r");
+});
+
+test("a wait that the API gives as a date is said in minutes", async () => {
+  // The clock stands still, ninety seconds before that date.
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T11:58:30Z"));
+  serve(
+    defineFixture(
+      "userLogin",
+      respond(429, problem(429, "too_many_attempts"), { "Retry-After": "Fri, 01 Jan 2027 12:00:00 GMT" }),
+    ),
+  );
+  openApp("/login");
+
+  await logIn({ email: "ada@example.com", password: "a-password" });
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Try again in 2 minutes.");
 });

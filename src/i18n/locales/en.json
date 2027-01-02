@@ -28,7 +28,9 @@
     "back": "Log in",
     "title": "Create an account",
     "intro": "Give your email: we send you a link to choose your password.",
-    "submit": "Get the link"
+    "submit": "Get the link",
+    "ai": "To create your playlists, an AI will read what you listen to, even the songs you would never own up to.",
+    "privacy": "What happens to your data"
   },
   "mailbox": {
     "back": "Back",
@@ -49,11 +51,228 @@
     },
     "newLink": "Get a new link"
   },
+  "connect": {
+    "title": "Connect Spotify",
+    "completing": "Connecting Spotify",
+    "intro": "MuseFlow needs your Spotify account to work.",
+    "playlists": {
+      "title": "Create your playlists",
+      "text": "They arrive in your Spotify library."
+    },
+    "play": {
+      "title": "Play a track",
+      "text": "You listen to it and rate it without leaving MuseFlow."
+    },
+    "premium": {
+      "title": "Spotify Premium is needed",
+      "text": "Without it, playing from the app does not work."
+    },
+    "agreement": "Spotify will ask for your agreement on its own page. MuseFlow never sees your password.",
+    "submit": "Continue to Spotify",
+    "failed": "The connection did not go through"
+  },
+  "nav": "Main menu",
+  "discover": {
+    "title": "Discover",
+    "start": {
+      "title": "Let's start with your listening",
+      "intro": "Three steps to your first playlist. The first one asks Spotify for a file.",
+      "history": {
+        "title": "Your history",
+        "text": "The file of your listening history"
+      },
+      "profile": {
+        "title": "Your profile",
+        "text": "What your listening says about you"
+      },
+      "playlist": {
+        "title": "Your first playlist",
+        "text": "Artists you don't know yet"
+      },
+      "howTo": "How do I get it?",
+      "haveFile": "I have my Spotify file"
+    },
+    "importing": {
+      "title": "Your history is being imported",
+      "intro": "Go on with your day, we will tell you when it is ready.",
+      "step": {
+        "waiting": "Waiting to start",
+        "history_read": "Reading your files",
+        "history_save": "Saving your tracks",
+        "unknown": "Importing your history"
+      },
+      "saved_one": "{{count, number}} track saved of {{total, number}}",
+      "saved_other": "{{count, number}} tracks saved of {{total, number}}",
+      "count": "{{step}}: {{done, number}} of {{total, number}}",
+      "announce": "{{step}}: {{share}}"
+    },
+    "empty": {
+      "title": "No listening found in your file",
+      "intro": "It holds nothing that counts as a track listened to. Choose another file."
+    },
+    "imported": {
+      "title": "Your history is imported",
+      "found_one": "{{count, number}} track found",
+      "found_other": "{{count, number}} tracks found",
+      "intro": "The AI can now read it and build your profile.",
+      "listens_one": "And {{count, number}} listen. The AI can now read them and build your profile.",
+      "listens_other": "And {{count, number}} listens. The AI can now read them and build your profile.",
+      "when": "Imported {{when}}",
+      "done": "Imported"
+    },
+    "failed": {
+      "title": "Your history was not imported",
+      "startAgain": "Start again",
+      "retryAt": "You can start again on {{date}} at {{time}}."
+    },
+    "ready": {
+      "create": "Create my first playlist",
+      "read": "Read my profile",
+      "done": "Ready",
+      "follow": "Follow it",
+      "open": "Open “{{title}}”"
+    }
+  },
+  "request": {
+    "title": "Request your history",
+    "intro": "Only Spotify holds everything you have listened to, and it only gives it to you.",
+    "open": {
+      "title": "Open Spotify's privacy page",
+      "text": "Section “Download your data”."
+    },
+    "tick": {
+      "title": "Tick “Extended streaming history”",
+      "text": "Not “Account data”: it only holds the last year."
+    },
+    "confirm": {
+      "title": "Confirm in Spotify's email",
+      "text": "Without that, the request is not sent."
+    },
+    "wait": {
+      "title": "Wait for the email with the file",
+      "text": "Up to 30 days, often much less. Keep the ZIP as it is."
+    },
+    "submit": "Open Spotify's page",
+    "newTab": "(new tab)",
+    "received": "I got the file"
+  },
+  "import": {
+    "title": "Import your history",
+    "choose": "Choose the ZIP file",
+    "chooseHint": "The one from Spotify, without unzipping it. 100 MB at most.",
+    "chooseOther": "Choose another file",
+    "progress": "Sending the file",
+    "sending": "{{size}} · {{share}} sent",
+    "sent": "{{size}} · sent",
+    "announce": "{{share}} of the file sent",
+    "keepOpen": "Keep the app open until the file is sent.",
+    "canClose": "All good, you can close the app: the rest happens without you.",
+    "continue": "Continue",
+    "keeps": {
+      "title": "What MuseFlow keeps of it",
+      "text": "Your tracks, played or skipped, and their dates. The rest, such as your IP address or your devices, is not kept, and the file is erased once the import is over.",
+      "privacy": "What happens to your data"
+    },
+    "failed": {
+      "notHistory": "This file does not hold your listening",
+      "tooLarge": "This file is too large",
+      "running": "An import is already running",
+      "other": "The file was not sent"
+    },
+    "leave": {
+      "title": "Stop sending the file?",
+      "text": "If you leave now, the file is not sent: you will have to send it again from the start.",
+      "keep": "Keep sending",
+      "stop": "Stop sending"
+    }
+  },
+  "rate": {
+    "title": "Rate",
+    "empty": {
+      "title": "Nothing to rate yet",
+      "text": "This is where you will rate the tracks of your playlists, from 0 to 10. But first, we need your Spotify history."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "empty": {
+      "title": "Your musical portrait",
+      "text": "Your eras, your genres, the way your taste has moved. It is drawn from your Spotify history, which is still missing.",
+      "notBuilt": "Your eras, your genres, the way your taste has moved. Your history is there: build your profile."
+    },
+    "portrait": {
+      "default": "Default",
+      "discovery": "Your way of discovering:",
+      "tracks_one": "{{count, number}} track",
+      "tracks_other": "{{count, number}} tracks",
+      "history": "What your listening says about you",
+      "now": "Right now",
+      "always": "Since the beginning",
+      "eras": "Your eras",
+      "newPlaylist": "New playlist"
+    }
+  },
   "account": {
     "title": "Account",
-    "back": "Discover",
     "email": "Email",
     "logout": "Log out"
+  },
+  "budget": {
+    "title": "Your AI budget",
+    "intro": "The AI that reads your listening history and picks your artists costs money. MuseFlow offers you a share of it.",
+    "pill": {
+      "short": "AI {{share}}",
+      "day": "AI {{share}} used today. Details",
+      "week": "AI {{share}} used this week. Details"
+    },
+    "card": "AI budget: {{share}}",
+    "renews": "Renews on {{day}}",
+    "gauge": {
+      "day": "{{share}} used today",
+      "week": "{{share}} used this week"
+    },
+    "meter": {
+      "day": "AI budget for the day",
+      "week": "AI budget for the week"
+    },
+    "usedUp": "Your budget is used up.",
+    "restarts": {
+      "day": "It starts again from zero on {{date}} at {{time}}, then every day.",
+      "week": "It starts again from zero on {{date}} at {{time}}, then every {{weekday}}."
+    },
+    "none": "Your AI budget has no limit.",
+    "uses": {
+      "title": "What uses it",
+      "profile": {
+        "name": "Building a profile",
+        "cost": "the most expensive"
+      },
+      "playlist": {
+        "name": "Creating a playlist",
+        "cost": "about 4 times less"
+      },
+      "tracks": {
+        "name": "Recognising your new tracks",
+        "cost": "only once"
+      }
+    },
+    "note": "Every paid button says so. Recognising tracks (genre, mood) follows an import or a playlist, with no button: the gauge can rise on its own.",
+    "free": {
+      "title": "What is free",
+      "text": "Rating and listening to your tracks, opening them at your music provider."
+    },
+    "out": {
+      "title": "Once used up",
+      "text": "Profiles and playlists wait until it starts again; everything else works. A playlist already under way is finished. A profile being built pauses: start it again then, and it goes on where it was."
+    },
+    "paid": "uses your AI budget",
+    "blocked": "Your AI budget is used up. It starts again on {{day}}.",
+    "paidLarge": "uses a larger share of your AI budget",
+    "cost": "This is the most expensive action of the app: about as much as 4 playlists. The budget starts again on {{day}}.",
+    "how": "How does the budget work?"
+  },
+  "history": {
+    "import": "Import my history"
   },
   "loading": "Loading",
   "pending": "One moment…",
@@ -81,7 +300,377 @@
       "authentication_unavailable": "This is not possible right now. Try again in a moment.",
       "email_unavailable": "The email could not be sent. Try again in a moment.",
       "email_taken": "This address already has an account. Log in.",
-      "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one."
+      "link_invalid": "This link no longer works: it is too old, or was already used. Ask for a new one.",
+      "oauth_state_invalid": "Access was refused or has expired. Nothing is lost, start again.",
+      "oauth_code_exchange_failed": "Access was refused or has expired. Nothing is lost, start again.",
+      "archive_invalid": "This file is not a ZIP that can be read. Choose the one you got from Spotify, without unzipping it.",
+      "archive_empty": "This ZIP is empty. Choose the one you got from Spotify, without unzipping it.",
+      "archive_too_large": "Choose a file of 100 MB at most.",
+      "history_files_not_found": "Choose the “Extended streaming history” ZIP you got from Spotify, without unzipping it.",
+      "job_already_active": "Wait for it to end, then try again.",
+      "storage_unavailable": "The file could not be stored, and no import started. Try again in a moment.",
+      "history_invalid_format": "The listening history in this ZIP cannot be read. Ask Spotify for a new file.",
+      "stalled": "It stopped before the end. Start again.",
+      "unavailable": "A service we need did not answer. Try again in a moment.",
+      "llm_budget_exceeded": "Your AI budget is used up.",
+      "rate_limited": "The AI had too many requests.",
+      "taste_build_paused": "The AI stopped on the way. What it has read is kept.",
+      "taste_build_failed": "The AI could not build your profile.",
+      "taste_build_in_progress": "Wait for the build under way to end, then try again.",
+      "taste_no_seed": "There is no listening to build from. Import your history first.",
+      "taste_profile_already_exists": "You already have a profile of this name. Give it another one.",
+      "taste_profile_rated_only_mismatch": "A profile of this name was started another way. Give it another name.",
+      "discovery_no_new_tracks": "Nothing new was found. Try another wish or another direction.",
+      "discovery_strategy_failed": "The AI could not choose artists for you. Start again.",
+      "playlist_no_tracks": "No track was found for this playlist. Try another wish or another direction.",
+      "playlist_in_progress": "A playlist is already being made: Discover shows it. Wait for it to end.",
+      "provider_not_connected": "Your Spotify is no longer connected. Connect it again.",
+      "taste_profile_not_found": "You have no profile ready. Build one first.",
+      "taste_profile_not_ready": "Your profile is not ready yet. Finish building it first."
+    }
+  },
+  "privacy": {
+    "title": "Your data",
+    "intro": "What MuseFlow keeps about you, who can read it, and how to stop it all.",
+    "essentials": {
+      "ai": {
+        "title": "An AI reads what you listen to",
+        "text": "It gets your tracks, when you listened to them and your ratings, to build your profile and your playlists. MuseFlow adds neither your name nor your email."
+      },
+      "kept": {
+        "title": "Your listening and your ratings are kept",
+        "text": "With your email, your profiles and your playlists, for as long as your account exists."
+      },
+      "readers": {
+        "title": "One person can read them",
+        "text": "The one who gave you access: that is the whole admin team. They can see everything, except your password. But don't worry, they have better things to do than spy on the last song you played!"
+      },
+      "leave": {
+        "title": "You can delete your account",
+        "text": "Ask that same person, no hard feelings. Your data is erased, its backups in about 3 days. A few traces remain, and your playlists at your music provider."
+      }
+    },
+    "details": "In detail",
+    "kept": {
+      "title": "What is kept",
+      "account": "<strong>Your account:</strong> your email, your language, your settings. Your password is scrambled: nobody can read it back, not even us.",
+      "plays": "<strong>Your listening:</strong> the tracks you played and those you skipped, with the day and the time.",
+      "tastes": "<strong>Your tastes:</strong> your ratings, the artists and tracks you excluded, your profiles.",
+      "playlists": "<strong>Your playlists:</strong> their tracks, what you wrote to create them, and your verdict. The verdict stays if you delete the playlist.",
+      "rest": "<strong>The rest:</strong> the access your music provider gave MuseFlow, your logins, your AI budget, the tasks you started, and what it takes to notify your device if you asked for it."
+    },
+    "file": {
+      "title": "Your history file",
+      "content": "The one you ask your music provider for is chatty: it also holds your IP address, your country and your devices. MuseFlow keeps none of that.",
+      "storage": "But the whole file is stored at a host during the import: a few minutes in general, 3 days at most. Then it is erased."
+    },
+    "receivers": {
+      "title": "Who receives what",
+      "ai": "<strong>The AI:</strong> an intermediary, then the company that runs the AI. They get your tracks, when you listened to them, your ratings, your exclusions, your profile, and what you write for a playlist. A craving for jazz, yes; a secret, no.",
+      "aiKeeps": "<strong>What the AI keeps:</strong> MuseFlow only picks companies that commit not to train their AI on your data. Some may keep what they receive for a while, to spot abuse: each has its own rules. These are their commitments: MuseFlow cannot verify them.",
+      "provider": "<strong>Your music provider:</strong> the tracks searched for, your playlists, what you play. The covers come from there: it sees the IP address of your device.",
+      "hosts": "<strong>The hosts:</strong> they run the server and keep the app, the backups and the file you sent. They could technically read what they store.",
+      "messages": "<strong>The messages:</strong> the email delivery service sees your address and the message. For notifications, your browser's service knows that your device is notified and when, but not what about."
+    },
+    "deletion": {
+      "title": "Deleting your account, and what remains",
+      "how": "<strong>How:</strong> ask the person who gave you access.",
+      "backups": "<strong>The backups:</strong> erased in 3 days, later if a new backup fails.",
+      "tracks": "<strong>The tracks:</strong> their names stay in the shared catalogue, with no link to your account.",
+      "logs": "<strong>The server logs:</strong> technical traces, sometimes with the name of a playlist or an artist, very rarely an email. They fade away over time, with no fixed date.",
+      "others": "<strong>Elsewhere:</strong> the emails already received, and what the AI may have kept.",
+      "yourself": "<strong>For you to do, at your music provider:</strong> delete your playlists, and remove MuseFlow's access in the apps of your account."
+    },
+    "question": {
+      "title": "A question, a copy of your data",
+      "text": "Ask the person who gave you access to MuseFlow. No robot at the desk: they will answer you themselves, and can send you a copy."
+    }
+  },
+  "jobs": {
+    "new": "something new"
+  },
+  "build": {
+    "mine": "Build my profile",
+    "title": "Build your profile",
+    "intro": "The AI reads your listening again, era by era, then tells how your taste has changed. Your next playlists start from there.",
+    "field": {
+      "label": "Name of the profile",
+      "hint": "Keep it, or give it a name of your own.",
+      "default": "My profile",
+      "error": "Give a name with a letter or a digit."
+    },
+    "submit": "Start the build",
+    "running": {
+      "title": "Your profile is being built",
+      "intro": "The AI reads your listening again, era by era. Go on with your day, we will tell you when it is ready."
+    },
+    "step": {
+      "waiting": "Waiting to start",
+      "era": "Era {{era, number}} of {{total, number}}",
+      "reflect": "Writing your portrait",
+      "unknown": "Building your profile"
+    },
+    "ready": "Your profile is ready",
+    "paused": "The build of your profile is paused",
+    "failed": "Your profile was not built",
+    "resume": "Continue the build",
+    "startAgain": "Start again",
+    "retryAt": "The build can go on from {{date}} at {{time}}.",
+    "budgetRenewed": "Your AI budget had run out. What was read is kept: the build can go on.",
+    "rename": "Choose another name"
+  },
+  "genre": {
+    "hip-hop": "Hip-hop",
+    "electronic": "Electronic",
+    "rock": "Rock",
+    "pop": "Pop",
+    "r-n-b": "R&B",
+    "jazz": "Jazz",
+    "classical": "Classical",
+    "reggae": "Reggae",
+    "country": "Country",
+    "latin": "Latin music",
+    "metal": "Metal",
+    "folk": "Folk",
+    "world": "World music",
+    "rap": "Rap",
+    "trap": "Trap",
+    "drill": "Drill",
+    "boom-bap": "Boom bap",
+    "lo-fi hip-hop": "Lo-fi hip-hop",
+    "house": "House",
+    "techno": "Techno",
+    "drum-and-bass": "Drum and bass",
+    "ambient-electronic": "Ambient electronic",
+    "trance": "Trance",
+    "dubstep": "Dubstep",
+    "indie-rock": "Indie rock",
+    "alternative-rock": "Alternative rock",
+    "punk": "Punk",
+    "hard-rock": "Hard rock",
+    "grunge": "Grunge",
+    "post-rock": "Post-rock",
+    "progressive-rock": "Progressive rock",
+    "psychedelic-rock": "Psychedelic rock",
+    "synth-pop": "Synth-pop",
+    "electro-pop": "Electropop",
+    "dance-pop": "Dance-pop",
+    "indie-pop": "Indie pop",
+    "k-pop": "K-pop",
+    "contemporary-r-n-b": "Contemporary R&B",
+    "neo-soul": "Neo soul",
+    "funk": "Funk",
+    "trap-soul": "Trap soul",
+    "jazz-fusion": "Jazz fusion",
+    "smooth-jazz": "Smooth jazz",
+    "bebop": "Bebop",
+    "nu-jazz": "Nu jazz",
+    "baroque": "Baroque",
+    "romantic-era": "Romantic era",
+    "contemporary-classical": "Contemporary classical",
+    "roots-reggae": "Roots reggae",
+    "dancehall": "Dancehall",
+    "dub": "Dub",
+    "outlaw-country": "Outlaw country",
+    "folk-country": "Folk country",
+    "bluegrass": "Bluegrass",
+    "reggaeton": "Reggaeton",
+    "salsa": "Salsa",
+    "cumbia": "Cumbia",
+    "bossa-nova": "Bossa nova",
+    "latin-pop": "Latin pop",
+    "flamenco": "Flamenco",
+    "heavy-metal": "Heavy metal",
+    "black-metal": "Black metal",
+    "death-metal": "Death metal",
+    "nu-metal": "Nu metal",
+    "thrash-metal": "Thrash metal",
+    "doom-metal": "Doom metal",
+    "indie-folk": "Indie folk",
+    "acoustic-folk": "Acoustic folk",
+    "singer-songwriter": "Singer-songwriter",
+    "afrobeats": "Afrobeats",
+    "arabic": "Arabic music",
+    "balkan": "Balkan music",
+    "celtic": "Celtic music",
+    "afro rap": "Afro rap",
+    "cloud rap": "Cloud rap",
+    "melodic rap": "Melodic rap",
+    "conscious rap": "Conscious rap",
+    "gangsta rap": "Gangsta rap",
+    "mumble rap": "Mumble rap",
+    "phonk": "Phonk",
+    "plugg": "Plugg",
+    "rage trap": "Rage trap",
+    "sad trap": "Sad trap",
+    "uk drill": "UK drill",
+    "ny drill": "New York drill",
+    "chicago drill": "Chicago drill",
+    "east coast rap": "East Coast rap",
+    "golden age hip-hop": "Golden age hip-hop",
+    "lo-fi beats": "Lo-fi beats",
+    "lo-fi jazz hop": "Lo-fi jazz hop",
+    "deep house": "Deep house",
+    "tech house": "Tech house",
+    "afro house": "Afro house",
+    "progressive house": "Progressive house",
+    "tropical house": "Tropical house",
+    "future house": "Future house",
+    "industrial techno": "Industrial techno",
+    "minimal techno": "Minimal techno",
+    "melodic techno": "Melodic techno",
+    "hard techno": "Hard techno",
+    "liquid dnb": "Liquid drum and bass",
+    "neurofunk": "Neurofunk",
+    "jump up": "Jump up",
+    "dark ambient": "Dark ambient",
+    "chillwave": "Chillwave",
+    "vaporwave": "Vaporwave",
+    "psytrance": "Psytrance",
+    "progressive trance": "Progressive trance",
+    "uplifting trance": "Uplifting trance",
+    "future bass": "Future bass",
+    "brostep": "Brostep",
+    "shoegaze": "Shoegaze",
+    "emo": "Emo",
+    "math rock": "Math rock",
+    "hardcore punk": "Hardcore punk",
+    "post-punk": "Post-punk",
+    "pop-punk": "Pop punk",
+    "garage punk": "Garage punk",
+    "cinematic rock": "Cinematic rock",
+    "art rock": "Art rock",
+    "krautrock": "Krautrock",
+    "darkwave": "Darkwave",
+    "new wave": "New wave",
+    "dream pop": "Dream pop",
+    "hyperpop": "Hyperpop",
+    "bedroom pop": "Bedroom pop",
+    "disco pop": "Disco pop",
+    "nu disco": "Nu disco",
+    "chamber pop": "Chamber pop",
+    "kpop group": "K-pop groups",
+    "kpop solo": "K-pop solo artists",
+    "alt r-n-b": "Alternative R&B",
+    "quiet storm": "Quiet storm",
+    "soul jazz": "Soul jazz",
+    "acoustic soul": "Acoustic soul",
+    "g-funk": "G-funk",
+    "p-funk": "P-funk",
+    "ecm jazz": "ECM jazz",
+    "hard bop": "Hard bop",
+    "cool jazz": "Cool jazz",
+    "jazz hop": "Jazz hop",
+    "spiritual jazz": "Spiritual jazz",
+    "minimalist": "Minimalism",
+    "neo-classical": "Neoclassical",
+    "lovers rock": "Lovers rock",
+    "afro dancehall": "Afro dancehall",
+    "latin trap": "Latin trap",
+    "salsa romantica": "Salsa romántica",
+    "timba": "Timba",
+    "pop en español": "Spanish-language pop",
+    "balada": "Latin ballad",
+    "flamenco nuevo": "Nuevo flamenco",
+    "stoner metal": "Stoner metal",
+    "sludge metal": "Sludge metal",
+    "atmospheric black metal": "Atmospheric black metal",
+    "symphonic metal": "Symphonic metal",
+    "melodic death metal": "Melodic death metal",
+    "funeral doom": "Funeral doom",
+    "rap metal": "Rap metal",
+    "freak folk": "Freak folk",
+    "americana folk": "Americana folk",
+    "afropop": "Afropop",
+    "afro fusion": "Afro fusion",
+    "khaleeji": "Khaleeji",
+    "north african": "North African music",
+    "levant pop": "Levantine pop"
+  },
+  "mood": {
+    "energetic": "Energetic",
+    "chill": "Chill",
+    "melancholic": "Melancholic",
+    "upbeat": "Upbeat",
+    "aggressive": "Aggressive",
+    "romantic": "Romantic",
+    "focus": "Focused",
+    "party": "Party",
+    "introspective": "Introspective",
+    "euphoric": "Euphoric",
+    "peaceful": "Peaceful",
+    "dark": "Dark"
+  },
+  "playlist": {
+    "label": "Your playlist",
+    "new": {
+      "title": "New playlist",
+      "optional": "Optional",
+      "wish": {
+        "label": "Anything in mind?",
+        "placeholder": "Slow jazz for a rainy evening"
+      },
+      "focus": {
+        "label": "Which direction?",
+        "expansion": {
+          "title": "Widen",
+          "text": "Genres close to yours"
+        },
+        "roots_revival": {
+          "title": "Back to my roots",
+          "text": "New music that sounds like your early days"
+        },
+        "cultural_bridge": {
+          "title": "Build a bridge",
+          "text": "Between your early days and today"
+        },
+        "none": "Without a direction, the playlist only follows your wish."
+      },
+      "count": {
+        "label": "Number of tracks",
+        "less": "Fewer tracks",
+        "more": "More tracks"
+      },
+      "submit": "Create the playlist"
+    },
+    "making": {
+      "title": "We are putting your playlist together",
+      "intro": "About a minute in general. You can leave this screen.",
+      "leave": "Back to Discover"
+    },
+    "step": {
+      "waiting": "Waiting to start",
+      "artists": "The AI is choosing artists for you",
+      "search": "Looking for their tracks",
+      "picks": "The AI keeps the best ones",
+      "create": "Creating the playlist at your music provider",
+      "unknown": "Putting your playlist together"
+    },
+    "made": {
+      "text_one": "{{count, number}} track by an artist you don't know. It is also in your music library.",
+      "text_other": "{{count, number}} tracks by artists you don't know. It is also in your music library.",
+      "open": "Open the playlist"
+    },
+    "ready": "Your playlist is ready",
+    "failed": {
+      "title": "Your playlist was not created",
+      "startAgain": "Start again",
+      "retryAt": "You can start again on {{date}} at {{time}}."
+    },
+    "screen": {
+      "tracks_one": "{{count, number}} track",
+      "tracks_other": "{{count, number}} tracks",
+      "left_one": "{{count, number}} to rate",
+      "left_other": "{{count, number}} to rate",
+      "allRated": "all rated",
+      "open": "Open in Spotify",
+      "empty": {
+        "title": "No tracks in this playlist",
+        "text": "Its tracks show here, each one to rate. Ask for another playlist to get some."
+      },
+      "why": "Why these tracks?",
+      "toRate": "to rate",
+      "rated": "Rated {{score, number}} out of 10"
     }
   }
 }

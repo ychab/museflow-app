@@ -8,6 +8,12 @@ import { accessibilityCheck } from "./accessibility.ts";
 
 const save = (counters: string) => writeFile(`${RAW_COVERAGE}/e2e-${randomUUID()}.json`, counters);
 
+// One transparent pixel.
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 type Fixtures = { context: BrowserContext; violations: string[]; inaccessible: string[] };
 
 /**
@@ -35,6 +41,15 @@ export const test = base.extend<Fixtures>({
       "page",
       (page) => void page.addLocatorHandler(page.locator("body"), () => check(page), { noWaitAfter: true }),
     );
+
+    // Backend request 33: the stack's fake Spotify serves its covers from a made-up host, which the security policy refuses: they are moved
+    // to the host of the real ones, and each is answered here by a plain image.
+    await context.route("**/api/v1/tracks/covers?*", async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replaceAll("https://img.example.com/", "https://i.scdn.co/");
+      await route.fulfill({ response, body });
+    });
+    await context.route("https://i.scdn.co/**", (route) => route.fulfill({ contentType: "image/png", body: PIXEL }));
 
     await context.exposeFunction("saveViolation", (violation: string) => violations.push(violation));
     await context.addInitScript(() => {

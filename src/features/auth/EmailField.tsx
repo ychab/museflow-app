@@ -2,7 +2,13 @@ import { useTranslation } from "react-i18next";
 
 import { TextField } from "../../ui/TextField.tsx";
 
-export function EmailField({ refused, defaultValue }: { refused: string[]; defaultValue?: string | undefined }) {
+type Props = {
+  refused: string[];
+  defaultValue?: string | undefined;
+  onType?: (email: string) => void;
+};
+
+export function EmailField({ refused, defaultValue, onType }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -14,6 +20,7 @@ export function EmailField({ refused, defaultValue }: { refused: string[]; defau
       error={t("field.email.error")}
       refused={refused}
       defaultValue={defaultValue}
+      onChange={({ target }) => onType?.(target.value)}
       autoComplete="email"
       maxLength={255}
       required
