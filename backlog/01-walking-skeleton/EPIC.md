@@ -50,6 +50,7 @@ flowchart TD
   t52 & t54 & t60 --> t18
   t53 & t56 & t59 & t60 & t18 --> t62["0062 whole journey"]
   t46 --> t64["0064 provider in the texts"]
+  t50 --> t95["0095 drop the file"]
 ```
 
 The trial of the notifications on real phones needs HTTPS: it waits for the first deployment (0063, in `backlog/99-later/`).
