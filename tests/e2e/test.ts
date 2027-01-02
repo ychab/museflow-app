@@ -42,7 +42,7 @@ export const test = base.extend<Fixtures>({
       (page) => void page.addLocatorHandler(page.locator("body"), () => check(page), { noWaitAfter: true }),
     );
 
-    // The stack's fake Spotify serves its covers from a made-up host, which the security policy refuses: they are moved
+    // Backend request 33: the stack's fake Spotify serves its covers from a made-up host, which the security policy refuses: they are moved
     // to the host of the real ones, and each is answered here by a plain image.
     await context.route("**/api/v1/tracks/covers?*", async (route) => {
       const response = await route.fetch();

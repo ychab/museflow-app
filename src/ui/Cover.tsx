@@ -3,6 +3,7 @@ import { useState } from "react";
 // An image that says nothing: no text to translate.
 const DECORATIVE = "";
 
+// The corners come with the size: they grow with it.
 type Props = { url: string | null; className: string };
 
 /**
@@ -14,13 +15,13 @@ export function Cover({ url, className }: Props) {
   const [broken, setBroken] = useState<string | null>(null);
 
   return (
-    <span className={`block aspect-square shrink-0 rounded-sm bg-line ${className}`}>
+    <span className={`block aspect-square shrink-0 bg-line ${className}`}>
       {url && url !== broken && (
         <img
           src={url}
           alt={DECORATIVE}
           onError={() => setBroken(url)}
-          className="size-full rounded-sm object-contain"
+          className="size-full rounded-[inherit] object-contain"
         />
       )}
     </span>

@@ -672,6 +672,10 @@
       "left_other": "{{count, number}} à noter",
       "allRated": "tout est noté",
       "open": "Ouvrir dans Spotify",
+      "empty": {
+        "title": "Aucun titre dans cette playlist",
+        "text": "Ses titres s'affichent ici, chacun à noter. Demandez une autre playlist pour en avoir."
+      },
       "why": "Pourquoi ces titres ?",
       "toRate": "à noter",
       "rated": "Noté {{score, number}} sur 10"

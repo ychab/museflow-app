@@ -32,8 +32,9 @@ score or "to rate", and why the AI chose them, folded under "Why these tracks?".
 in a new tab. The scores are only shown: rating and listening from this screen come later.
 
 The list never waits for the covers, which are read apart: a plain square stands for each until its image comes, and stays
-when none does. Spotify's rules forbid covering, cropping, blurring or animating them. The band behind the title takes the
+when none does. A cover the API had no time to read is asked for again, a few times. Spotify's rules forbid covering, cropping, blurring or animating them. The band behind the title takes the
 colour of the main genre of the playlist, or a neutral one, and is dark in both themes.
 
-Someone else's playlist, or an address that is none, says that the page does not exist. Discover only tells of the latest
+Someone else's playlist, or an address without a valid identifier (a UUID), says that the page does not exist. A playlist
+with no track says so, and offers a new one. Discover only tells of the latest
 playlist asked for.

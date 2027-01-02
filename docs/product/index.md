@@ -3,7 +3,7 @@ title: "Product"
 ---
 
 **Today:** a visitor registers through a link sent by email, logs in, stays logged in on this device, connects Spotify, reads on
-Discover how to ask Spotify for the history, imports its file, and logs out from the Account. It then builds the taste profile from that history, and reads it. It then asks for a discovery playlist, and follows its making. Behind the login, four
+Discover how to ask Spotify for the history, imports its file, and logs out from the Account. It then builds the taste profile from that history, and reads it. It then asks for a discovery playlist, and follows its making, then reads its tracks and why they were chosen. Behind the login, four
 entries: the Account works, Rate has no content yet. The AI budget is in sight on every
 screen with the four entries. The first journey, from Spotify to a first playlist, comes with wave 1. [Try it](try-it.md) on your machine.
 

@@ -60,7 +60,7 @@ test("a user asks for a playlist, reloads while it is made, and reads it", async
   await expect
     .poll(() =>
       page
-        .locator("img")
+        .getByRole("presentation")
         .evaluateAll((images) => (images as HTMLImageElement[]).filter((image) => image.naturalWidth > 0).length),
     )
     .toBeGreaterThan(1);

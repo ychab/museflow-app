@@ -4,8 +4,11 @@ import { useTranslation } from "react-i18next";
 
 import { isHttps } from "../../lib/externalUrl.ts";
 import { BandScreen } from "../../ui/BandScreen.tsx";
+import { buttonStyle } from "../../ui/buttonStyle.ts";
 import { Cover } from "../../ui/Cover.tsx";
+import { EmptyState } from "../../ui/EmptyState.tsx";
 import { Heading } from "../../ui/Heading.tsx";
+import { PlaylistIcon } from "../../ui/icons.tsx";
 import { LoadError } from "../../ui/LoadError.tsx";
 import { NotFoundScreen } from "../../ui/NotFoundScreen.tsx";
 import { usePlaylist } from "./data/usePlaylist.ts";
@@ -25,7 +28,7 @@ export function PlaylistScreen({ playlistId }: { playlistId: string }) {
       genre={playlist?.dominant_genre ?? null}
       band={
         <div className="flex items-center gap-4 md:gap-7">
-          <Cover url={playlist?.cover ?? null} className="size-28 md:size-45" />
+          <Cover url={playlist?.cover ?? null} className="size-28 rounded-sm md:size-45 md:rounded-lg" />
           {/* The same heading before and after the reading: it keeps the focus. */}
           <div className="min-w-0 flex-1">
             <Heading title={playlist?.title ?? t("playlist.label")} isBeside>
@@ -54,8 +57,8 @@ function About({ playlist }: { playlist: Playlist }) {
     <>
       <p className="text-sm">
         {t("playlist.screen.tracks", { count: playlist.tracks.length })}
-        {" · "}
-        {left ? t("playlist.screen.left", { count: left }) : t("playlist.screen.allRated")}
+        {playlist.tracks.length > 0 &&
+          ` · ${left ? t("playlist.screen.left", { count: left }) : t("playlist.screen.allRated")}`}
       </p>
       {isHttps(playlist.url) && (
         // In a new tab: the list stays at hand.
@@ -76,6 +79,20 @@ function About({ playlist }: { playlist: Playlist }) {
 function Tracks({ playlist }: { playlist: Playlist }) {
   const { t } = useTranslation();
 
+  if (!playlist.tracks.length) {
+    return (
+      <EmptyState
+        icon={<PlaylistIcon />}
+        title={t("playlist.screen.empty.title")}
+        text={t("playlist.screen.empty.text")}
+      >
+        <Link to="/playlists/new" className={buttonStyle("main")}>
+          {t("playlist.new.title")}
+        </Link>
+      </EmptyState>
+    );
+  }
+
   return (
     <>
       {playlist.reasoning && (
@@ -90,7 +107,7 @@ function Tracks({ playlist }: { playlist: Playlist }) {
       <ol className="list-[''] flex max-w-215 flex-col">
         {playlist.tracks.map((track) => (
           <li key={track.id} className="flex min-h-15 items-center gap-3 py-1.5">
-            <Cover url={track.cover} className="size-11" />
+            <Cover url={track.cover} className="size-11 rounded-sm" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold wrap-anywhere">{track.name}</p>
               <p className="text-sm text-soft wrap-anywhere">{track.artists.join(", ")}</p>

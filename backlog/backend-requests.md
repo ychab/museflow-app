@@ -391,6 +391,13 @@ out of its genre lists every value of `MoodTag` (`features/profile/data/useProfi
 Asked: the moods in fields of their own, or a description that says the two are mixed.
 Issue: not opened yet, the loop cannot reach GitHub's issues.
 
+### 33. The fake Spotify serves its covers from a made-up host (2027-01-02, ticket 0055) — P3
+On the e2e stack, `GET /tracks/covers` answers addresses on `https://img.example.com`. The app's security policy only lets
+in the images of Spotify (`https://i.scdn.co`): no cover shows under `pnpm qa`, and every e2e test rewrites the answer
+(`tests/e2e/test.ts`).
+Asked: stub covers on `https://i.scdn.co`.
+Issue: not opened yet, the loop cannot reach GitHub's issues.
+
 ### Follow-ups on the milestone's plans (2026-12-12)
 Read against the plans of the `frontend-web` issues. Status: all five are in the issues' plans (checked on
 2026-12-13; #503 closed with the allow-list). Only the first one matters for wave 1; the others are precisions.

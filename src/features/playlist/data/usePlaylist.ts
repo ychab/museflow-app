@@ -10,6 +10,10 @@ const UNKNOWN_PLAYLIST = "playlist_not_found";
 // The most the API gives covers for in one call: past it, the tracks keep a plain square.
 const MAX_COVERS = 100;
 
+// The API leaves out a cover it had no time to read, to be asked again later: a few times, then the square stays.
+const ASK_AGAIN_AFTER_MS = 1000;
+const MAX_ASKS = 4;
+
 /**
  * A playlist and the covers of its tracks, read apart: the list never waits for them, and shows without them when they
  * do not come. `isMissing`: this user has no such playlist.
@@ -24,6 +28,11 @@ export function usePlaylist(id: string) {
   const covers = useQuery({
     queryKey: ["covers", provider, ids],
     queryFn: provider && ids.length ? ({ signal }) => trackCoverList({ provider, ids }, { signal }) : skipToken,
+    refetchInterval: ({ state }) => {
+      const answered = state.data?.covers;
+      const isPartial = answered && ids.some((asked) => !(asked in answered));
+      return isPartial && state.dataUpdateCount + state.errorUpdateCount < MAX_ASKS && ASK_AGAIN_AFTER_MS;
+    },
   });
 
   const urls = covers.data?.covers ?? {};
