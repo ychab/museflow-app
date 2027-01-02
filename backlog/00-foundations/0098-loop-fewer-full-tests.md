@@ -31,9 +31,10 @@ The gates do not change: the script still runs `check`, `build` and `test` on wh
 `pnpm loop stats`, medians per ticket. The rule is in `scripts/loop-prompt.md` alone: every session of the loop gets it, the
 review included, while the `review` skill read in the box is the one of the wave.
 
-| | Full test runs | Time in them | Total time of a ticket |
-|---|---|---|---|
-| Before, 2027-01-02 (up to 0061, unfinished) | 5 | 10 min | 39 min |
-| After | to fill after a few tickets | | |
+| | Full test runs | Time in them | Total time of a ticket | Red gates of the script |
+|---|---|---|---|---|
+| Before, 2027-01-02 (up to 0061, unfinished) | 5 | 10 min | 39 min | to count |
+| After | to fill after a few tickets | | | |
 
 Red gates of the script before: `events.tsv` does not record them; to count in the transcripts of the box, once it is free.
+Still to try: a targeted e2e run in the box, which must leave nothing running.
