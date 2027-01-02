@@ -2,7 +2,7 @@
 id: "0096"
 title: "Strict limits on the quota, known from the launch"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0092"]
 decisions: []
