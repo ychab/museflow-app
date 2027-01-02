@@ -34,7 +34,8 @@ flowchart LR
 | `pnpm loop all --window-hourly 90` | the same, but a ticket may begin until the 5 hours are at 90%, instead of 70% |
 | `pnpm loop all --window-weekly 100` | the same, but a ticket may begin until the week is used up, instead of 80%. The two flags go together |
 | `pnpm loop watch` | live, in a terminal you leave open: does it run, on what, what comes next. Not the tokens used |
-| `pnpm loop usage` | what the tickets used |
+| `pnpm loop usage` | what the tickets used of your quota |
+| `pnpm loop stats` | where their time and their cost went ([below](#where-the-time-goes)) |
 
 In its own terminal, a session of Claude says nothing until it ends, ten minutes or more for a long review. To know that the
 loop is not stuck, open `pnpm loop watch` in another one.
@@ -167,6 +168,41 @@ dependency. You answer it without reading code.
 
 Your notes are in `waves/<N>/FEEDBACK.md`, one line each: write them there, or say them to Claude, in any language. Nothing is pushed
 and no ticket is written before your go. The decision: [ADR 0023](../adr/0023-wave-review-in-its-pull-request.md).
+
+## Where the time goes
+
+`pnpm loop stats` reads the logs of the tickets and prints three tables, ticket by ticket with the medians. One line of
+each, with made-up figures:
+
+```text
+ticket      prepare implement    gates  review   again   merge   block    total     wait
+0042           10 s    14 min    2 min  18 min   3 min    12 s       -   37 min        -
+
+ticket          full tests          targeted  reviewers     rest    red: unit  e2e  cov  ?
+0042             6 × 15 min         4 × 2 min      1 min   12 min            1    0    1  2
+
+ticket       sonnet     opus    total
+0042           2.10     2.90     5.00
+```
+
+`6 × 15 min` is six runs, 15 minutes in all. `again` is the gates after the review, `block` the step of a blocked ticket,
+`cov` the coverage.
+
+- **the time of each step**, as noted for `watch`: a ticket that ran before it shows `?`;
+- **inside the sessions**: the full `pnpm test`, the targeted runs, the reviewers (in parallel, so the time they cover, not
+  their sum) and the rest. A wait for your quota is taken out of all of them;
+- **the red full runs** and what broke: unit, e2e, coverage;
+- **the cost at API price** by model. A subscription does not pay it: it says which work weighs, not what you owe.
+
+`pnpm loop stats 0042` adds the findings of that ticket, by reviewer and severity, from its `## Review`. It only reads, and
+spends nothing.
+
+Read with care:
+
+- **A full run is a command that holds `pnpm test`.** Its time is that of the whole command, which often runs `check` and
+  `build` first. It counts once if it loops, and counts even if it failed before reaching the tests.
+- **`?` is never zero.** A red run may go unseen when the command cut its output: it is counted under `?`.
+- **`≥`** marks a figure left incomplete by a session that was killed or ended without an answer.
 
 ## What it used
 

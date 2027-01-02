@@ -10,6 +10,8 @@
 #                         waits for their reset), nor once the week is at 80% (it stops). Each flag replaces its limit, 1 to 100
 #   pnpm loop watch       live: does it run, on what, what comes next (loop-watch.sh)
 #   pnpm loop usage       what the tickets used
+#   pnpm loop stats [<NNNN>]
+#                         where their time and their cost went (loop-stats.sh)
 set -euo pipefail
 # Copied at launch: the branch of the owner may change under the run, or while it waits for its turn
 from=$(dirname "$(realpath "$0")")
@@ -827,6 +829,7 @@ pnpm loop <command>
   See     tree          what is left, and in which order
           watch         what happens, live
           usage         what it cost
+          stats         where the time and the money went (one ticket and its findings: stats <NNNN>)
 
   Run     <NNNN>        one ticket, or resume it                 spends your quota
           all           the ready tickets, one after the other   spends your quota
@@ -850,6 +853,11 @@ case ${1:-} in
         ;;
     all) all "${@:2}" ;;
     usage) usage_report ;;
+    stats)
+        # shellcheck source=scripts/loop-stats.sh
+        source "$from/loop-stats.sh"
+        stats "${2:-}"
+        ;;
     watch)
         # shellcheck source=scripts/loop-watch.sh
         source "$from/loop-watch.sh"
