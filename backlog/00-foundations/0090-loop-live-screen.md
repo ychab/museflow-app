@@ -2,7 +2,7 @@
 id: "0090"
 title: "A live screen for the loop"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0036", "0089"]
 decisions: []

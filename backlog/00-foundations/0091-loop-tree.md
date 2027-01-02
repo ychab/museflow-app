@@ -2,7 +2,7 @@
 id: "0091"
 title: "A tree of the loop"
 epic: 00-foundations
-status: review
+status: done
 owner_only: true
 depends_on: ["0090"]
 decisions: []
